@@ -165,7 +165,24 @@ then `sudo systemctl restart dungeoncrawler` (and open the new port in the firew
 
 Saves are JSON files under `/var/lib/dungeoncrawler/godot/app_userdata/DungeonCrawler/saves/`.
 
-To stop paying for the VM when nobody plays, stop the VM itself from your own machine:
+### A desktop menu on your own machine (Linux)
+
+`deploy/gce/home.sh` runs on your own computer, not on the VM. It shows whether the VM is on and whether the game
+server answers, and offers start and stop of the VM, restart, the log, game status, a fresh game, update and the address
+players join with. The game actions call `game.sh` on the VM for you.
+
+Tell it which VM to control in `~/.config/dungeoncrawler-server.conf`:
+
+```
+PROJECT=PROJECT_ID
+ZONE=ZONE
+INSTANCE=VM
+```
+
+Then `deploy/gce/home.sh` opens the menu, and `deploy/gce/home.sh install` puts a **DungeonCrawler Server** icon on the
+desktop (it keeps its own copy of the script, so run `install` again after updating the repository).
+
+To stop paying for the VM when nobody plays, stop the VM itself from your own machine (or use the menu above):
 
 ```
 gcloud compute instances stop VM --zone ZONE
