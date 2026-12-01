@@ -179,7 +179,7 @@ ZONE=ZONE
 INSTANCE=VM
 ```
 
-Then `deploy/gce/home.sh` opens the menu, and `deploy/gce/home.sh install` puts a **DungeonCrawler Server** icon on the
+Then `bash deploy/gce/home.sh` opens the menu, and `bash deploy/gce/home.sh install` puts a **DungeonCrawler Server** icon on the
 desktop (it keeps its own copy of the script, so run `install` again after updating the repository).
 
 To stop paying for the VM when nobody plays, stop the VM itself from your own machine (or use the menu above):

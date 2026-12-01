@@ -3,8 +3,8 @@
 # home.sh — the DungeonCrawler cloud server from one menu, started from a
 # desktop icon on your own computer. Needs only gcloud, signed in.
 #
-#   deploy/gce/home.sh            the menu
-#   deploy/gce/home.sh install    put the "DungeonCrawler Server" icon on the desktop
+#   bash deploy/gce/home.sh            the menu
+#   bash deploy/gce/home.sh install    put the "DungeonCrawler Server" icon on the desktop
 #
 # A table of what is running (checked for real, not assumed), then a numbered menu.
 # The game-server actions run the server's own control script on the machine
