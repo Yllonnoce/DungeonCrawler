@@ -1560,7 +1560,7 @@ Grisel on the condemned branch), is dropped ("crew <id>: dropped (id taken)"). T
 ### Stops, cages and the crew
 
 A jailbreak floor with a rail line runs `CrewRescueController` (`Adventure/Objectives/CrewRescueController.cs`) in place of
-the walk-in `JailbreakController`; floors without rails (floors 2 and 13) keep the walk-in jail as it was. Every state
+the walk-in `JailbreakController`; floors without rails (floor 2; floor 13 was one until it became the portal generator) keep the walk-in jail as it was. Every state
 change is the server's (or solo's); a client shows the crew, the cages, the keys and the gates as the server tells them (see "Riding together").
 The jail room stays a locked vault with nobody in its cells.
 

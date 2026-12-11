@@ -610,11 +610,11 @@ _Quest: The Good Ones (Investigate): Bring Old Ulf three casting moulds from the
 
 **Morg Ashtusk:** _(FloorEnter, portalgenerator)_ Mind the green lights, hirelings. My door-engine has spat and bucked since you tore through my Casting Hall, and it drops whoever walks in wherever it bloody likes. My old founder won't look up; he never does.
 
-**Morg Ashtusk:** _(RegulatorPulled, portalgenerator)_ That's one regulator. My founder cast them to hold, hirelings, and the engine won't take a scratch till the last one goes. You'll be pulling levers all bloody day.
+**Morg Ashtusk:** _(RegulatorPulled, portalgenerator)_ Pull away, then, you bloody tinkers. My founder cast every one of those regulators, and he never once asked what they held back.
 
-**Morg Ashtusk:** _(PortalJump, portalgenerator)_ Spat out the far side of my floor! That engine threw my packs up the drains for a year, hirelings. It'll throw you about for nothing.
+**Morg Ashtusk:** _(PortalJump, portalgenerator)_ Spat out the far side of my floor! That engine has thrown my packs up the drains since spring, hirelings. It'll throw you about for nothing.
 
-**Morg Ashtusk:** _(GeneratorBroken, portalgenerator)_ Smashed my bloody door-engine, did you? My founder poured that frame with his own bad eyes. Take the stairs, hirelings. Break what you like; I was poured bigger than any engine.
+**Morg Ashtusk:** _(GeneratorBroken, portalgenerator)_ Smashed my bloody door-engine, hirelings? Then ask my founder's lad why he kept his mouth shut while the old man poured it. I said I'd break the old man's neck if he talked. Down you go.
 
 **Morg Ashtusk:** _(Descend)_ So now you've seen my shelves, hirelings: the walls, the spikes, the iron, all mine. My founder poured every one with his bad eyes, and the big mould by the stair is me.
 
