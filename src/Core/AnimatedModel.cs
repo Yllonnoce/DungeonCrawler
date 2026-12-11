@@ -11,6 +11,10 @@ public sealed class AnimatedModel
     public Node3D Root { get; }
     public AnimationPlayer? Player { get; }
     public string Current { get; private set; } = "";
+    /// <summary>The spring-bone simulator moving this character's hair chains; null when it has none.</summary>
+    public SpringBoneSimulator3D? Hair { get; private set; }
+    /// <summary>Let the hair hang at rest where the character now stands (after a teleport: it would whip across the room).</summary>
+    public void ResetHair() => Hair?.Reset();
     private readonly List<StandardMaterial3D> _materials = new();
 
     private AnimatedModel(Node3D root, AnimationPlayer? player) { Root = root; Player = player; }
@@ -32,6 +36,7 @@ public sealed class AnimatedModel
         var first = true;
         foreach (var mi in Meshes(root))
         {
+            if (HairChainRules.IsHairMesh(mi.Name.ToString())) continue; // a hair piece does not make its wearer taller
             var box = (SkinnedBox(mi) ?? mi.GetAabb()).Abs();
             aabb = first ? box : aabb.Merge(box);
             first = false;
@@ -42,6 +47,7 @@ public sealed class AnimatedModel
         root.Scale = Vector3.One * scale;
         root.Position = new Vector3(0, -aabb.Position.Y * scale, 0);
         root.RotateY(Mathf.Pi); // glTF forward is +Z; our bodies face -Z
+        model.Hair = HairChains.Attach(root, scale);
 
         foreach (var mi in Meshes(root))
             for (var i = 0; i < mi.GetSurfaceOverrideMaterialCount(); i++)

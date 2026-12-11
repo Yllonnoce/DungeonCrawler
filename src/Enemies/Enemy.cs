@@ -331,7 +331,7 @@ public partial class Enemy : CharacterBody3D, ICombatTarget, IHazardVictim
             var first = true;
             foreach (var mi in FindMeshes(_model))
             {
-                if (!mi.Visible) continue;
+                if (!mi.Visible || HairChainRules.IsHairMesh(mi.Name.ToString())) continue; // a hair piece does not make its wearer taller
                 var box = (AnimatedModel.SkinnedBox(mi) ?? mi.GetAabb()).Abs(); // the local box
                 aabb = first ? box : aabb.Merge(box);
                 first = false;
@@ -343,6 +343,7 @@ public partial class Enemy : CharacterBody3D, ICombatTarget, IHazardVictim
         _model.Scale = Vector3.One * scale;
         _model.Position = new Vector3(0, -aabb.Position.Y * scale, 0);
         _model.RotateY(Mathf.Pi); // glTF forward is +Z; our LookAt faces -Z
+        HairChains.Attach(_model, scale); // hair chains from the 3dObject viewer swing with the body (no-op without them)
         _mesh.Visible = false;
 
         foreach (var mi in FindMeshes(_model))

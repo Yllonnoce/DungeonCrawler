@@ -65,6 +65,7 @@ namespace DungeonCrawler.Core;
 ///   --test-tick-rate    floor 1: the hammer's beat and the periodic spike cycle on the floor clock take 4.5 s of wall time at any physics rate
 ///   --test-perf[=crowd|ride|siege]  windowed only: floor 12 measured at fixed settings (VSync off, 1280x720 windowed, Haze 0.5, render scale 100 %, shadows on; in memory, never saved), lethality 1, heroes topped up each second, no gathering, no portals but =siege's, nothing culled; =crowd (the default, no ambushers): stop 4 on foot with 12 creatures sent at the party, 5 s discarded and 20 s measured; =ride: ride 1 seated with every set piece and enemy alive, from 5 s after the departure to stop 1; =siege: rc.Restore(4), the lead on the platform, stop 4's real siege hurried wave on wave (DebugSiegeNow) and measured for 20 s from the wave that fills its cap; prints [perf] {phase}: median, 1% low, worst second, worst frame, process/physics ms, draws, alloc_kb, enemies; then [perf] RESULT ok
 ///   --test-stop-trap[=siege|ambush|roll|wonback|gotaway|limits|pockets|alcove]  floor 12 (plan 16's stop trap), --builtin, lethality 1, no gathering, every hero topped up each second, every enemy but the siege's creatures, the stop guards and the stop walls' ambushers culled; =siege (the default): the load restart at stop 1 (no wave for 10 s, then 1 portal x 2, the first-wave log, the warning once, the sites' clearances, the pressure clock still), the gaps 14/28 s and the cap (wave 4 waits at 6/6), the gate lifting on the guards with siege creatures alive, the departure ending the siege with the rooted stragglers freed before stop 2, stop 2's real arrival (4 s, 2 portals 8 m apart, then 12 s), heavy (8 s), the hard cap (7/8 sends 1), a save and load (10 s), a wipe's rise (15 s, RoseAtCart) and Reinforcements 0 (off within 2 s, no portal for 20 s); =ambush: the stop-wall points (stop 1: 2, stop 2: 3, a fresh StopAmbushRules.Place's, after the unchanged corridor points), rc.Restore(1) arming nothing, ride 1 seated and the lead out at stop 1 (2 burst 1.5 s after), a save and load (sprung stays sprung: no burst over two get-outs), ride 2 seated with nobody off (3 burst 6 s after the arrival); =wonback (hijackers on, NoHijack off): at stop 2's real siege, wave 1 tags nobody and wave 2 one cinder or hound, which runs for the cart, climbs (0.8 s), glows 3 s and rolls the train back, is struck off from foot (grip 1, 2, off), the brake and the return to the stop with nothing undone, no tag for 20 s, the next hijacker struck off from the rolling cart's seat, a restore mid-climb, a wagon's hijacker riding through HijackOver and the departure, the cull never freeing a hijacker; =pockets (NoAmbush off, 30 s): every pocket's ride, lane, S, lamp and distances to the nearest stop, hard and soft span, each ride's clear and placed counts equal to AlcoveRules.ShippedCounts (4/5/5/0/0), 12 or more in all, a ride with 4; =alcove (NoAmbush off): rides 1-3 ridden with the alcove shooters (the placement and a claimed pocket, untargetable while hidden, pinned, waking at 35 m, a bolt every 1.6 s within 25 m at a seated hero, a side-on hit, gone 30 m behind and none after an arrival, a refuge never in a shooter's pocket), rides 4 and 5 read from their arming lines; prints [stoptrap] RESULT ok (variant)
+///   --test-hair=<model>  (e.g. viewer/goddess) stands that character in front of the party, shakes it 3 s, holds it still 3 s: PASS when its hair chains swung, settled and stayed finite
 /// </summary>
 public partial class DebugTools : Node
 {
@@ -407,6 +408,7 @@ public partial class DebugTools : Node
             else if (arg.StartsWith("--test-objective=")) { _testObjective = arg["--test-objective=".Length..].Trim().ToLowerInvariant(); ForcedObjective = _testObjective; ForcedLayout ??= "standard"; ForcedLethality ??= 1f; _quitAfter = 30; }
             else if (arg == "--ask-stairs") _askStairs = true;
             else if (arg == "--test-gold") { _testGold = true; _quitAfter = 14; }
+            else if (arg.StartsWith("--test-hair=")) { _testHair = arg["--test-hair=".Length..]; _quitAfter = Math.Max(_quitAfter, 12); }
             else if (arg == "--test-party") { _testParty = true; _faceEnemy = true; _quitAfter = 16; }
             else if (arg == "--face-boss") { _faceBoss = true; _faceEnemy = true; }
             else if (arg == "--face-ledge") _faceLedge = true;
@@ -562,6 +564,62 @@ public partial class DebugTools : Node
         if (automation && !_testFloors && !_builtin && _bakeDir == null && _rehashDir == null && _testObjective == null && ForcedObjective == null) ForcedObjective = "none";
         if (_server || _netClient) NoVoice = true; // a headless server has no speakers; the test client keeps its key in its pocket
         if (_testNarration && EventBus.Instance != null) { EventBus.Instance.Narration += (text, voice) => { _nrHeard.Add(text); _nrHeardAt.Add(_elapsed); _nrVoiceOf[text] = voice; }; _nrListening = true; } // from the first floor build: the tier line opens floor 1
+    }
+
+    // --test-hair=<model under res://assets/models, e.g. viewer/goddess>: stands that character in front of the party,
+    // shakes it for three seconds, holds it still for three, and reports how far its hair chains swung and whether they
+    // settled. RESULT PASS needs chains, a swing while shaken, a settle afterwards and finite poses throughout.
+    private string? _testHair;
+    private Node3D? _hairNode;
+    private AnimatedModel? _hairModel;
+    private Vector3 _hairHome;
+    private double _hairT;
+    private float _hairMaxSwing, _hairNow;
+    private bool _hairFinite = true, _hairReported;
+    private void RunHairTest(double delta)
+    {
+        if (_hairReported || Main.Instance?.Party?.Local is not { } lead || _elapsed < 1.5) return;
+        if (_hairNode == null)
+        {
+            var path = $"res://assets/models/{_testHair}.glb";
+            _hairNode = new Node3D { Name = "HairTest" };
+            lead.GetParent().AddChild(_hairNode);
+            _hairHome = lead.GlobalPosition - lead.GlobalTransform.Basis.Z * 2.5f;
+            _hairNode.GlobalPosition = _hairHome;
+            _hairNode.LookAt(new Vector3(lead.GlobalPosition.X, _hairHome.Y, lead.GlobalPosition.Z), Vector3.Up);
+            _hairModel = AnimatedModel.Attach(_hairNode, path, 1.8f, Colors.White, 0f);
+            if (_hairModel?.Hair is not { } sim) { GD.Print($"[hair] RESULT FAIL: {path} {(_hairModel == null ? "did not load" : "has no hair chains")}"); _hairReported = true; return; }
+            var skeleton = sim.GetParent<Skeleton3D>();
+            var bones = Enumerable.Range(0, skeleton.GetBoneCount()).Where(i => skeleton.GetBoneName(i).StartsWith("Hair")).ToList();
+            // the simulator's result is only on the bones while the skeleton is being updated: read it then
+            sim.ModificationProcessed += () =>
+            {
+                var worst = 0f;
+                foreach (var i in bones)
+                {
+                    var q = skeleton.GetBonePoseRotation(i);
+                    if (!q.IsFinite()) { _hairFinite = false; continue; }
+                    worst = Math.Max(worst, Mathf.RadToDeg(q.AngleTo(skeleton.GetBoneRest(i).Basis.GetRotationQuaternion())));
+                }
+                _hairNow = worst;
+            };
+            _hairModel.Play("Walk");
+            GD.Print($"[hair] {path}: {bones.Count} hair bones, simulator {sim.SettingCount} chain(s)");
+            return;
+        }
+        _hairT += delta;
+        if (_hairT < 3.0)
+        {
+            _hairNode.GlobalPosition = _hairHome + _hairNode.GlobalTransform.Basis.X * (float)Math.Sin(_hairT * 9.0) * 0.6f;
+            _hairNode.RotateY((float)(Math.Cos(_hairT * 7.0) * 3.0 * delta));
+            _hairMaxSwing = Math.Max(_hairMaxSwing, _hairNow);
+        }
+        else if (_hairT >= 6.0)
+        {
+            var ok = _hairFinite && _hairMaxSwing > 2f && _hairNow < 15f; // at rest it may lean a little on a body shape, no more
+            GD.Print($"[hair] RESULT {(ok ? "PASS" : "FAIL")}: swung up to {_hairMaxSwing:0.0} deg while shaken, {_hairNow:0.0} deg from rest after 3 s still, finite {_hairFinite}");
+            _hairReported = true;
+        }
     }
 
     public override void _Process(double delta)
@@ -1043,6 +1101,7 @@ public partial class DebugTools : Node
         }
         if (_testParty) RunPartyTest();
         if (_testGold) RunGoldTest();
+        if (_testHair != null) RunHairTest(delta);
         if (_testDrag) RunDragTest(delta);
 
         if (_autoAttack && Main.Instance != null && (_attackTimer -= delta) <= 0)
