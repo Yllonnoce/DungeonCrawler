@@ -37,6 +37,11 @@ public partial class WildPortals : Node
     public int Jumps { get; private set; }
     /// <summary>The open portals, oldest first (tests read them).</summary>
     public IReadOnlyList<Portal> Open => _open;
+    /// <summary>
+    /// Every open portal as a client must be shown it, with the seconds it has left: what a joiner, or a client whose floor was rebuilt,
+    /// is sent when it is ready (<c>ServerWorld</c>), so no mouth that can throw it stands unseen.
+    /// </summary>
+    public List<(int Id, Vector3 At, float Seconds)> CatchUp() => _open.Where(p => p.Left > 0f).Select(p => (p.Id, MouthAt(p.Mouth), Math.Min(p.Left, WildPortalRules.Life))).ToList();
     /// <summary>Seconds before member <paramref name="member"/> may be thrown again (0: they may).</summary>
     public float CooldownLeft(int member) => _cooldown.TryGetValue(member, out var left) ? left : 0f;
 
@@ -56,6 +61,8 @@ public partial class WildPortals : Node
     private float _reachAge;
 
     private FloorLayout Layout => _gen.Layout;
+    /// <summary>The open, throw and follow lines: only while the debug flow runs (normal play prints nothing).</summary>
+    private static bool Trace => DebugTools.Instance?.TraceWild == true;
 
     public void Setup(PortalGeneratorController generator, DungeonBuilder builder)
     {
@@ -173,7 +180,7 @@ public partial class WildPortals : Node
         portal.Shown = Visual(at, WildPortalRules.Life, portal.Id);
         _open.Add(portal);
         EventBus.Instance.RaiseWildPortalOpened(portal.Id, at, WildPortalRules.Life); // never RaisePortalOpened: that is the villain's reinforcements (and the siege test counts them)
-        GD.Print($"[wild] portal {portal.Id} opens at {m} for {served.State.Name}, leading to {dest} (room {layout.Rooms.IndexOf(layout.RoomAt(dest)!)}), {_open.Count} open");
+        if (Trace) GD.Print($"[wild] portal {portal.Id} opens at {m} for {served.State.Name}, leading to {dest} (room {layout.Rooms.IndexOf(layout.RoomAt(dest)!)}), {_open.Count} open");
         return portal;
     }
 
@@ -192,27 +199,34 @@ public partial class WildPortals : Node
             {
                 var mouth = _builder.Surface(p.Mouth);
                 if (new Vector2(pos.X - mouth.X, pos.Z - mouth.Z).Length() > WildPortalRules.MouthRadius || Mathf.Abs(pos.Y - mouth.Y) > 1.5f) continue; // a ledge above is not the same level
-                Jump(hero, p);
+                Jump(hero, p, main);
                 break;
             }
         }
     }
 
-    private void Jump(Adventurer hero, Portal p)
+    private void Jump(Adventurer hero, Portal p, Main main)
     {
-        // the destination was safe when it opened; a door shut or a prop set since can make it otherwise: nobody moves (Review Focus 3)
-        if (!WildPortalRules.Safe(Layout, p.Dest, _builder.IsCellBlocked, Reach(fresh: true)))
+        // the destination was safe when it opened; a door shut or a prop set since can make it otherwise: nobody moves (Review Focus 3).
+        // A body standing on it (another player through first, a creature, an escort): the nearest free safe cell beside it, else nobody moves
+        var reach = Reach(fresh: true);
+        var occupied = Occupied(main, except: hero);
+        GridPos? landing = null;
+        if (WildPortalRules.Safe(Layout, p.Dest, _builder.IsCellBlocked, reach))
+            landing = !occupied.Contains(p.Dest) ? p.Dest
+                : WildPortalRules.FollowerCells(Layout, p.Dest, 12, _builder.IsCellBlocked, reach).Where(c => !occupied.Contains(c)).Cast<GridPos?>().FirstOrDefault();
+        if (landing is not { } land)
         {
             _open.Remove(p);
             Close(p.Shown, flash: true);
             EventBus.Instance.RaiseWildPortalOpened(p.Id, MouthAt(p.Mouth), 0f);
             EventBus.Instance.Log(FizzleLog);
-            GD.Print($"[wild] portal {p.Id} at {p.Mouth} fizzles under {hero.State.Name}: {p.Dest} is no longer safe");
+            if (Trace) GD.Print($"[wild] portal {p.Id} at {p.Mouth} fizzles under {hero.State.Name}: {p.Dest} is no longer safe, or nowhere beside it is free");
             return;
         }
         var from = hero.GlobalPosition;
-        var to = _builder.Surface(p.Dest) + Vector3.Up * 0.3f;
-        var look = _builder.Surface(Layout.RoomAt(p.Dest)?.Center ?? p.Dest);
+        var to = _builder.Surface(land) + Vector3.Up * 0.3f;
+        var look = _builder.Surface(Layout.RoomAt(land)?.Center ?? land);
         // a remote player: the established pair, a ForcePose with the pose guard, then the reset of velocity, fall and path. The ForcePose
         // carries the body's yaw, so it is turned toward the room first: the player's own screen faces it too
         if (Net.NetSession.IsServer && hero.Control == ControlKind.Remote)
@@ -227,10 +241,27 @@ public partial class WildPortals : Node
         Jumps++;
         ShowJump(from, to);
         EventBus.Instance.RaiseWildJump(hero.Index, from, to);
-        EventBus.Instance.Log(JumpLog);
+        // the line is the jumper's own: a remote player's screen alone is told (the others see the flash)
+        if (Net.NetSession.IsServer && hero.Control == ControlKind.Remote) Net.NetSession.Instance.Server?.TellMember(hero.Index, JumpLog);
+        else EventBus.Instance.Log(JumpLog);
         _gen.NoteJump(hero.State.Name);
-        _followers.Add((hero, p.Dest, WildPortalRules.FollowDelay));
-        GD.Print($"[wild] {hero.State.Name} steps into portal {p.Id} at {p.Mouth} and lands at {p.Dest}");
+        _followers.Add((hero, land, WildPortalRules.FollowDelay));
+        LastLanding = land;
+        if (Trace) GD.Print($"[wild] {hero.State.Name} steps into portal {p.Id} at {p.Mouth} and lands at {land}{(land != p.Dest ? $" beside {p.Dest} (a body stood on it)" : "")}");
+    }
+
+    /// <summary>Where the last throw set its hero down: the portal's destination, or the free cell beside it when a body stood there (tests).</summary>
+    public GridPos? LastLanding { get; private set; }
+
+    /// <summary>The main-layer cells a body stands on: every hero in the world but <paramref name="except"/>, every living creature, every NPC.</summary>
+    private HashSet<GridPos> Occupied(Main main, Adventurer? except)
+    {
+        var cells = new HashSet<GridPos>();
+        void Add(Node3D n) { if (!_builder.IsUnderAt(n.GlobalPosition)) cells.Add(DungeonBuilder.WorldToCell(n.GlobalPosition)); }
+        foreach (var a in main.Party.Active) if (a != except) Add(a);
+        foreach (var e in Enemies.Enemy.Live) if (IsInstanceValid(e) && e.IsAlive) Add(e);
+        foreach (var n in GetTree().GetNodesInGroup("npcs").OfType<Npc>()) if (IsInstanceValid(n) && !n.Dead) Add(n);
+        return cells;
     }
 
     /// <summary>A moment after a jump, whoever follows the jumper is set down beside them; those already near stay, and any the ground cannot seat walk.</summary>
@@ -256,8 +287,10 @@ public partial class WildPortals : Node
         var escorts = party.Lead == jumper
             ? GetTree().GetNodesInGroup("npcs").OfType<Npc>().Where(n => IsInstanceValid(n) && n.Escorting && !n.Downed && !n.Dead && !n.Seated && !Near(n.GlobalPosition)).ToList()
             : new List<Npc>();
-        if (bodies.Count + escorts.Count == 0) { GD.Print($"[wild] everyone following {jumper.State.Name} is already beside {dest}"); return; }
-        var cells = WildPortalRules.FollowerCells(Layout, dest, bodies.Count + escorts.Count, _builder.IsCellBlocked, Reach(fresh: true));
+        if (bodies.Count + escorts.Count == 0) { if (Trace) GD.Print($"[wild] everyone following {jumper.State.Name} is already beside {dest}"); return; }
+        var occupied = Occupied(main, except: null); // the jumper's own cell and whoever stands near: nobody is set down inside a body
+        var need = bodies.Count + escorts.Count;
+        var cells = WildPortalRules.FollowerCells(Layout, dest, need + 8, _builder.IsCellBlocked, Reach(fresh: true)).Where(c => !occupied.Contains(c)).Take(need).ToList();
         var k = 0;
         foreach (var a in bodies)
         {
@@ -269,7 +302,7 @@ public partial class WildPortals : Node
             if (k >= cells.Count) break;
             n.GetOut(_builder.Surface(cells[k++]) + Vector3.Up * 0.1f); // on foot this is the catch-up's own reset: placed, stopped, its path dropped; it keeps following
         }
-        GD.Print($"[wild] {k} of {bodies.Count + escorts.Count} following {jumper.State.Name} set down beside {dest}");
+        if (Trace) GD.Print($"[wild] {k} of {bodies.Count + escorts.Count} following {jumper.State.Name} set down beside {dest}");
     }
 
     /// <summary>Open one beside the first player at once (tests): the nearest fitting cell 2-4 steps from them, else wherever a mouth may open.</summary>

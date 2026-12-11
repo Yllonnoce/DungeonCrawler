@@ -82,7 +82,7 @@ public partial class PortalGeneratorController : ObjectiveController
         BlowsLanded++;
         if (BlowsLanded < PortalGeneratorRules.Blows) { Changed?.Invoke(); return true; }
         var name = by?.State.Name;
-        Callable.From(() => { if (IsInstanceValid(this)) Break(name); }).CallDeferred();
+        Callable.From(() => { if (IsInstanceValid(this) && !IsQueuedForDeletion() && Instance == this) Break(name); }).CallDeferred(); // a wipe or floor change in the gap: the old floor's controller breaks nothing
         return true;
     }
 

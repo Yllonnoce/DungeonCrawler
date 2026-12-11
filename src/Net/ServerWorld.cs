@@ -95,6 +95,20 @@ public partial class ServerWorld : Node
             if (slot.MemberIndex == member && slot.BotOwner == null) SendTo(slot.PeerId, new ShakeEvt(amplitude, seconds));
     }
 
+    /// <summary>A line for one member's player alone (a wild portal threw them); a bot or a member nobody plays hears nothing.</summary>
+    public void TellMember(int member, string line)
+    {
+        foreach (var slot in Registry.Online)
+            if (slot.MemberIndex == member && slot.BotOwner == null && slot.PeerId > 0) SendTo(slot.PeerId, new LogMsg(new List<string> { line }));
+    }
+
+    /// <summary>The wild portals open now, each with its seconds left: a joiner or a rebuilt client sees every mouth that can throw it.</summary>
+    private void SendWildPortals(int peer)
+    {
+        if (Adventure.Objectives.ObjectiveController.Instance is not Adventure.Objectives.PortalGeneratorController { Wild: { } wild }) return;
+        foreach (var (id, at, seconds) in wild.CatchUp()) SendTo(peer, new WildPortalOpenedEvt(id, at.X, at.Y, at.Z, seconds));
+    }
+
     /// <summary>Each member's round trip as its own client last reckoned it (its pings carry it): a seated thrower's lag allowance.</summary>
     private readonly Dictionary<int, double> _rttOf = new();
 
@@ -200,6 +214,7 @@ public partial class ServerWorld : Node
         SendTo(slot.PeerId, new ObjectiveMsg(AdventureDirector.Instance.CurrentObjective));
         SendShopSync(slot.PeerId); // a floor change: the floor is built on both ends now (a join is sent in OnPlayerReady)
         if (Adventure.Objectives.ObjectiveController.Instance is { } objective) SendTo(slot.PeerId, new ObjectiveStateMsg(objective.Capture()));
+        SendWildPortals(slot.PeerId); // they travel as one-off events: a client that built the floor since has none of the open ones
         SendTo(slot.PeerId, FloorClockNow()); // the floor ran on while it built: the pair in its FloorChange is old, this one is not
         SendPropState(slot.PeerId); // the props as they stand now (a revisit's cages, keys and gates at once, not at the next prop check)
         Dungeon.Rails.RailNet.Instance?.SendRailCatchUp(slot.PeerId); // the carts as they roll, the seats taken while it built (the crew in their wagons), the leaps in the air
@@ -378,6 +393,7 @@ public partial class ServerWorld : Node
         }
         SendCatchUp(slot.PeerId);
         if (!behind) Dungeon.Rails.RailNet.Instance?.SendRailCatchUp(slot.PeerId); // the carts as they roll, who sits where, the leaps in the air (after the join queue's own SeatMsgs)
+        if (!behind) SendWildPortals(slot.PeerId); // a joiner on this floor: every open mouth, with its seconds left
         if (!behind) SendWorldChecks(slot.PeerId); // closes the join window at once: items and creatures that changed since the Welcome
         Trace.Add($"ready:{slot.Name}");
         ResumeBotsOf(slot);

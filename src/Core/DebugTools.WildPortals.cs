@@ -37,9 +37,15 @@ public partial class DebugTools
     private Vector3 _wpStood;
     private PortalGeneratorController? _wpGen;
     private readonly Dictionary<Adventurer, Characters.Stance> _wpStances = new();
+    private int _wpBroken;
+    private Adventurer? _wpBlocker;
+
+    /// <summary>The wild portals' open, throw and follow lines print only while this flow runs.</summary>
+    public bool TraceWild => _testWildPortals;
 
     private void RunWildPortalsTest()
     {
+        if (_quitAfter > 0 && _elapsed >= _quitAfter - 1.0) { GD.Print($"[wild] RESULT FAIL (timeout at step {_wpStep})"); _testWildPortals = false; return; }
         var main = Main.Instance;
         if (main == null || main.Builder.FloorRoot is not { } root || main.Builder.Layout is not { } layout || main.Rebuilding) return;
         var dt = (float)GetProcessDeltaTime();
@@ -64,7 +70,11 @@ public partial class DebugTools
         {
             case 0 when _elapsed >= 0.5:
                 EventBus.Instance.Message += line => { if (line == WildPortals.FizzleLog) _wpFizzled = true; if (line == WildPortals.JumpLog) _wpThrownLog = true; };
-                EventBus.Instance.ObjectiveEvent += (_, trigger, arg) => { if (trigger == ObjectiveTrigger.PortalJump) { _wpJumpEvent = true; GD.Print($"[wild] PortalJump raised ({arg})"); } };
+                EventBus.Instance.ObjectiveEvent += (_, trigger, arg) =>
+                {
+                    if (trigger == ObjectiveTrigger.PortalJump) { _wpJumpEvent = true; GD.Print($"[wild] PortalJump raised ({arg})"); }
+                    if (trigger == ObjectiveTrigger.GeneratorBroken) { _wpBroken++; GD.Print($"[wild] GeneratorBroken raised ({_wpBroken})"); }
+                };
                 EventBus.Instance.PortalOpened += _ => _wpReinforcements++;
                 Game.Instance.JumpToFloor(2);
                 Next();
@@ -89,6 +99,7 @@ public partial class DebugTools
                     if (p.Mouth.ManhattanDistance(p.Dest) < WildPortalRules.MinFarSmall) { Done($"(a) portal {p.Id} leads only {p.Mouth.ManhattanDistance(p.Dest)} cells"); return; }
                 }
                 if (_wpReinforcements > 0) { Done("(a) a wild portal raised PortalOpened"); return; }
+                if (!WildCatchUpHolds(wild, builder, "(a)", Done)) return;
                 GD.Print($"[wild] check (a) ok: {wild.OpenNow} open {_wpClock:0.0} s into the check (want {want}), every mouth and destination safe, no PortalOpened raised");
                 Next();
                 break;
@@ -171,6 +182,41 @@ public partial class DebugTools
                 if (still || wild.Jumps != _wpJumps || moved > 0.5f || !_wpFizzled) { Done("(d) the spoiled portal did not fizzle in place"); return; }
                 GD.Print("[wild] check (d) ok: the portal collapsed on itself and nobody moved");
                 StandOn(_wpFirst!.Dest);
+                Next();
+                break;
+            }
+            case 9 when _wpClock >= 0.3f: // (d2) a body stands on the destination: the hero lands on the free cell beside it
+            {
+                _wpThird = wild!.Open.Where(p => p.Left > 3f && p.Mouth.ManhattanDistance(Cell(hero!)) >= 3).FirstOrDefault();
+                _wpBlocker = party.Active.FirstOrDefault(a => a.Control == ControlKind.Companion && !a.Downed);
+                if (_wpThird == null || _wpBlocker == null) { Done("(d2) no portal or no companion to stand on its destination"); return; }
+                if (!WildCatchUpHolds(wild, builder, "(d2)", Done)) return;
+                _wpStances[_wpBlocker] = _wpBlocker.Stance;
+                _wpBlocker.Stance = Characters.Stance.Hold;
+                _wpBlocker.Teleport(builder.Surface(_wpThird.Dest) + Vector3.Up * 0.3f);
+                _wpJumps = wild.Jumps;
+                StandOn(_wpThird.Mouth);
+                GD.Print($"[wild] (d2) {_wpBlocker.State.Name} stands on portal {_wpThird.Id}'s destination {_wpThird.Dest}; the hero set on its mouth {_wpThird.Mouth}");
+                Next();
+                break;
+            }
+            case 10:
+            {
+                if (wild!.Jumps == _wpJumps) { if (_wpClock > 2f) Done("(d2) the hero was not thrown onto the occupied destination's neighbour"); return; }
+                var at = Cell(hero!);
+                var blockerAt = Cell(_wpBlocker!);
+                var safe = WildPortalRules.Safe(layout, at, builder.IsCellBlocked, Reach());
+                GD.Print($"[wild] (d2) landed at {at} (LastLanding {wild.LastLanding}), {at.ManhattanDistance(_wpThird!.Dest)} from the destination {_wpThird.Dest}; {_wpBlocker!.State.Name} at {blockerAt}; safe={safe}");
+                if (at == _wpThird.Dest || at == blockerAt || at != wild.LastLanding) { Done("(d2) the hero landed inside the body on the destination"); return; }
+                if (!safe || at.ManhattanDistance(_wpThird.Dest) > WildPortalRules.FollowerReach) { Done("(d2) the landing beside the occupied destination is unsafe or far"); return; }
+                GD.Print("[wild] check (d2) ok: a body on the destination, the hero set down on the free safe cell beside it");
+                if (_wpStances.TryGetValue(_wpBlocker, out var stance)) _wpBlocker.Stance = stance;
+                Next();
+                break;
+            }
+            case 11 when wild!.CooldownLeft(hero!.Index) <= 0f:
+            {
+                StandOn(_wpFirst!.Dest);
                 // (e) one regulator pulled
                 var lever = gen!.Regulators.FirstOrDefault(l => !l.Pulled);
                 if (lever == null) { Done("(e) no regulator left to pull"); return; }
@@ -182,7 +228,7 @@ public partial class DebugTools
                 Next();
                 break;
             }
-            case 9:
+            case 12:
             {
                 if (_wpClock >= WildPortalRules.Life + 1.5f) // every portal opened before the pull has run its life
                 {
@@ -201,7 +247,7 @@ public partial class DebugTools
                 Next();
                 break;
             }
-            case 10:
+            case 13:
             {
                 if (wild!.Jumps == _wpJumps) { if (_wpClock > 2f) Done("(f) the hero was not thrown before the wipe"); return; }
                 var enemy = root.GetChildren().OfType<Enemy>().FirstOrDefault(e => e.IsAlive && !e.IsBoss);
@@ -224,7 +270,7 @@ public partial class DebugTools
                 Next();
                 break;
             }
-            case 11:
+            case 14:
             {
                 if (!_wpWiped) { if (_wpClock > 5f) Done("(f) the party did not wipe"); return; }
                 if (_wpWipeOpen != 0 || _wpWipeCooldown != 0f) { Done($"(f) at the wipe {_wpWipeOpen} still open, cooldown {_wpWipeCooldown:0.00} s"); return; }
@@ -237,24 +283,65 @@ public partial class DebugTools
                 GD.Print($"[wild] check (f) ok: nothing open and no cooldown at the wipe; {want} back on the reloaded floor with the regulators kept");
                 _wpGen = gen;
                 main.Hud?.CloseCard();
-                _wpReinforcements = 0;
-                gen.Hurry(); // (g) the break
-                GD.Print($"[wild] (g) the generator broken: completed={gen.Completed}, {wild.OpenNow} open, reinforcements silenced={Adventure.PortalSpawner.Instance?.Silenced} ({Adventure.PortalSpawner.Instance?.SilencedWhy})");
-                if (!gen.Completed || wild.OpenNow != 0) { Done("(g) the break left wild portals open"); return; }
                 Next();
                 break;
             }
-            case 12:
+            case 15 when _wpClock >= 0.5f: // (g) the break the player's way: every regulator, then eight blows through the prop
+            {
+                foreach (var lever in gen!.Regulators.Where(l => !l.Pulled)) lever.Pull();
+                if (gen.Holding != 0 || gen.Prop is not { } prop) { Done($"(g) {gen.Holding} regulators still hold after every lever, or no prop"); return; }
+                var lead = party.Lead;
+                var counted = 0;
+                for (var i = 0; i < Adventure.Objectives.PortalGeneratorRules.Blows; i++)
+                    if (prop.ReceiveAttack(lead.State.Stats, lead.State.WeaponProfile.ToAttack(), new Combat.HitContext(), party.Rng, lead.State.Name) is { Hit: true, Blocked: false }) counted++;
+                var ninth = prop.ReceiveAttack(lead.State.Stats, lead.State.WeaponProfile.ToAttack(), new Combat.HitContext(), party.Rng, lead.State.Name);
+                GD.Print($"[wild] (g) eight blows through the prop: {counted} counted, blows {gen.BlowsLanded}; a ninth in the same frame: blocked={ninth.Blocked} amount={ninth.Amount}; completed={gen.Completed} (the break waits for the frame's end), {wild.OpenNow} open");
+                if (counted != Adventure.Objectives.PortalGeneratorRules.Blows || gen.BlowsLanded != Adventure.Objectives.PortalGeneratorRules.Blows) { Done("(g) the eight blows did not all count"); return; }
+                if (gen.Completed) { Done("(g) the break ran inside the blow, not deferred"); return; }
+                if (!ninth.Blocked || ninth.Amount != 0 || gen.BlowsLanded != Adventure.Objectives.PortalGeneratorRules.Blows) { Done("(g) a ninth blow counted"); return; }
+                _wpBroken = 0;
+                _wpReinforcements = 0;
+                Next();
+                break;
+            }
+            case 16 when _wpClock > 0f: // the next frame: the deferred break has run
+            {
+                var stairs = root.GetNodeOrNull<Stairs>("DownStairs");
+                GD.Print($"[wild] (g) a frame on: completed={gen!.Completed}, GeneratorBroken raised {_wpBroken} time(s), stairs locked={stairs?.Locked}, {wild!.OpenNow} open, reinforcements silenced={Adventure.PortalSpawner.Instance?.Silenced} ({Adventure.PortalSpawner.Instance?.SilencedWhy})");
+                if (!gen.Completed || _wpBroken != 1) { Done($"(g) completed={gen.Completed}, GeneratorBroken raised {_wpBroken} times"); return; }
+                if (stairs is not { Locked: false }) { Done("(g) the stairs did not unlock"); return; }
+                if (wild.OpenNow != 0) { Done("(g) the break left wild portals open"); return; }
+                var after = gen.Prop!.ReceiveAttack(party.Lead.State.Stats, party.Lead.State.WeaponProfile.ToAttack(), new Combat.HitContext(), party.Rng, party.Lead.State.Name);
+                if (after.Hit || _wpBroken != 1) { Done("(g) the broken generator took another blow"); return; }
+                Next();
+                break;
+            }
+            case 17:
             {
                 if (wild == null || gen != _wpGen) { Done("(g) the floor changed under the check"); return; }
                 if (wild.OpenNow != 0) { Done($"(g) {wild.OpenNow} wild portals opened {_wpClock:0.0} s after the break"); return; }
                 if (_wpReinforcements > 0) { Done($"(g) a reinforcement portal opened {_wpClock:0.0} s after the break"); return; }
                 if (_wpClock < 10f) return;
-                GD.Print("[wild] check (g) ok: nothing open and no reinforcement portal for 10 s after the break");
+                GD.Print("[wild] check (g) ok: broken by eight real blows (the ninth refused, the break deferred, raised once, the stairs open), then nothing open and no reinforcement portal for 10 s");
                 Done(null);
                 break;
             }
         }
+    }
+
+    /// <summary>
+    /// What a joiner is sent (<c>ServerWorld.SendWildPortals</c> hands each entry of <see cref="WildPortals.CatchUp"/> to that peer as a
+    /// WildPortalOpenedEvt): one per open portal, at its mouth, with its seconds left, in (0, 20].
+    /// </summary>
+    private static bool WildCatchUpHolds(WildPortals wild, DungeonBuilder builder, string step, Action<string> done)
+    {
+        var list = wild.CatchUp();
+        var ok = list.Count == wild.OpenNow && list.Select(e => e.Id).OrderBy(i => i).SequenceEqual(wild.Open.Select(p => p.Id).OrderBy(i => i))
+            && list.All(e => e.Seconds > 0f && e.Seconds <= WildPortalRules.Life && wild.Open.First(p => p.Id == e.Id) is var p
+                && Mathf.IsEqualApprox(e.Seconds, p.Left) && e.At.DistanceTo(builder.Surface(p.Mouth)) < 0.1f);
+        GD.Print($"[wild] {step} a joiner would be sent {list.Count} portal(s) for {wild.OpenNow} open: {string.Join(", ", list.Select(e => $"#{e.Id} {e.Seconds:0.0} s"))}");
+        if (!ok) done($"{step} the joiner's list does not match the open portals");
+        return ok;
     }
 
     /// <summary>Every second until the wipe, every hero back to full HP (a downed one stood up first): the flow's own creatures do not end it early.</summary>
