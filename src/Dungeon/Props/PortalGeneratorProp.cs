@@ -125,7 +125,7 @@ public partial class PortalGeneratorProp : StaticBody3D, ICombatTarget
         if (!counted)
         {
             var now = Time.GetTicksMsec() / 1000.0;
-            if (now - _lastHoldLog >= HoldLogSeconds) { _lastHoldLog = now; EventBus.Instance.Log("The regulators still hold it."); }
+            if (Controller is { Holding: > 0 } && now - _lastHoldLog >= HoldLogSeconds) { _lastHoldLog = now; EventBus.Instance.Log("The regulators still hold it."); } // not a blow after the last, in the frame before the break shows
             return new DamageResult(true, false, true, false, 0, attack.Type, Array.Empty<StatusApplication>());
         }
         return new DamageResult(true, false, false, false, 1, attack.Type, Array.Empty<StatusApplication>());

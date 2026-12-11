@@ -139,6 +139,10 @@ public sealed record DynamicEnemyDto(int NetId, string DefId, float X, float Y, 
 [Msg(MsgKind.BossDefeated)] public sealed record BossDefeatedEvt(int Floor) : NetMessage;
 [Msg(MsgKind.AmbushSprung)] public sealed record AmbushSprungEvt(int Index) : NetMessage;
 [Msg(MsgKind.PortalOpened)] public sealed record PortalOpenedEvt(float X, float Y, float Z) : NetMessage;
+/// <summary>A wild portal (the portal generator's) opened at a world position, to stand <see cref="Seconds"/> more; 0 or less: it closed early (it collapsed, or the generator broke).</summary>
+[Msg(MsgKind.WildPortalOpened)] public sealed record WildPortalOpenedEvt(int Id, float X, float Y, float Z, float Seconds) : NetMessage;
+/// <summary>A wild portal threw member <see cref="Member"/> from one spot to another: every screen flashes and sounds at both ends (the body moves by ForcePose and snapshots).</summary>
+[Msg(MsgKind.WildJump)] public sealed record WildJumpEvt(int Member, float FromX, float FromY, float FromZ, float ToX, float ToY, float ToZ) : NetMessage;
 /// <summary>Where the floor objective stands (every couple of seconds, and on Ready).</summary>
 [Msg(MsgKind.ObjectiveState)] public sealed record ObjectiveStateMsg(ObjectiveStateDto State) : NetMessage;
 /// <summary>The floor objective is met: the stairs open.</summary>

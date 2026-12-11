@@ -105,6 +105,12 @@ public partial class EventBus : Node
     public event Action<Vector3>? PortalOpened;
     public void RaiseAmbushSprung(int index) => AmbushSprung?.Invoke(index);
     public void RaisePortalOpened(Vector3 at) => PortalOpened?.Invoke(at);
+    /// <summary>A wild portal (the portal generator's) opened: its id, where, and the seconds it stands (0 or less: it closed early). Never a <see cref="PortalOpened"/>.</summary>
+    public event Action<int, Vector3, float>? WildPortalOpened;
+    public void RaiseWildPortalOpened(int id, Vector3 at, float seconds) => WildPortalOpened?.Invoke(id, at, seconds);
+    /// <summary>A wild portal threw a member (index, from, to): every screen flashes and sounds at both ends.</summary>
+    public event Action<int, Vector3, Vector3>? WildJump;
+    public void RaiseWildJump(int member, Vector3 from, Vector3 to) => WildJump?.Invoke(member, from, to);
     /// <summary>The party entered (true) or left (false) the safe room.</summary>
     public event Action<bool>? SafeRoomChanged;
     public void RaiseSafeRoomChanged(bool inside) => SafeRoomChanged?.Invoke(inside);

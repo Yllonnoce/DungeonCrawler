@@ -82,6 +82,8 @@ public partial class ServerWorld : Node
         bus.AmbushSprung += i => Broadcast(new AmbushSprungEvt(i));
         bus.HazardPhase += OnHazardPhase;
         bus.PortalOpened += at => Broadcast(new PortalOpenedEvt(at.X, at.Y, at.Z));
+        bus.WildPortalOpened += (id, at, seconds) => Broadcast(new WildPortalOpenedEvt(id, at.X, at.Y, at.Z, seconds));
+        bus.WildJump += (member, from, to) => Broadcast(new WildJumpEvt(member, from.X, from.Y, from.Z, to.X, to.Y, to.Z));
         bus.RemoteShake += OnRemoteShake;
     }
 

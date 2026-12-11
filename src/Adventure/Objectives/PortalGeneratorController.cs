@@ -28,6 +28,8 @@ public partial class PortalGeneratorController : ObjectiveController
     public bool Running => !Completed;
     public GridPos GeneratorCell => Layout.Objective?.Generator ?? default;
     public PortalGeneratorProp? Prop { get; private set; }
+    /// <summary>The wild portals the running generator throws open about the floor (every role: the server runs them, a client shows them).</summary>
+    public WildPortals? Wild { get; private set; }
     public IReadOnlyList<Lever> Regulators => _levers;
     /// <summary>A regulator was pulled or a blow counted (server): raised after the state moved, so a listener reads it as it now stands.</summary>
     public event Action? Changed;
@@ -48,12 +50,15 @@ public partial class PortalGeneratorController : ObjectiveController
         }
         for (var i = 0; i < objective.Regulators.Count; i++)
             _levers.Add(builder.SpawnLever(root, objective.Regulators[i], FloorContents.ExtraIndexBase + i, toggle: false, label: "regulator"));
+        Wild = new WildPortals();
+        Wild.Setup(this, builder);
+        AddChild(Wild);
         Apply();
     }
 
     public override void OnLever(int index, bool pulled)
     {
-        if (!pulled || Completed || index < 0 || index >= Count || (Pulled & (1 << index)) != 0) return;
+        if (Net.NetSession.IsClient || !pulled || Completed || index < 0 || index >= Count || (Pulled & (1 << index)) != 0) return;
         Pulled |= 1 << index;
         var holding = Holding;
         EventBus.Instance.Log(holding > 0
@@ -65,25 +70,37 @@ public partial class PortalGeneratorController : ObjectiveController
         RefreshHud();
     }
 
-    /// <summary>A blow on the generator (server): false, and nothing counted, while a regulator holds or once it is broken. The last counted blow breaks it.</summary>
+    /// <summary>
+    /// A blow on the generator (server): false, and nothing counted, while a regulator holds or once the last blow has landed. The last
+    /// counted blow breaks it, deferred: a blow can land inside a physics callback (a projectile's BodyEntered), so the break and every
+    /// <see cref="Changed"/> listener (the wild portals collapsing) run after it, as the barricade's cut does. That blow is counted at once,
+    /// so a ninth cannot break it twice.
+    /// </summary>
     public bool Strike(Adventurer? by)
     {
-        if (Completed || Holding > 0) return false;
-        BlowsLanded = Math.Min(PortalGeneratorRules.Blows, BlowsLanded + 1);
-        if (BlowsLanded >= PortalGeneratorRules.Blows) Break(by);
-        Changed?.Invoke();
+        if (Net.NetSession.IsClient || Completed || Holding > 0 || BlowsLanded >= PortalGeneratorRules.Blows) return false;
+        BlowsLanded++;
+        if (BlowsLanded < PortalGeneratorRules.Blows) { Changed?.Invoke(); return true; }
+        var name = by?.State.Name;
+        Callable.From(() => { if (IsInstanceValid(this)) Break(name); }).CallDeferred();
         return true;
     }
 
-    private void Break(Adventurer? by)
+    /// <summary>The eighth blow's break (or <see cref="Hurry"/>'s): raised once; <see cref="Changed"/> follows <see cref="ObjectiveController.Complete"/>, so a listener reads it broken.</summary>
+    private void Break(string? by)
     {
+        if (Completed) return;
         Prop?.ShowBroken();
         Prop?.Tell("broken");
-        EventBus.Instance.Log($"{by?.State.Name ?? "The party"} breaks the portal generator. Its light goes out.");
+        EventBus.Instance.Log($"{by ?? "The party"} breaks the portal generator. Its light goes out.");
         Raise(ObjectiveTrigger.GeneratorBroken);
         Complete();
         PortalSpawner.Instance?.RefreshSilence(); // the reinforcements stand down now, not at the next two-second check
+        Changed?.Invoke();
     }
+
+    /// <summary>A wild portal threw a hero (server): the villain may crow about it.</summary>
+    public void NoteJump(string who) => Raise(ObjectiveTrigger.PortalJump, who);
 
     protected override void Tick(float dt, Main main) { }
 
@@ -107,7 +124,7 @@ public partial class PortalGeneratorController : ObjectiveController
     {
         base.Restore(dto);
         Pulled = (dto.RegulatorsPulled ?? 0) & ((1 << Count) - 1);
-        BlowsLanded = Completed ? PortalGeneratorRules.Blows : Math.Clamp(dto.GeneratorBlows ?? 0, 0, PortalGeneratorRules.Blows);
+        BlowsLanded = Completed ? PortalGeneratorRules.Blows : Math.Clamp(dto.GeneratorBlows ?? 0, 0, PortalGeneratorRules.Blows - 1); // a whole machine always has one blow to go (the last one breaks it)
         Apply();
     }
 
@@ -124,5 +141,6 @@ public partial class PortalGeneratorController : ObjectiveController
         }
         var by = Main.Instance?.Party is { HasBodies: true } party ? party.Lead : null;
         while (!Completed && Strike(by)) { }
+        if (!Completed && Holding == 0 && BlowsLanded >= PortalGeneratorRules.Blows) Break(by?.State.Name); // at once, not deferred: a test reads it broken on the next line
     }
 }

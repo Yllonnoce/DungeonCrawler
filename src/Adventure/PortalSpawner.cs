@@ -188,6 +188,16 @@ public partial class PortalSpawner : Node
 
     /// <summary>The rift itself: a glowing ring, a violet light and a spray of sparks that fade after a few seconds. Clients show it on the server's word.</summary>
     public void ShowPortal(Vector3 at)
+        => BuildPortal(at, new Color(0.55f, 0.2f, 0.9f), new Color(0.6f, 0.25f, 1f), new Color(0.65f, 0.3f, 1f), new Color(0.8f, 0.5f, 1f, 0.7f), 4.0f, flicker: false);
+
+    /// <summary>
+    /// A rift of another colour, held <paramref name="holdSeconds"/> between opening and closing, its light flickering so it never reads
+    /// as the villain's steady violet (the portal generator's wild portals). Returns the portal's root, so its owner can close it early.
+    /// </summary>
+    public Node3D ShowPortal(Vector3 at, Color color, float holdSeconds)
+        => BuildPortal(at, color, color.Lightened(0.1f), color, new Color(color.Lightened(0.4f), 0.7f), Math.Max(0f, holdSeconds), flicker: true);
+
+    private Node3D BuildPortal(Vector3 at, Color albedo, Color emission, Color lightColor, Color sparkColor, float holdSeconds, bool flicker)
     {
         var parent = GetParent();
         var root = new Node3D { Name = $"Portal{Waves}" };
@@ -196,25 +206,33 @@ public partial class PortalSpawner : Node
         var ring = new MeshInstance3D
         {
             Mesh = new TorusMesh { InnerRadius = 0.75f, OuterRadius = 1.0f },
-            MaterialOverride = new StandardMaterial3D { AlbedoColor = new Color(0.55f, 0.2f, 0.9f), EmissionEnabled = true, Emission = new Color(0.6f, 0.25f, 1f), EmissionEnergyMultiplier = 3f, ShadingMode = BaseMaterial3D.ShadingModeEnum.Unshaded },
+            MaterialOverride = new StandardMaterial3D { AlbedoColor = albedo, EmissionEnabled = true, Emission = emission, EmissionEnergyMultiplier = 3f, ShadingMode = BaseMaterial3D.ShadingModeEnum.Unshaded },
             RotationDegrees = new Vector3(90f, 0, 0),
         };
         root.AddChild(ring);
-        root.AddChild(new OmniLight3D { LightColor = new Color(0.65f, 0.3f, 1f), LightEnergy = 3.5f, OmniRange = 7f, ShadowEnabled = false });
+        var light = new OmniLight3D { LightColor = lightColor, LightEnergy = 3.5f, OmniRange = 7f, ShadowEnabled = false };
+        root.AddChild(light);
+        if (flicker)
+        {   // an unsteady sputter, never a pulse: uneven steps between dim and bright, round and round until the portal goes
+            var sputter = light.CreateTween().SetLoops();
+            foreach (var (energy, seconds) in new[] { (1.4f, 0.07f), (4.2f, 0.11f), (2.2f, 0.05f), (3.8f, 0.16f), (0.9f, 0.06f), (3.5f, 0.21f) })
+                sputter.TweenProperty(light, "light_energy", energy, seconds);
+        }
         var sparks = new GpuParticles3D
         {
             Amount = 70, Lifetime = 1.2, Emitting = true,
             ProcessMaterial = new ParticleProcessMaterial { Direction = Vector3.Up, Spread = 180f, InitialVelocityMin = 0.5f, InitialVelocityMax = 2.5f, Gravity = Vector3.Zero, ScaleMin = 0.12f, ScaleMax = 0.35f, EmissionShape = ParticleProcessMaterial.EmissionShapeEnum.Ring, EmissionRingRadius = 0.9f, EmissionRingInnerRadius = 0.6f, EmissionRingHeight = 0.1f, EmissionRingAxis = Vector3.Up },
             DrawPass1 = new QuadMesh { Size = new Vector2(0.3f, 0.3f) },
-            MaterialOverride = new StandardMaterial3D { AlbedoColor = new Color(0.8f, 0.5f, 1f, 0.7f), AlbedoTexture = Dungeon.Props.Fire.Puff(), Transparency = BaseMaterial3D.TransparencyEnum.Alpha, BillboardMode = BaseMaterial3D.BillboardModeEnum.Particles, ShadingMode = BaseMaterial3D.ShadingModeEnum.Unshaded },
+            MaterialOverride = new StandardMaterial3D { AlbedoColor = sparkColor, AlbedoTexture = Dungeon.Props.Fire.Puff(), Transparency = BaseMaterial3D.TransparencyEnum.Alpha, BillboardMode = BaseMaterial3D.BillboardModeEnum.Particles, ShadingMode = BaseMaterial3D.ShadingModeEnum.Unshaded },
         };
         root.AddChild(sparks);
         Audio.Synth.PlayAt(parent, Audio.Synth.Rumble(), at + Vector3.Up, -4f);
         root.Scale = Vector3.One * 0.05f;
         var tween = root.CreateTween();
         tween.TweenProperty(root, "scale", Vector3.One, 0.6f).SetTrans(Tween.TransitionType.Back).SetEase(Tween.EaseType.Out);
-        tween.TweenInterval(4.0f);
+        tween.TweenInterval(holdSeconds);
         tween.TweenProperty(root, "scale", Vector3.One * 0.05f, 0.7f).SetTrans(Tween.TransitionType.Sine).SetEase(Tween.EaseType.In);
         tween.TweenCallback(Callable.From(() => { if (IsInstanceValid(root)) root.QueueFree(); }));
+        return root;
     }
 }
