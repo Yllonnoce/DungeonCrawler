@@ -77,7 +77,7 @@
       "Id": "cast_ulf",
       "Name": "Old Ulf",
       "Role": "Keeper of the old pump works, eighty, who has turned its engine to casting for a customer who sends orders down with gold; his eyes are going, and he calls everything he pours tools",
-      "Secret": "He wants good work and a paying customer. He never sees that he is casting for the Herald until floor 13, when the moulds (clue_moulds) show the crushing walls, the spike beds, the iron minions and the Herald\u0027s own mould, larger; from then on he wants to undo what he made and breaks the moulds himself.",
+      "Secret": "He wants good work and a paying customer. He never sees that he is casting for the Herald until floor 13, when the moulds (clue_moulds) show the crushing walls, the spike beds, the iron minions and the Herald\u0027s own mould, larger; from then on he wants to undo what he made and breaks the moulds himself. The frame of the Herald\u0027s door-engine, the portal generator running wild on floor 13, came out of his moulds too.",
       "VoiceId": null,
       "Persona": {
         "VoiceStyle": "a jovial old founder, soot in his beard, proud of his work and deaf to what it means",
@@ -210,7 +210,7 @@
     {
       "Index": 2,
       "Theme": "forge.iron",
-      "Beat": "The Heart, floors 11-15, the old pump works that once pushed the water down the drains, turned by the Herald into a foundry. Old Ulf casts for a customer who pays in gold, Grisel\u0027s crew are caged and nearly turned, and the moulds show where every trap and iron minion came from. The Bellows, the great pump engine, now casting minions, guards the third great drain.",
+      "Beat": "The Heart, floors 11-15, the old pump works that once pushed the water down the drains, turned by the Herald into a foundry. Old Ulf casts for a customer who pays in gold, Grisel\u0027s crew are caged and nearly turned, and the moulds show where every trap and iron minion came from. The Herald\u0027s door-engine, cast in the same moulds, has run wild since the Casting Hall was wrecked and throws green portals across the Mould Room. The Bellows, the great pump engine, now casting minions, guards the third great drain.",
       "BossName": "The Bellows",
       "BossSignature": "Charge",
       "EnterLine": {
@@ -544,17 +544,17 @@
     {
       "Floor": 13,
       "Title": "The Mould Room",
-      "Mood": "cold steel plate, white lamps, shelves of moulds",
-      "Story": "cast_ulf shows off his moulds and they are clue_moulds: patterns for the crushing walls, the spike beds, the iron minions, and the Herald\u0027s own mould, larger. He finally sees what he has been making and wants every mould broken. fighter_oskar admits he knew all along and kept quiet because the Herald threatened the old man; viewer_foehammer wants the Herald\u0027s mould smashed and will do it himself.",
+      "Mood": "cold steel plate, white lamps, shelves of moulds, a green ring humming",
+      "Story": "cast_ulf shows off his moulds and they are clue_moulds: patterns for the crushing walls, the spike beds, the iron minions, and the Herald\u0027s own mould, larger. He finally sees what he has been making and wants every mould broken. fighter_oskar admits he knew all along and kept quiet because the Herald threatened the old man; viewer_foehammer wants the Herald\u0027s mould smashed and will do it himself. Among the things cast from Ulf\u0027s moulds is the frame of the Herald\u0027s door-engine, the portal generator his reinforcements have come through all along; it has run wild since the Casting Hall was wrecked and throws green portals across the floor, and the party pulls its regulators and breaks it to open the stair.",
       "Theme": "forge.plate",
-      "Layout": "labyrinth",
-      "Objective": "jailbreak",
+      "Layout": "standard",
+      "Objective": "portalgenerator",
       "SpecOverrides": {
         "EnemyCount": 12,
         "ChestCount": 3,
         "LockedChestCount": 2,
         "TrapCount": 5,
-        "VaultCount": 0,
+        "VaultCount": 1,
         "LedgeCount": 0,
         "PitCount": 1,
         "SecretCount": 2,

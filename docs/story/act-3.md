@@ -137,17 +137,19 @@ _Quest: Grisel's Crew (Escort): Bring Grisel Thorn down to the stairs alive, pas
 
 ## Floor 13: The Mould Room
 
-_Mood: cold steel plate, white lamps, shelves of moulds_
+_Mood: cold steel plate, white lamps, shelves of moulds, a green ring humming_
 
-_Objective: none in the frame; the shipped seed generates jailbreak_
+_Objective: portalgenerator in the frame; the shipped seed generates portalgenerator_
 
-**Story beat:** cast_ulf shows off his moulds and they are clue_moulds: patterns for the crushing walls, the spike beds, the iron minions, and the Herald's own mould, larger. He finally sees what he has been making and wants every mould broken. fighter_oskar admits he knew all along and kept quiet because the Herald threatened the old man; viewer_foehammer wants the Herald's mould smashed and will do it himself.
+**Story beat:** cast_ulf shows off his moulds and they are clue_moulds: patterns for the crushing walls, the spike beds, the iron minions, and the Herald's own mould, larger. He finally sees what he has been making and wants every mould broken. fighter_oskar admits he knew all along and kept quiet because the Herald threatened the old man; viewer_foehammer wants the Herald's mould smashed and will do it himself. Among the things cast from Ulf's moulds is the frame of the Herald's door-engine, the portal generator his reinforcements have come through all along; it has run wild since the Casting Hall was wrecked and throws green portals across the floor, and the party pulls its regulators and breaks it to open the stair.
 
 **Narrator:** _(floor intro; not played: the floor opens with its FloorEnter taunt instead)_ Cold plate, white lamps, and shelf upon shelf of moulds packed in casting sand. This is where Old Ulf keeps his patterns, and he is proud of every one.
 
-**Narrator:** _(RoomEnter room 4)_ Up close, the moulds on these shelves show what they are for: the plates of a crushing wall, the points of a spike bed, the limbs of the iron brutes.
+**Narrator:** _(RoomEnter room 3)_ Up close, the moulds on these shelves show what they are for: the plates of a crushing wall, the points of a spike bed, the limbs of the iron brutes.
 
 **Narrator:** _(RoomEnter room 2)_ By the stair stands the biggest mould in the works, taller than two men: the orc's own shape, larger than the body you killed at the gate. This is where he was poured again.
+
+**Narrator:** _(RoomEnter room 1)_ An iron frame stands in the middle of the floor, ringed in sickly green fire that spits and gutters. Its plates carry Old Ulf's casting marks. This is the Herald's door-engine, and it is running wild.
 
 ### Old Ulf
 
@@ -197,11 +199,15 @@ _Quest: The Good Ones (Investigate): Bring Old Ulf three casting moulds from the
 
 ### Floor taunts
 
-**Morg Ashtusk:** _(FloorEnter, jailbreak)_ More of the town in my cages, hirelings, and my old founder minding his shelves next door. Free them if you like. He won't look up; he never does.
+**Morg Ashtusk:** _(FloorEnter, portalgenerator)_ Mind the green lights, hirelings. My door-engine has spat and bucked since you tore through my Casting Hall, and it drops whoever walks in wherever it bloody likes. My old founder won't look up; he never does.
+
+**Morg Ashtusk:** _(RegulatorPulled, portalgenerator)_ That's one regulator. My founder cast them to hold, hirelings, and the engine won't take a scratch till the last one goes. You'll be pulling levers all bloody day.
+
+**Morg Ashtusk:** _(PortalJump, portalgenerator)_ Spat out the far side of my floor! That engine threw my packs up the drains for a year, hirelings. It'll throw you about for nothing.
+
+**Morg Ashtusk:** _(GeneratorBroken, portalgenerator)_ Smashed my bloody door-engine, did you? My founder poured that frame with his own bad eyes. Take the stairs, hirelings. Break what you like; I was poured bigger than any engine.
 
 **Morg Ashtusk:** _(Descend)_ So now you've seen my shelves, hirelings: the walls, the spikes, the iron, all mine. My founder poured every one with his bad eyes, and the big mould by the stair is me.
-
-**Morg Ashtusk:** _(AllFreed, jailbreak)_ So my cages stand empty. Now ask my founder's lad why he kept his bloody mouth shut while the old man poured my iron. I said I'd break the old man's neck if the lad talked.
 
 ### Hordes
 

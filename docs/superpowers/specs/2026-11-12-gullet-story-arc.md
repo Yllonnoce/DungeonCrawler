@@ -74,7 +74,7 @@ Floors, themes, objectives, bosses, puzzles, clue floors and choice floors are u
 | 10 Mother Nit | The second drain, under her nest. |
 | 11 The Hearth | Old Ulf keeps the pump works and is cheerfully casting "tools" for a customer who pays well. His journeyman Oskar Vell knows better and joins. |
 | 12 The Casting Hall (jailbreak) | Grisel's crew are caged here, further gone than the prisoners on floor 2 and close to being minions. If forgiven she helps bring them out. If not, she has taken the orc's keys to save herself. |
-| 13 The Mould Room | Clue 3, the moulds: they are for the crushing walls, the spike beds and the iron minions. Ulf finally sees what he has been making. |
+| 13 The Mould Room (portal generator) | Clue 3, the moulds: they are for the crushing walls, the spike beds and the iron minions. Ulf finally sees what he has been making. The Herald's door-engine, the portal generator his reinforcements come through, was cast in the same moulds and has run wild since the Casting Hall was wrecked: the party pulls its regulators and breaks it to open the stair (2026-12-11; it was a second jailbreak). |
 | 14 The Quench (flooded, vault) | Tobit has followed the party down and found his master's vestments. He asks whether the Verger did this. |
 | 15 The Bellows | The engine that once pumped the drains, now casting minions. The third drain. |
 | 16 The Dream Door | Clue 4, the Verger's letter to the demon: "The way will be open by midwinter." Tobit brings it himself if he was told the truth; if not, he has been taken for the rite. Sister Ione joins. |
@@ -158,7 +158,7 @@ Owner's direction: every NPC's story follows the same shape and supports the mai
 | Master Pellet | His stock back from the bandits | Recover it on floor 8 |
 | Deacon Tobit | Proof of what his master did | Investigate; ends with the letter on floor 16 |
 | Grisel Thorn | Her crew back before they turn | Free them on floor 12 |
-| Old Ulf | To undo what he made | Break the moulds on floor 13 |
+| Old Ulf | To undo what he made | Break the moulds on floor 13, where the door-engine cast from them runs wild |
 | Maud Sorrel | Water for the god | Open a blocked sluice |
 | Foehammer | The orc dead | Carried to floor 20 |
 | Tamsin Rook | A missing partner's body and tools | Recover |
@@ -217,7 +217,7 @@ Each phase ships on its own and leaves the campaign playable.
 
 - **Voice is part of phase 1 (owner's direction).** Phase 1 ends with every rewritten line recorded. The earlier sentence that new lines stay unvoiced is withdrawn. The older "no voice spend" rule applied to the Depths update, not to this work.
 - **The ritual floors keep their play in phase 1.** The party still defends a friendly figure against waves. Floor 7: Grisel works a seized pump while the party holds off the minions. Floor 19: Maud steadies the god while the Verger's rite to wake him pushes the other way; he is heard, not fought. "Breaking a rite" as a new kind of objective is not built.
-- **The floor 1 orc can be killed, and that is the story.** The party kills Morg at the mine head. He is the evil god's chief minion and is recast in the foundry: the moulds on floor 13 include his. He waits on floor 20 in his true form, the owner's model `big_baddy.glb` (owner's decision 2026-11-12); floor 1 keeps `orc1.glb`. No scripted retreat is needed. A retreat can be added later if wanted.
+- **The floor 1 orc can be killed, and that is the story.** The party kills Morg at the mine head. He is the evil god's chief minion and is recast in the foundry: the moulds on floor 13 include his (and the frame of his door-engine, the portal generator the party breaks there). He waits on floor 20 in his true form, the owner's model `big_baddy.glb` (owner's decision 2026-11-12); floor 1 keeps `orc1.glb`. No scripted retreat is needed. A retreat can be added later if wanted.
 - **The floor 18 choice is words only in phase 1.** It changes the lines on floors 19 and 20. Making the last fight easier or harder is phase 2 work. "Lend us your strength" sets `wake_gorm`; "sleep" sets `let_him_dream`.
 - **The prisoners' clock is framing, not a timer.** The jailbreak floors cannot be failed today and stay that way. Turning is shown in what the prisoners and jailers say, and from phase 2 by a tint on the prisoner bodies.
 - **Writing rule 2 is relaxed:** a character must be present in every act by a scene, a letter, a mention or a voice. Only the cast and the Verger are covered, not the companions.
