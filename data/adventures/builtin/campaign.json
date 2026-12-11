@@ -290,7 +290,7 @@
       "Story": "cast_tobit prays in the Nave for Gorm to save the town; his master the Verger went below in spring, he says, to pray for it. The first crushing trap is on this floor. Decide: tell him the god is starving and no help is coming (flag told_tobit), or let him pray (flag kept_his_saint). Told, he is shaken and resolves to find out what happened to the drains; not told, he is grateful and keeps praying.",
       "Theme": "crypt.ossuary",
       "Layout": "standard",
-      "Objective": null,
+      "Objective": "none",
       "SpecOverrides": {
         "EnemyCount": 7,
         "ChestCount": 2,
@@ -340,7 +340,7 @@
       "Story": "Boss: Canon Ludd, the Herald\u0027s first lieutenant, raised from the church\u0027s dead, guards the first great drain, choked on purpose. When he falls the party turns the sluice wheel, the first drain runs and the shaking eases for a while; the narrator says so. The Herald sneers and promises worse.",
       "Theme": "crypt.brick",
       "Layout": "ring",
-      "Objective": null,
+      "Objective": "none",
       "SpecOverrides": {
         "EnemyCount": 8,
         "ChestCount": 2,
@@ -365,7 +365,7 @@
       "Story": "The backed-up water of the Swallow, stagnant and full of vermin. fighter_tamsin is salvaging the wardens\u0027 abandoned tools; her partner Jory went under ahead of her, and she joins for a share. cast_maud stands in the water and speaks clearly for the first time: \u0027Keep the water going down to him. He is thirsty.\u0027",
       "Theme": "caves.rock",
       "Layout": "flooded",
-      "Objective": null,
+      "Objective": "none",
       "SpecOverrides": {
         "EnemyCount": 8,
         "ChestCount": 2,
@@ -415,7 +415,7 @@
       "Story": "Bandits paid by the Herald to keep townspeople out are looting the wardens\u0027 abandoned stores, cast_pellet\u0027s stock among them, and he wants it back. Tremors split the boulders: the starving god is stirring.",
       "Theme": "caves.boulder",
       "Layout": "labyrinth",
-      "Objective": null,
+      "Objective": "none",
       "SpecOverrides": {
         "EnemyCount": 10,
         "ChestCount": 3,
@@ -465,7 +465,7 @@
       "Story": "Boss: Mother Nit, bloated in the stagnant water, breeds her vermin in a nest over the second great drain. When she falls the party turns the sluice wheel, the second drain runs, the water drops and the air clears; the narrator and cast_maud say so.",
       "Theme": "caves.lichen",
       "Layout": "burning",
-      "Objective": null,
+      "Objective": "none",
       "SpecOverrides": {
         "EnemyCount": 10,
         "ChestCount": 2,
@@ -490,7 +490,7 @@
       "Story": "The old pump works, now the Herald\u0027s foundry. cast_ulf keeps it, cheerfully casting \u0027tools\u0027 for a customer who pays in gold; his eyes are going and he never sees the whole of what he pours. His journeyman fighter_oskar saw the whole drawings, knows better, and joins the party. cast_maud says plainly that she drowned, that the engine here once sent the water down, and that the god is weaker every day the third drain stays shut.",
       "Theme": "forge.iron",
       "Layout": "standard",
-      "Objective": null,
+      "Objective": "shiftingvault",
       "SpecOverrides": {
         "EnemyCount": 11,
         "ChestCount": 3,
@@ -548,7 +548,7 @@
       "Story": "cast_ulf shows off his moulds and they are clue_moulds: patterns for the crushing walls, the spike beds, the iron minions, and the Herald\u0027s own mould, larger. He finally sees what he has been making and wants every mould broken. fighter_oskar admits he knew all along and kept quiet because the Herald threatened the old man; viewer_foehammer wants the Herald\u0027s mould smashed and will do it himself.",
       "Theme": "forge.plate",
       "Layout": "labyrinth",
-      "Objective": null,
+      "Objective": "jailbreak",
       "SpecOverrides": {
         "EnemyCount": 12,
         "ChestCount": 3,
@@ -598,7 +598,7 @@
       "Story": "Boss: the Bellows, the great engine that once pumped the drains and now casts minions, guards the third great drain; fighter_oskar knows its weak points. When it stops the party turns the sluice wheel and the third drain runs; the narrator makes plain what it did: the heat goes out of the works, the shaking above eases, and the god drinks.",
       "Theme": "forge.kiln",
       "Layout": "standard",
-      "Objective": null,
+      "Objective": "none",
       "SpecOverrides": {
         "EnemyCount": 13,
         "ChestCount": 3,
@@ -623,7 +623,7 @@
       "Story": "The dream wears thin here and the Sleepless\u0027s own kind come through. clue_letter, the Verger\u0027s letter to the Herald: \u0027The way will be open by midwinter.\u0027 With told_tobit cast_tobit brings it himself and turns on his master, wanting him stopped; without it cast_maud carries it (it came down to her on the water) and says the deacon has been taken for the rite. fighter_ione, ashamed of what the Verger has done to her church, joins to take back the church\u0027s silver ewer.",
       "Theme": "abyss.palace",
       "Layout": "ring",
-      "Objective": null,
+      "Objective": "none",
       "SpecOverrides": {
         "EnemyCount": 13,
         "ChestCount": 3,
@@ -673,7 +673,7 @@
       "Story": "Payoff: cast_maud sits down and Gorm speaks through her, starving, half awake and sorry for the damage, asking for water and for sleep and saying plainly what his waking would let in. Decide how much to ask of him: \u0027Lend us what strength you have\u0027 (flag wake_gorm: he strikes at the Herald in his sleep, but the dream thins) or \u0027Sleep. We will finish it\u0027 (flag let_him_dream).",
       "Theme": "abyss.stone",
       "Layout": "ring",
-      "Objective": null,
+      "Objective": "none",
       "SpecOverrides": {
         "EnemyCount": 14,
         "ChestCount": 3,
@@ -723,7 +723,7 @@
       "Story": "Boss: the Herald, Morg Ashtusk, recast whole and larger in his true form, waits at the last great drain and speaks of the Verger with contempt. Kill him, turn the sluice wheel, and the water runs down to Gorm; the narrator makes plain what it did: the god drinks (sinking back from waking with wake_gorm, never stirring without it), the dream holds, the ground goes still and the wells of Dunmarrow run sweet. With wake_gorm, Gorm, half awake, strikes at him and he dies saying his master is almost through; without it he dies contemptuous, saying the Sleepless will send another. viewer_foehammer finishes the job.",
       "Theme": "abyss.palace",
       "Layout": "ring",
-      "Objective": null,
+      "Objective": "none",
       "SpecOverrides": {
         "EnemyCount": 14,
         "ChestCount": 4,
