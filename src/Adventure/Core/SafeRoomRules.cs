@@ -49,7 +49,7 @@ public static class SafeRoomRules
         {
             var room = rooms[i];
             if (room == upRoom || room == downRoom || room == layout.BossArena || layout.Vaults.Any(v => v.Room == room)) continue;
-            if (layout.Objective is { } objective && (objective.ShrineRoom == room || objective.Reserved.Any(room.Contains))) continue; // the objective's rooms and cells stay its own
+            if (layout.Objective is { } objective && (objective.ShrineRoom == room || objective.GeneratorRoom == room || objective.Reserved.Any(room.Contains))) continue; // the objective's rooms and cells stay its own
             if (layout.Cellars.Any(c => c.Room == room) || layout.Ledges.Any(l => l.Room == room)) continue;
             var entrances = FloorGenerator.Entrances(layout, room);
             if (entrances.Count != 1) continue;

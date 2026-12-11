@@ -11,6 +11,7 @@ namespace DungeonCrawler.Dungeon.Generation;
 /// ordinary lever reachable.</item>
 /// <item>Jailbreak: the jail door and every prisoner out on the floor reachable, and a spare key somewhere the party can get to.</item>
 /// <item>Ritual: the altar and every breach lever reachable.</item>
+/// <item>Portal Generator: the generator (from a cell beside it) and every regulator reachable with every lock still shut.</item>
 /// <item>Rising gas: the exit gate's lever reachable without passing that gate.</item>
 /// <item>Crevasses: with the rails blocked, nothing the party could walk to were the chasm floor (a room, a chest, a key, an
 /// objective cell, the stairs down) is cut off by it, and no chasm lies on a spawn, chest, key, objective or platform cell.</item>
@@ -88,7 +89,7 @@ public static partial class FloorSolvability
         return problems;
     }
 
-    /// <summary>The cells the floor's objective lays things on or keeps: its reserved cells, the prisoners, the spare keys, the altar and the breach levers.</summary>
+    /// <summary>The cells the floor's objective lays things on or keeps: its reserved cells, the prisoners, the spare keys, the altar, the breach levers, the generator and its regulators.</summary>
     private static HashSet<GridPos> ObjectiveCells(FloorLayout layout)
     {
         var cells = new HashSet<GridPos>();
@@ -98,6 +99,8 @@ public static partial class FloorSolvability
         cells.UnionWith(o.ExtraKeyCells);
         if (o.Altar is { } altar) cells.Add(altar);
         foreach (var (lever, _) in o.BreachLevers) cells.Add(lever);
+        if (o.Generator is { } generator) cells.Add(generator);
+        cells.UnionWith(o.Regulators);
         return cells;
     }
 
@@ -188,6 +191,14 @@ public static partial class FloorSolvability
                 if (objective.Altar is not { } altar) { problems.Add("the ritual has no altar"); break; }
                 if (!final.Contains(altar) && !Neighbours(altar).Any(final.Contains)) problems.Add($"the altar at {altar} is out of reach");
                 foreach (var (lever, _) in objective.BreachLevers) if (!final.Contains(lever)) problems.Add($"a breach lever at {lever} is out of reach");
+                break;
+            case FloorObjectiveKind.PortalGenerator:
+                if (objective.Generator is not { } generator) { problems.Add("the portal generator has no generator"); break; }
+                if (objective.Regulators.Count < 2) problems.Add($"the portal generator has {objective.Regulators.Count} regulators");
+                // nothing opened: every lock as the floor starts, the hidden passages shut, and the generator itself a solid thing in the way
+                var locked = layout.Reachable(layout.UpStairs, p => p == generator || (extraBlocked != null && extraBlocked(p)) || layout.Vaults.Any(v => v.Door == p && v.Kind != VaultKind.SafeDoor));
+                if (!Neighbours(generator).Any(locked.Contains)) problems.Add($"the portal generator at {generator} is out of reach");
+                foreach (var r in objective.Regulators) if (!locked.Contains(r)) problems.Add($"a regulator at {r} is out of reach");
                 break;
         }
         return problems;

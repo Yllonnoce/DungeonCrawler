@@ -539,6 +539,8 @@ public static partial class FloorGenerator
             if (o.Altar is { } altar) taken.Add(altar);
             foreach (var (lever, _) in o.BreachLevers) taken.Add(lever);
             foreach (var (cell, _) in o.Plaques) taken.Add(cell);
+            if (o.Generator is { } generator) taken.Add(generator);
+            taken.UnionWith(o.Regulators);
         }
         taken.Add(layout.UpStairs);
         taken.Add(layout.DownStairs);

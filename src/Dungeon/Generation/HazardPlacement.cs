@@ -174,7 +174,7 @@ public static class HazardPlanner
         {
             if (room.W < 5 || room.H < 5) continue;
             if (layout.BossArena == room || layout.Vaults.Any(v => v.Room == room) || layout.Cellars.Any(c => c.Room == room)) continue;
-            if (layout.Objective is { } obj && (obj.JailRoom == room || obj.ShrineRoom == room)) continue;
+            if (layout.Objective is { } obj && (obj.JailRoom == room || obj.ShrineRoom == room || obj.GeneratorRoom == room)) continue;
             var size = room.W >= 7 && room.H >= 7 && rng.NextDouble() < 0.4 ? 3 : 2;
             for (var y = room.Y + 1; y + size - 1 <= room.Bottom - 1; y++)
                 for (var x = room.X + 1; x + size - 1 <= room.Right - 1; x++)

@@ -37,6 +37,14 @@ public sealed class ObjectiveLayout
     /// <summary>Clue plaques: where each stands and which puzzle clue it carries (-1 = the vault's own).</summary>
     public List<(GridPos Cell, int Clue)> Plaques { get; } = new();
 
+    // Portal Generator
+    /// <summary>The room the broken generator stands in, kept clear of everything else.</summary>
+    public Room? GeneratorRoom { get; set; }
+    /// <summary>The generator itself: the centre of <see cref="GeneratorRoom"/>.</summary>
+    public GridPos? Generator { get; set; }
+    /// <summary>The regulator levers, one per room, spread as far from each other as the floor allows (two or three).</summary>
+    public List<GridPos> Regulators { get; } = new();
+
     /// <summary>Cells the objective owns: nothing else is placed on them and paths treat them like any reserved cell.</summary>
     public HashSet<GridPos> Reserved { get; } = new();
 }

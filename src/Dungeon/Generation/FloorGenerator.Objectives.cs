@@ -16,6 +16,7 @@ public static partial class FloorGenerator
             case FloorObjectiveKind.ShiftingVault: PlaceShiftingVault(rng, layout, objective); break;
             case FloorObjectiveKind.Ritual: PlaceRitual(rng, layout, objective); break;
             case FloorObjectiveKind.Jailbreak: PlaceJail(rng, layout, objective); break;
+            case FloorObjectiveKind.PortalGenerator: PlaceGenerator(spec, rng, layout); break;
             default: break;
         }
     }
@@ -171,6 +172,93 @@ public static partial class FloorGenerator
             if (spot == default && !Free(spot)) continue;
             objective.BreachLevers.Add((spot, mouth));
             objective.Reserved.Add(spot);
+        }
+    }
+
+    /// <summary>
+    /// Portal Generator: the generator stands on the centre of a roomy room that is nobody else's, best one with more than
+    /// one way in and a couple of hops from the start, then the largest. The passes after keep that room clear (as they
+    /// keep the shrine's); the regulators come once the floor is furnished.
+    /// </summary>
+    private static void PlaceGenerator(FloorSpec spec, Random rng, FloorLayout layout)
+    {
+        var objective = layout.Objective!;
+        var rooms = layout.Rooms;
+        var upRoom = layout.RoomAt(layout.UpStairs);
+        var downRoom = layout.RoomAt(layout.DownStairs);
+        var hops = RoomHops(layout, upRoom);
+        // the safe room comes after this pass and SafeRoomRules keeps off the generator's room, as it keeps off the shrine
+        bool Usable(Room r) => r != upRoom && r != downRoom && r != layout.BossArena && r.W >= 5 && r.H >= 5 && layout.Vaults.All(v => v.Room != r)
+            && layout.Cellars.All(c => c.Room != r) && layout.Ledges.All(l => l.Room != r) && layout[r.Center] == Cell.Floor && !layout.IsUnder(r.Center) && !layout.IsReserved(r.Center);
+        var room = rooms.Where(Usable)
+            .OrderByDescending(r => Entrances(layout, r).Count >= 2)
+            .ThenByDescending(r => hops[rooms.IndexOf(r)] >= 2)
+            .ThenByDescending(r => r.W * r.H)
+            .ThenBy(rooms.IndexOf)
+            .FirstOrDefault();
+        if (room == null) { layout.Objective = null; return; } // nowhere roomy enough: an ordinary floor after all
+        objective.GeneratorRoom = room;
+        objective.Generator = room.Center;
+        objective.Reserved.Add(room.Center);
+    }
+
+    /// <summary>Regulators on a Portal Generator floor: up to this many, one per room.</summary>
+    private const int MaxRegulators = 3, MinRegulators = 2;
+
+    /// <summary>
+    /// One regulator lever in each of up to three other rooms, spread by room-hops: first the room farthest from the
+    /// generator's, then each next the one farthest from the nearest already chosen. Each on a cell the puzzle levers
+    /// could take, against the wall where it can, and in reach with every lock shut. Fewer than two and the objective is given up.
+    /// </summary>
+    private static void PlaceRegulators(FloorSpec spec, Random rng, FloorLayout layout)
+    {
+        var objective = layout.Objective!;
+        if (objective.GeneratorRoom is not { } generatorRoom) return;
+        var rooms = layout.Rooms;
+        var upRoom = layout.RoomAt(layout.UpStairs);
+        var safe = layout.SafeRoom >= 0 && layout.SafeRoom < rooms.Count ? rooms[layout.SafeRoom] : null;
+        var reach = layout.Reachable(layout.UpStairs, p => layout.Vaults.Any(v => v.Door == p && v.Kind != VaultKind.SafeDoor) || p == objective.Generator);
+        var spots = new Dictionary<int, List<GridPos>>();
+        foreach (var (index, cell) in VaultPuzzles.LeverCandidates(layout, generatorRoom))
+        {
+            var r = rooms[index];
+            if (r == upRoom || r == safe || layout.Cellars.Any(c => c.Room == r) || layout.SecretRooms.Any(s => s.Room == r) || !reach.Contains(cell)) continue;
+            if (!spots.TryGetValue(index, out var list)) spots[index] = list = new List<GridPos>();
+            list.Add(cell);
+        }
+        var fromGenerator = RoomHops(layout, generatorRoom);
+        var candidates = spots.Keys.Where(i => fromGenerator[i] > 0).OrderBy(i => i).ToList();
+        var chosen = new List<int>();
+        var distances = new List<int[]>();
+        while (chosen.Count < MaxRegulators && candidates.Count > 0)
+        {
+            int Spread(int i) => chosen.Count == 0 ? fromGenerator[i] : distances.Min(d => d[i] < 0 ? int.MaxValue : d[i]);
+            var next = candidates.OrderByDescending(Spread).ThenByDescending(i => fromGenerator[i]).ThenBy(i => i).First();
+            candidates.Remove(next);
+            chosen.Add(next);
+            distances.Add(RoomHops(layout, rooms[next]));
+        }
+        if (chosen.Count < MinRegulators)
+        {
+            // too few rooms to hold it: an ordinary floor after all, with nothing of the generator's left behind
+            if (objective.Generator is { } generator) objective.Reserved.Remove(generator);
+            objective.GeneratorRoom = null;
+            objective.Generator = null;
+            objective.Regulators.Clear();
+            layout.Objective = null;
+            return;
+        }
+        foreach (var i in chosen)
+        {
+            var room = rooms[i];
+            var entrances = Entrances(layout, room);
+            var cells = spots[i];
+            // beside the wall (one in from the room's edge, which stays clear for the way through), and off the doorways
+            var wall = cells.Where(p => (p.X == room.X + 1 || p.X == room.Right - 1 || p.Y == room.Y + 1 || p.Y == room.Bottom - 1) && entrances.All(e => e.ManhattanDistance(p) > 2)).ToList();
+            var pool = wall.Count > 0 ? wall : cells;
+            var cell = pool[rng.Next(pool.Count)];
+            objective.Regulators.Add(cell);
+            objective.Reserved.Add(cell);
         }
     }
 
@@ -434,6 +522,7 @@ public static partial class FloorGenerator
             case FloorObjectiveKind.ShiftingVault: PlaceShiftingVaultPuzzle(rng, layout, objective); break;
             case FloorObjectiveKind.Ritual: PlaceRitualLevers(rng, layout, objective); break;
             case FloorObjectiveKind.Jailbreak: PlaceJailKeys(rng, layout, objective); break;
+            case FloorObjectiveKind.PortalGenerator: PlaceRegulators(spec, rng, layout); break;
             default: break;
         }
     }

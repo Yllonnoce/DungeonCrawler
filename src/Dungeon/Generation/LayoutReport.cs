@@ -21,6 +21,8 @@ public static class LayoutReport
                     if (rail.Stops[k].Room == i) line += $" stop={k}";
             foreach (var v in l.Vaults.Where(v => v.Room == r)) line += $" vault={v.Index}";
             if (l.Objective?.JailRoom == r) line += " jail";
+            if (l.Objective?.GeneratorRoom == r) line += " generator";
+            if (l.Objective is { } o && o.Regulators.Any(r.Contains)) line += " regulator";
             if (l.SafeRoom == i) line += " safe";
             if (l.NestAt(r) != null) line += " nest";
             if (l.Structures.Any(s => s.Room == r && s.Kind == StructureKind.Camp)) line += " camp";

@@ -21,6 +21,7 @@ public static class ObjectiveText
         FloorObjectiveKind.Jailbreak => $"{Villain(villain)} has sealed the stairs. Free every prisoner.",
         FloorObjectiveKind.Ritual => $"{Villain(villain)} has sealed the stairs until the work at the shrine is done.",
         FloorObjectiveKind.ShiftingVault => $"{Villain(villain)} has sealed the stairs. The vault answers only to the levers.",
+        FloorObjectiveKind.PortalGenerator => "The stairs are sealed while the portal generator runs.",
         _ => "The stairs are sealed until the guardian falls.",
     };
 
@@ -32,6 +33,7 @@ public static class ObjectiveText
         FloorObjectiveKind.Jailbreak => "The last prisoner is free. The stairs grind open.",
         FloorObjectiveKind.Ritual => "The work at the shrine is done. The stairs grind open.",
         FloorObjectiveKind.ShiftingVault => "The gates stand right. The vault opens and the stairs with it.",
+        FloorObjectiveKind.PortalGenerator => "The generator dies. The way down opens.",
         _ => "The way down opens.",
     };
 

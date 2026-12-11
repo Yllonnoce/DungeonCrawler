@@ -81,7 +81,7 @@ public static class ShrineRules
         var downRoom = layout.RoomAt(layout.DownStairs);
         var safe = layout.SafeRoom >= 0 && layout.SafeRoom < layout.Rooms.Count ? layout.Rooms[layout.SafeRoom] : null;
         var rooms = layout.Rooms.Where(r => r != upRoom && r != downRoom && r != layout.BossArena && r != safe
-            && r != layout.Objective?.JailRoom && r != layout.Objective?.ShrineRoom
+            && r != layout.Objective?.JailRoom && r != layout.Objective?.ShrineRoom && r != layout.Objective?.GeneratorRoom
             && layout.Vaults.All(v => v.Room != r) && layout.SecretRooms.All(s => s.Room != r)
             && (layout.Rail == null || layout.Rail.Stops.All(s => layout.Rooms[s.Room] != r))).ToList();
         if (rooms.Count == 0) return null;

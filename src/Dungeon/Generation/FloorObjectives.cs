@@ -15,6 +15,8 @@ public enum FloorObjectiveKind : byte
     Ritual = 3,
     /// <summary>The stairs sit in a sealed vault; levers shift the floor's gates; find the setting that opens it.</summary>
     ShiftingVault = 4,
+    /// <summary>A broken portal generator throws wild portals about; pull its regulators, then break it to open the stairs.</summary>
+    PortalGenerator = 5,
 }
 
 /// <summary>
@@ -32,7 +34,7 @@ public static class FloorObjectives
     public const float EndlessChance = 0.4f;
 
     /// <summary>Kinds the game can run today. A kind outside this set is never dealt, so the descent stays playable while the rest are built.</summary>
-    public static readonly HashSet<FloorObjectiveKind> Implemented = new() { FloorObjectiveKind.Toxic, FloorObjectiveKind.ShiftingVault, FloorObjectiveKind.Ritual, FloorObjectiveKind.Jailbreak };
+    public static readonly HashSet<FloorObjectiveKind> Implemented = new() { FloorObjectiveKind.Toxic, FloorObjectiveKind.ShiftingVault, FloorObjectiveKind.Ritual, FloorObjectiveKind.Jailbreak, FloorObjectiveKind.PortalGenerator };
 
     public static string Id(FloorObjectiveKind kind) => kind == FloorObjectiveKind.None ? "none" : kind.ToString().ToLowerInvariant();
 
@@ -52,6 +54,7 @@ public static class FloorObjectives
         FloorObjectiveKind.Toxic => "poison gas rises room by room from the low ground; the stairs lie low and far behind a lever gate; the party must find them before the gas kills them",
         FloorObjectiveKind.Ritual => "a ritualist channels a rite at a shrine while breaches around it pour creatures; the party closes breaches with levers, lays traps and holds until the rite is done, which opens the stairs",
         FloorObjectiveKind.ShiftingVault => "the stairs sit in a sealed vault; levers about the floor each shift a set of gates (and the patrols reroute with them); plaques hint at the setting that opens the vault",
+        FloorObjectiveKind.PortalGenerator => "a broken portal generator throws wild portals across the floor; pull its regulators in the outlying rooms, then break it to open the stairs",
         _ => "nothing beyond reaching the stairs",
     };
 
@@ -62,6 +65,7 @@ public static class FloorObjectives
         FloorObjectiveKind.Toxic => "Rising Gas",
         FloorObjectiveKind.Ritual => "The Ritual",
         FloorObjectiveKind.ShiftingVault => "The Shifting Vault",
+        FloorObjectiveKind.PortalGenerator => "The Broken Portal Generator",
         _ => "",
     };
 
@@ -72,11 +76,12 @@ public static class FloorObjectives
         FloorObjectiveKind.Toxic => layout is not (LayoutKind.Labyrinth or LayoutKind.Flooded),
         FloorObjectiveKind.ShiftingVault => layout != LayoutKind.Labyrinth,
         FloorObjectiveKind.Ritual => layout != LayoutKind.Flooded, // a flooded room's walls take no breach
+        FloorObjectiveKind.PortalGenerator => layout != LayoutKind.Labyrinth,
         _ => true,
     };
 
     /// <summary>Every objective but the gas seals the way down until it is met; the gas is its own gate.</summary>
-    public static bool LocksStairs(FloorObjectiveKind kind) => kind is FloorObjectiveKind.Jailbreak or FloorObjectiveKind.Ritual or FloorObjectiveKind.ShiftingVault;
+    public static bool LocksStairs(FloorObjectiveKind kind) => kind is FloorObjectiveKind.Jailbreak or FloorObjectiveKind.Ritual or FloorObjectiveKind.ShiftingVault or FloorObjectiveKind.PortalGenerator;
 
     /// <summary>The knobs an objective needs, over whatever the shape and the campaign asked for.</summary>
     public static FloorSpec Tune(FloorSpec spec) => spec.Objective switch
@@ -84,6 +89,7 @@ public static class FloorObjectives
         FloorObjectiveKind.Toxic => spec with { HighRoomChance = Math.Max(spec.HighRoomChance, 0.45f) },
         FloorObjectiveKind.Ritual => spec with { NestCount = Math.Max(spec.NestCount, 3) },
         FloorObjectiveKind.Jailbreak => spec with { VaultCount = Math.Max(spec.VaultCount, 1) },
+        FloorObjectiveKind.PortalGenerator => spec with { MinRooms = Math.Max(spec.MinRooms, 6) }, // the generator's room and its regulators' rooms
         _ => spec,
     };
 
