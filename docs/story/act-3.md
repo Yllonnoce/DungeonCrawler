@@ -6,7 +6,7 @@ _Act 3: floors 11-15_
 
 _Mood: riveted plate, ember light, a cheerful old founder_
 
-_Objective: none in the frame; the shipped seed generates shiftingvault_
+_Objective: shiftingvault in the frame; the shipped seed generates shiftingvault_
 
 **Story beat:** The old pump works, now the Herald's foundry. cast_ulf keeps it, cheerfully casting 'tools' for a customer who pays in gold; his eyes are going and he never sees the whole of what he pours. His journeyman fighter_oskar saw the whole drawings, knows better, and joins the party. cast_maud says plainly that she drowned, that the engine here once sent the water down, and that the god is weaker every day the third drain stays shut.
 
@@ -87,9 +87,9 @@ _Objective: jailbreak in the frame; the shipped seed generates jailbreak_
 
 **Narrator:** _(floor intro; not played: the floor opens with its FloorEnter taunt instead)_ Kiln brick and cages. The orc keeps his longest prisoners here: Grisel Thorn's crew, taken first in the spring and turned the furthest.
 
-**Narrator:** _(RoomEnter room 11)_ The cages hold Grisel Thorn's crew, taken first in the spring and nearly gone: grey to the eyes and past speaking. A few days more and they would be running with the cinders.
+**Narrator:** _(RoomEnter room 2)_ The cages hold Grisel Thorn's crew, taken first in the spring and nearly gone: grey to the eyes and past speaking. A few days more and they would be running with the cinders.
 
-**Narrator:** _(RoomEnter room 11, not if grisel_forgiven)_ Grisel Thorn lies dead by the cage door, the orc's keys still on her belt. To save herself she kept her own crew caged for him, and the moment you reached this floor, he had his iron cut her down.
+**Narrator:** _(RoomEnter room 2, not if grisel_forgiven)_ Grisel Thorn lies dead by the cage door, the orc's keys still on her belt. To save herself she kept her own crew caged for him, and the moment you reached this floor, he had his iron cut her down.
 
 ### Grisel Thorn _(needs grisel_forgiven)_
 

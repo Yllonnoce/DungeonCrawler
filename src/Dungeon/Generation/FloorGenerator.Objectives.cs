@@ -189,7 +189,7 @@ public static partial class FloorGenerator
         var hops = RoomHops(layout, upRoom);
         // the safe room comes after this pass and SafeRoomRules keeps off the generator's room, as it keeps off the shrine
         bool Usable(Room r) => r != upRoom && r != downRoom && r != layout.BossArena && r.W >= 5 && r.H >= 5 && layout.Vaults.All(v => v.Room != r)
-            && layout.Cellars.All(c => c.Room != r) && layout.Ledges.All(l => l.Room != r) && layout[r.Center] == Cell.Floor && !layout.IsUnder(r.Center) && !layout.IsReserved(r.Center);
+            && layout.Cellars.All(c => c.Room != r) && layout.Ledges.All(l => l.Room != r) && layout[r.Center] == Cell.Floor && !layout.Ramps.ContainsKey(r.Center) && !layout.IsUnder(r.Center) && !layout.IsReserved(r.Center);
         var room = rooms.Where(Usable)
             .OrderByDescending(r => Entrances(layout, r).Count >= 2)
             .ThenByDescending(r => hops[rooms.IndexOf(r)] >= 2)

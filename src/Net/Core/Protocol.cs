@@ -3,6 +3,7 @@ namespace DungeonCrawler.Net;
 /// <summary>Wire constants shared by server and client. Bump <see cref="Version"/> whenever a message shape changes, or when the floor generator changes what a seed builds (both ends build each floor from its seed).</summary>
 public static class Protocol
 {
+    // 19: the portal generator's wild portals (kinds 16, 17) and the kind joining the objective deal (FloorObjectives.All), which changes what a seed builds
     public const int Version = 19;
     /// <summary>How many <see cref="MsgKind"/> values this <see cref="Version"/> knows; a test fails when a kind is appended without bumping both.</summary>
     public const int MessageKindCount = 116;

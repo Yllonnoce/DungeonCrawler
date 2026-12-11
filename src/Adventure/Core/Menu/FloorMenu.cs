@@ -11,12 +11,13 @@ public sealed record PartySnapshot(float AverageLevel, float AverageItemLevel, i
 }
 
 /// <param name="IsSafeRoom">The floor's safe room: listed as no vault, and nothing of a plan's (enemies, NPCs, chests, traps, quest items) goes in it.</param>
+/// <param name="IsGenerator">The portal generator's room: the objective's; no NPC or horde of a plan's goes in it.</param>
 public sealed record RoomInfo(
     int Index, int X, int Y, int W, int H, int Level,
     bool IsStart, bool IsExit, bool IsArena, string? VaultKind,
     bool HasLedge, bool HasCellar, bool HasSecret, bool DeadEnd,
     int Degree, int HopsFromStart, IReadOnlyList<int> Neighbours, int FreeCells, IReadOnlyList<int> Chests,
-    string? Structure = null, string? Water = null, int Mouths = 0, bool IsJail = false, bool IsShrine = false, bool IsSafeRoom = false, bool HasShrine = false)
+    string? Structure = null, string? Water = null, int Mouths = 0, bool IsJail = false, bool IsShrine = false, bool IsSafeRoom = false, bool HasShrine = false, bool IsGenerator = false)
 {
     public int Area => W * H;
     public bool IsVault => VaultKind != null;
@@ -132,7 +133,8 @@ public sealed class FloorMenu
                 layout.Ledges.Any(l => l.Room == room), layout.Cellars.Any(c => c.Room == room), layout.Secrets.Any(s => room.Contains(s.Facing)),
                 neighbours[i].Count == 1, neighbours[i].Count, hops[i], neighbours[i], RoomCells.Free(layout, room).Count, chests,
                 structure?.Kind.ToString(), water?.Kind.ToString(), layout.NestAt(room)?.Mouths.Count ?? 0,
-                layout.Objective?.JailRoom == room, layout.Objective?.ShrineRoom == room, layout.SafeRoom == i, layout.ShrineCell is { } shrineCell && room.Contains(shrineCell)));
+                layout.Objective?.JailRoom == room, layout.Objective?.ShrineRoom == room, layout.SafeRoom == i, layout.ShrineCell is { } shrineCell && room.Contains(shrineCell),
+                layout.Objective?.GeneratorRoom == room));
         }
 
         var options = new List<EnemyOption>();

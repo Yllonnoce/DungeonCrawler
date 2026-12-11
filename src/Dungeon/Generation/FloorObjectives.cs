@@ -26,7 +26,7 @@ public enum FloorObjectiveKind : byte
 /// </summary>
 public static class FloorObjectives
 {
-    public static readonly FloorObjectiveKind[] All = { FloorObjectiveKind.Jailbreak, FloorObjectiveKind.Toxic, FloorObjectiveKind.Ritual, FloorObjectiveKind.ShiftingVault };
+    public static readonly FloorObjectiveKind[] All = { FloorObjectiveKind.Jailbreak, FloorObjectiveKind.Toxic, FloorObjectiveKind.Ritual, FloorObjectiveKind.ShiftingVault, FloorObjectiveKind.PortalGenerator };
     /// <summary>Objective floors per tier: the two quiet-shaped slots between the tier's first floor and its boss.</summary>
     public const int PerTier = 2;
     public const int PerRun = PerTier * TierRules.TierCount;
@@ -76,7 +76,7 @@ public static class FloorObjectives
         FloorObjectiveKind.Toxic => layout is not (LayoutKind.Labyrinth or LayoutKind.Flooded),
         FloorObjectiveKind.ShiftingVault => layout != LayoutKind.Labyrinth,
         FloorObjectiveKind.Ritual => layout != LayoutKind.Flooded, // a flooded room's walls take no breach
-        FloorObjectiveKind.PortalGenerator => layout != LayoutKind.Labyrinth,
+        FloorObjectiveKind.PortalGenerator => layout is not (LayoutKind.Labyrinth or LayoutKind.Tavern),
         _ => true,
     };
 
@@ -89,7 +89,8 @@ public static class FloorObjectives
         FloorObjectiveKind.Toxic => spec with { HighRoomChance = Math.Max(spec.HighRoomChance, 0.45f) },
         FloorObjectiveKind.Ritual => spec with { NestCount = Math.Max(spec.NestCount, 3) },
         FloorObjectiveKind.Jailbreak => spec with { VaultCount = Math.Max(spec.VaultCount, 1) },
-        FloorObjectiveKind.PortalGenerator => spec with { MinRooms = Math.Max(spec.MinRooms, 6) }, // the generator's room and its regulators' rooms
+        // the generator's room and its regulators' rooms; the cap rises with the floor so the room count's range is never empty
+        FloorObjectiveKind.PortalGenerator => spec with { MinRooms = Math.Max(spec.MinRooms, 6), MaxRooms = Math.Max(spec.MaxRooms, Math.Max(spec.MinRooms, 6)) },
         _ => spec,
     };
 

@@ -208,6 +208,7 @@ public static class PlanValidator
         {
             if (string.IsNullOrWhiteSpace(h.Id) || !hordeIds.Add(h.Id)) { h.Id = $"horde{hordeIds.Count + 1}"; hordeIds.Add(h.Id); }
             var room = menu.Room(h.Room);
+            if (room is { IsGenerator: true }) { report.Repairs.Add($"horde {h.Id}: room {h.Room} is the portal generator's, which belongs to the objective; dropped"); return true; }
             if (room == null || !room.HasNest || room.Index == start) { report.Repairs.Add($"horde {h.Id}: room {h.Room} has no nest, dropped"); return true; }
             if (room.IsShrine) { report.Repairs.Add($"horde {h.Id}: room {h.Room} is the shrine, whose breaches belong to the ritual; dropped"); return true; }
             // older plans: one creature and a count
@@ -425,7 +426,7 @@ public static class PlanValidator
             if (string.IsNullOrWhiteSpace(n.Id) || !npcIds.Add(n.Id)) { report.Repairs.Add("dropped NPC with missing or duplicate id"); return true; }
             if (n.Ritualist && !menu.Rooms.Any(r => r.IsShrine)) { n.Ritualist = false; report.Repairs.Add($"NPC {n.Id}: no ritual on this floor to lead"); }
             // the rite's leader stands beside the altar wherever the plan put them; everyone else needs a room people may stand in
-            if (!n.Ritualist && (menu.Room(n.Room) == null || menu.Room(n.Room)!.IsVault || menu.Room(n.Room)!.IsSafeRoom || menu.Room(n.Room)!.IsArena || menu.Room(n.Room)!.IsJail || menu.Room(n.Room)!.IsShrine)) { report.Repairs.Add($"dropped NPC {n.Id} in room {n.Room}"); return true; }
+            if (!n.Ritualist && (menu.Room(n.Room) == null || menu.Room(n.Room)!.IsVault || menu.Room(n.Room)!.IsSafeRoom || menu.Room(n.Room)!.IsArena || menu.Room(n.Room)!.IsJail || menu.Room(n.Room)!.IsShrine || menu.Room(n.Room)!.IsGenerator)) { report.Repairs.Add($"dropped NPC {n.Id} in room {n.Room}"); return true; }
             if (n.CastId != null && campaign?.CastFor(n.CastId) is { Merchant: true }) { report.Repairs.Add($"dropped NPC {n.Id}: the merchant is never a floor NPC"); return true; }
             n.Name = Clip(n.Name, 40);
             if (n.CastId != null)
