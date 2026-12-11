@@ -7,6 +7,8 @@ public enum ObjectiveTrigger
 {
     FloorEnter, Capture, Freed, AllFreed, GasThickens, GasLethal, WrongLever, GateShift, VaultOpened,
     RitualStart, RitualistDown, WaveBreak, RitualDone, ObjectiveDone, Idle,
+    // the portal generator: a regulator pulled, the generator broken (its last word), a hero thrown through a wild portal
+    RegulatorPulled, GeneratorBroken, PortalJump,
 }
 
 /// <summary>The words around an objective: the sealed-stairs line, the HUD prefix, the completion line. The villain owns the dungeon, so they name it.</summary>

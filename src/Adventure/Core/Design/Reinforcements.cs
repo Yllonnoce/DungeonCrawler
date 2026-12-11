@@ -130,6 +130,13 @@ public static class PortalRules
 
     public static int MaxAliveFor(float intensity) => intensity >= 1.5f ? MaxAliveHeavy : MaxAlive;
 
+    /// <summary>
+    /// The grace and the next wait with a portal generator running on the floor (<paramref name="holding"/> its regulators still holding;
+    /// null: none runs): the grace at most <see cref="Objectives.PortalGeneratorRules.Grace"/>, the wait times its <see cref="Objectives.PortalGeneratorRules.Pace"/>.
+    /// </summary>
+    public static (float Grace, float Interval) Paced(float grace, float interval, int? holding)
+        => holding is { } h ? (Math.Min(grace, Objectives.PortalGeneratorRules.Grace), interval * Objectives.PortalGeneratorRules.Pace(h)) : (grace, interval);
+
     /// <summary>The floor whose boss commands this tier's reinforcements; in the endless depths each Herald commands its own five floors (25-29, 30-34, …).</summary>
     public static int BossFloorFor(int floor) => floor <= TierRules.FinalFloor
         ? Math.Min(TierRules.FinalFloor, (TierRules.TierIndex(floor) + 1) * TierRules.FloorsPerTier)

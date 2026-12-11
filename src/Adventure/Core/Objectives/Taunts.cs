@@ -2,11 +2,15 @@ using DungeonCrawler.Dungeon.Generation;
 
 namespace DungeonCrawler.Adventure.Objectives;
 
-/// <summary>What sets the villain off. The first fifteen mirror <see cref="ObjectiveTrigger"/> by name; the rest are the dungeon's own moments.</summary>
+/// <summary>
+/// What sets the villain off. The first eighteen mirror <see cref="ObjectiveTrigger"/> by name (<see cref="TauntTriggers.From"/> parses by name);
+/// the rest are the dungeon's own moments. Stored by name everywhere (plans, saves), never by number.
+/// </summary>
 public enum TauntTrigger
 {
     FloorEnter, Capture, Freed, AllFreed, GasThickens, GasLethal, WrongLever, GateShift, VaultOpened,
     RitualStart, RitualistDown, WaveBreak, RitualDone, ObjectiveDone, Idle,
+    RegulatorPulled, GeneratorBroken, PortalJump,
     MemberDowned, PartyWiped, Descend, Reinforcements,
     Crushed,
     // the Depths update: a named creature's death, an altar, a hungry chest, a lost or refusing ally, the merchant's dice
@@ -34,6 +38,7 @@ public static class TauntTriggers
         TauntTrigger.GasThickens or TauntTrigger.GasLethal => FloorObjectiveKind.Toxic,
         TauntTrigger.WrongLever or TauntTrigger.GateShift or TauntTrigger.VaultOpened => FloorObjectiveKind.ShiftingVault,
         TauntTrigger.RitualStart or TauntTrigger.RitualistDown or TauntTrigger.WaveBreak or TauntTrigger.RitualDone => FloorObjectiveKind.Ritual,
+        TauntTrigger.RegulatorPulled or TauntTrigger.GeneratorBroken or TauntTrigger.PortalJump => FloorObjectiveKind.PortalGenerator,
         _ => FloorObjectiveKind.None,
     };
 }
@@ -118,7 +123,7 @@ public sealed class TauntDirector
     /// </summary>
     public static double? HoldSeconds(TauntTrigger trigger, bool urgent) => trigger switch
     {
-        TauntTrigger.AllFreed or TauntTrigger.RitualDone or TauntTrigger.VaultOpened or TauntTrigger.ObjectiveDone when urgent => double.PositiveInfinity,
+        TauntTrigger.AllFreed or TauntTrigger.RitualDone or TauntTrigger.VaultOpened or TauntTrigger.GeneratorBroken or TauntTrigger.ObjectiveDone when urgent => double.PositiveInfinity,
         TauntTrigger.RitualStart => RitualStartHoldSeconds,
         TauntTrigger.GolemEntrance => GolemHoldSeconds,
         TauntTrigger.RideStart or TauntTrigger.BufferSmashed when urgent => RideHoldSeconds,
@@ -157,6 +162,8 @@ public static class TauntBank
         (TauntTrigger.FloorEnter, "ritual", "Hold the shrine, then. Hold it with your damned bare hands while everything I own comes through the stone.", "Hold the shrine, then. Hold it with your bare hands while everything I own comes through the stone."),
         (TauntTrigger.FloorEnter, "shiftingvault", "The stairs are in a box and the box has a bloody combination. Pull my levers, {party}. Guess. I do love a guess.", "The stairs are in a box and the box has a combination. Pull my levers, {party}. Guess. I do love a guess."),
         (TauntTrigger.FloorEnter, "shiftingvault", "Gates, levers, a little arithmetic. Too much for you? Then rot on floor {floor}, it's a lovely floor to rot on.", "Gates, levers, a little arithmetic. Too much for you? Then stay on floor {floor}. It's a lovely floor to stay on."),
+        (TauntTrigger.FloorEnter, "portalgenerator", "Hear that hum, {party}? That's my door-engine, open for business. Every creature I own is queuing up behind it. Do come and complain.", "Hear that hum, {party}? That's my door-engine, open for business. Every creature I own is queuing up behind it. Do come and complain."),
+        (TauntTrigger.FloorEnter, "portalgenerator", "A few little regulators keep my generator purring. Go on, find them. Pull them. You'll be pulling with my whole bloody army at your back.", "A few little regulators keep my generator purring. Go on, find them. Pull them. You'll be pulling with my whole army at your back."),
         (TauntTrigger.FloorEnter, null, "Floor {floor}, {party}. I've had this one arranged just for you. Try not to bleed on the good stone.", "Floor {floor}, {party}. I've had this one arranged just for you. Try not to bleed on the good stone."),
         (TauntTrigger.Capture, null, "Got one! {prisoner} goes in the cage. Keep running, the rest of you, it makes it so much sweeter.", "Got one! {prisoner} goes in the cage. Keep running, the rest of you, it makes it so much sweeter."),
         (TauntTrigger.Capture, null, "There goes {prisoner}, dragged off by the hair. Where were you, hero? Looting a fucking barrel?", "There goes {prisoner}, dragged off by the hair. Where were you, hero? Looting a barrel?"),
@@ -182,6 +189,12 @@ public static class TauntBank
         (TauntTrigger.WaveBreak, null, "Another wave, {party}. Keep swinging. Your arms will give out long before my walls do.", "Another wave, {party}. Keep swinging. Your arms will give out long before my walls do."),
         (TauntTrigger.RitualDone, null, "The rite is done. Damn it all. Very well. The stairs are yours. So is what's under them.", "The rite is done. Very well. The stairs are yours. So is what's under them."),
         (TauntTrigger.RitualDone, null, "A prayer against me, finished in my own house. I'll remember that face, priest.", "A prayer against me, finished in my own house. I'll remember that face, priest."),
+        (TauntTrigger.RegulatorPulled, null, "One regulator off. Do you know what you just did? No? Neither does the machine. Keep yanking, you clumsy sods.", "One regulator off. Do you know what you just did? No? Neither does the machine. Keep yanking, you clumsy fools."),
+        (TauntTrigger.RegulatorPulled, null, "Pulling levers on an engine you don't understand. That's how I lost my last three engineers, {party}. Carry on.", "Pulling levers on an engine you don't understand. That's how I lost my last three engineers, {party}. Carry on."),
+        (TauntTrigger.GeneratorBroken, null, "My generator! Do you know how long it took to cast that bloody frame? Fine. Take the stairs. Walk, like peasants.", "My generator! Do you know how long it took to cast that frame? Fine. Take the stairs. Walk, like peasants."),
+        (TauntTrigger.GeneratorBroken, null, "You broke it. You actually broke it, you hammer-happy bastards. Go down, then. I'll build another, and bigger.", "You broke it. You actually broke it, you hammer-happy wretches. Go down, then. I'll build another, and bigger."),
+        (TauntTrigger.PortalJump, null, "Ha! Mind the step. My portals go where they like, and today they like you somewhere you'd rather not be.", "Ha! Mind the step. My portals go where they like, and today they like you somewhere you'd rather not be."),
+        (TauntTrigger.PortalJump, null, "Lost, {party}? The machine spat you out. It does that with rubbish. Bloody marvellous to watch.", "Lost, {party}? The machine spat you out. It does that with rubbish. Marvellous to watch."),
         (TauntTrigger.ObjectiveDone, null, "Fine. FINE. Go down, then. I've got worse than this, {party}, and I've got all the time in the world.", "Fine. FINE. Go down, then. I've got worse than this, {party}, and I've got all the time in the world."),
         (TauntTrigger.ObjectiveDone, null, "You passed. Don't smile. Nobody who passed my trials ever smiled for long, you smug bastards.", "You passed. Don't smile. Nobody who passed my trials ever smiled for long."),
         (TauntTrigger.Idle, null, "Are you lost? You are. You're standing about like sheep in a pen. Shall I send someone to hurry you along?", "Are you lost? You are. You're standing about like sheep in a pen. Shall I send someone to hurry you along?"),

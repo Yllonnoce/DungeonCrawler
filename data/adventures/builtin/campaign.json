@@ -12429,6 +12429,108 @@
       "FromStock": false
     },
     {
+      "Trigger": "RegulatorPulled",
+      "Objective": "portalgenerator",
+      "Line": {
+        "Text": "One regulator off, hirelings. Pull them all if you like. My door-engine has run wild since the Casting Hall was wrecked, and it answers to nobody now.",
+        "VoiceId": null,
+        "Delivery": null
+      },
+      "CleanLine": {
+        "Text": "One regulator off, hirelings. Pull them all if you like. My door-engine has run wild since the Casting Hall was wrecked, and it answers to nobody now.",
+        "VoiceId": null,
+        "Delivery": null
+      },
+      "RequiresFlag": null,
+      "ForbidsFlag": null,
+      "FromStock": false
+    },
+    {
+      "Trigger": "RegulatorPulled",
+      "Objective": "portalgenerator",
+      "Line": {
+        "Text": "Careful with my regulators. That engine brought every one of my packs up through the drains, and it bloody well bites back.",
+        "VoiceId": null,
+        "Delivery": null
+      },
+      "CleanLine": {
+        "Text": "Careful with my regulators. That engine brought every one of my packs up through the drains, and it bites back.",
+        "VoiceId": null,
+        "Delivery": null
+      },
+      "RequiresFlag": null,
+      "ForbidsFlag": null,
+      "FromStock": false
+    },
+    {
+      "Trigger": "GeneratorBroken",
+      "Objective": "portalgenerator",
+      "Line": {
+        "Text": "My door-engine! Cast in Ulf\u0027s own moulds, and you broke it like a pot. Take the stairs, hirelings. I\u0027ll come the long way round.",
+        "VoiceId": null,
+        "Delivery": null
+      },
+      "CleanLine": {
+        "Text": "My door-engine! Cast in Ulf\u0027s own moulds, and you broke it like a pot. Take the stairs, hirelings. I\u0027ll come the long way round.",
+        "VoiceId": null,
+        "Delivery": null
+      },
+      "RequiresFlag": null,
+      "ForbidsFlag": null,
+      "FromStock": false
+    },
+    {
+      "Trigger": "GeneratorBroken",
+      "Objective": "portalgenerator",
+      "Line": {
+        "Text": "Broken. Bloody broken. Go on down, then; my packs will just have to walk to you.",
+        "VoiceId": null,
+        "Delivery": null
+      },
+      "CleanLine": {
+        "Text": "Broken. Go on down, then; my packs will just have to walk to you.",
+        "VoiceId": null,
+        "Delivery": null
+      },
+      "RequiresFlag": null,
+      "ForbidsFlag": null,
+      "FromStock": false
+    },
+    {
+      "Trigger": "PortalJump",
+      "Objective": "portalgenerator",
+      "Line": {
+        "Text": "Lost your footing, hirelings? My engine throws what it likes wherever it likes. Today it threw you.",
+        "VoiceId": null,
+        "Delivery": null
+      },
+      "CleanLine": {
+        "Text": "Lost your footing, hirelings? My engine throws what it likes wherever it likes. Today it threw you.",
+        "VoiceId": null,
+        "Delivery": null
+      },
+      "RequiresFlag": null,
+      "ForbidsFlag": null,
+      "FromStock": false
+    },
+    {
+      "Trigger": "PortalJump",
+      "Objective": "portalgenerator",
+      "Line": {
+        "Text": "Through the wild door and out somewhere worse. Even my own packs won\u0027t stand near that thing.",
+        "VoiceId": null,
+        "Delivery": null
+      },
+      "CleanLine": {
+        "Text": "Through the wild door and out somewhere worse. Even my own packs won\u0027t stand near that thing.",
+        "VoiceId": null,
+        "Delivery": null
+      },
+      "RequiresFlag": null,
+      "ForbidsFlag": null,
+      "FromStock": false
+    },
+    {
       "Trigger": "ObjectiveDone",
       "Objective": null,
       "Line": {

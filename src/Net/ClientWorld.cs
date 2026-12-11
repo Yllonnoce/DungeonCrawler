@@ -554,6 +554,9 @@ public partial class ClientWorld : Node
             case (Dungeon.Props.Trap t, "disarmed"): t.Disarm(); break;
             case (Dungeon.Props.Trap t, "sprung"): t.ShowSprung(); break;
             case (Dungeon.Props.Breakable b, "broken"): b.Vanish(); break;
+            case (Dungeon.Props.PortalGeneratorProp g, "struck"): g.ShowStruck(); break;
+            case (Dungeon.Props.PortalGeneratorProp g, "unshielded"): g.SetShielded(false); Trace.Add("generator"); break;
+            case (Dungeon.Props.PortalGeneratorProp g, "broken"): g.ShowBroken(); Trace.Add("generator"); break;
             // a railed floor's props (plan 5): the server judged them; our copies show it, then make its sound here (RideAudio.OnProp, after
             // the switch: a quiet change makes none). The quiet tells ("raised", "burst-quiet", "smashed-quiet") are a load's: shown silently
             case (Dungeon.Rails.RailGate g, "up"): g.ShowUp(); Trace.Add("rail-prop"); break;

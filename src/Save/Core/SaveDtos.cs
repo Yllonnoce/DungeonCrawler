@@ -313,6 +313,10 @@ public sealed class ObjectiveStateDto
     /// is in <see cref="FloorStateDto.OpenedChests"/> as any chest's.
     /// </summary>
     public bool? RewardChest { get; set; }
+    /// <summary>Portal generator: bit i set when regulator i stands pulled; null on another kind.</summary>
+    public int? RegulatorsPulled { get; set; }
+    /// <summary>Portal generator: the counted blows landed on it (<c>PortalGeneratorRules.Blows</c> break it); null on another kind.</summary>
+    public int? GeneratorBlows { get; set; }
 }
 
 /// <summary>A crew member seated in the party's train: its id, its wagon's number (1 nearest the cart) and its seat there (the bench's 4 or 5).</summary>

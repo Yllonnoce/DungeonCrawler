@@ -258,6 +258,11 @@ public partial class DebugTools : Node
     private int _objectiveStep;
     private float _objectiveHp;
     private bool _objectiveEventSeen;
+    /// <summary>Every objective trigger the run raised (the portal generator's checks read it).</summary>
+    private readonly HashSet<Adventure.Objectives.ObjectiveTrigger> _objectiveTriggers = new();
+    /// <summary>The portal generator's mid-objective reload: when it was asked for, and the regulators it must keep.</summary>
+    private double _generatorReloadAt;
+    private int _generatorPulledBefore;
     /// <summary>--test-gas-wipe: floor 2 toxic, the gas full and the floor remembered the way the server's autosave does, the party gassed to a wipe; the floor must come back with the gas at its grace and nobody dying again.</summary>
     private bool _testGasWipe;
     private int _gasWipeStep, _gasWipes;
@@ -2839,7 +2844,8 @@ public partial class DebugTools : Node
         {
             case 0 when _elapsed >= 0.5:
                 _objectiveStep++;
-                EventBus.Instance.ObjectiveEvent += (kind, trigger, arg) => { _objectiveEventSeen = true; GD.Print($"[objective] event {kind} {trigger} {arg}"); };
+                EventBus.Instance.ObjectiveEvent += (kind, trigger, arg) => { _objectiveEventSeen = true; _objectiveTriggers.Add(trigger); GD.Print($"[objective] event {kind} {trigger} {arg}"); };
+                EventBus.Instance.PropChanged += (netRef, what) => { if (netRef == Net.NetRefs.Generator) GD.Print($"[objective] generator told \"{what}\""); };
                 EventBus.Instance.NarrationEx += (text, voice, clean, cleanVoice) => { var villain = Game.Instance.Adventure.Campaign?.Antagonist.Name ?? ""; if (villain != "" && text.StartsWith(villain + ":")) { _villainLines++; GD.Print($"[objective] villain says: {text} (clean twin: {(clean == null ? "none" : "yes")})"); } };
                 Game.Instance.JumpToFloor(2);
                 break;
@@ -2878,7 +2884,58 @@ public partial class DebugTools : Node
                         if (jail.Prisoners.Count < 3 || jail.Prisoners.Count(p => p.Jailed) < 1) { Fail("prisoners missing"); return; }
                         jail.Hurry();
                         break;
+                    case Adventure.Objectives.PortalGeneratorController gen:
+                    {
+                        var levers = root.GetChildren().OfType<Dungeon.Props.Lever>().Where(l => l.IsObjectiveLever).ToList();
+                        GD.Print($"[objective] generator at {gen.GeneratorCell}: prop={(gen.Prop != null)} shielded={gen.Prop?.Shielded} regulators={gen.Count} levers={levers.Count} hud=\"{gen.HudText}\"");
+                        if (gen.Prop is not { } prop || prop.GetParent() != root) { Fail("no generator prop"); return; }
+                        if (gen.Count < 2 || levers.Count != gen.Count || gen.Regulators.Count != gen.Count) { Fail($"{levers.Count} regulator levers for {gen.Count} regulators"); return; }
+                        if (!prop.Shielded || gen.Holding != gen.Count) { Fail("the generator is not shielded at the start"); return; }
+                        // a blow while the regulators hold: it sparks, says why, and does not count
+                        var lead = main.Party.Lead;
+                        var blow = prop.ReceiveAttack(lead.State.Stats, lead.State.WeaponProfile.ToAttack(), new Combat.HitContext(), main.Party.Rng, lead.State.Name);
+                        GD.Print($"[objective] shielded blow: hit={blow.Hit} blocked={blow.Blocked} amount={blow.Amount} blows={gen.BlowsLanded}");
+                        if (gen.BlowsLanded != 0 || !blow.Blocked) { Fail("a blow counted while the regulators hold"); return; }
+                        // two regulators the honest way: their levers
+                        gen.Regulators[0].Pull();
+                        gen.Regulators[1].Pull();
+                        GD.Print($"[objective] pulled two: mask={gen.Pulled} holding={gen.Holding} shielded={prop.Shielded} hud=\"{gen.HudText}\"");
+                        if (gen.Pulled != 0b11 || !_objectiveTriggers.Contains(Adventure.Objectives.ObjectiveTrigger.RegulatorPulled)) { Fail("the regulators did not answer their levers"); return; }
+                        if (!GeneratorNetProof(gen, Fail)) return;
+                        if (gen.Count == 3)
+                        {   // Review Focus 1: save and load mid-objective. The floor is captured, round-tripped through the save file's JSON, its clocks
+                            // restarted as a wipe does, and rebuilt (the wipe's own reload); the regulators must come back pulled, the stairs still sealed
+                            var floorDto = Save.FloorStateCapture.Capture(root, layout, main.Builder.Contents, main.Exploration!);
+                            var json = Save.SaveFormat.Serialize(new Save.SaveData { Floors = { [Game.Instance.CurrentFloor] = floorDto } });
+                            var back = Save.SaveFormat.Deserialize(json).Floors[Game.Instance.CurrentFloor];
+                            Adventure.Objectives.WipeRules.RestartClocks(back.Objective);
+                            GD.Print($"[objective] generator saved mid-way: pulled={back.Objective?.RegulatorsPulled} blows={back.Objective?.GeneratorBlows} completed={back.Objective?.Completed}; reloading the floor");
+                            Game.Instance.Floors[Game.Instance.CurrentFloor] = back;
+                            _generatorPulledBefore = gen.Pulled;
+                            _generatorReloadAt = _elapsed;
+                            _objectiveStep = 10;
+                            Game.Instance.ReloadFloor();
+                            return;
+                        }
+                        gen.Hurry();
+                        break;
+                    }
                 }
+                break;
+            }
+            case 10 when _elapsed >= _generatorReloadAt + 2.0: // the portal generator's floor, rebuilt from its saved state
+            {
+                if (controller is not Adventure.Objectives.PortalGeneratorController gen || gen.Prop is not { } prop) { Fail("no portal generator after the reload"); return; }
+                var levers = root.GetChildren().OfType<Dungeon.Props.Lever>().Where(l => l.IsObjectiveLever).OrderBy(l => l.VaultIndex).ToList();
+                var shown = string.Concat(levers.Select(l => l.Pulled ? "1" : "0"));
+                GD.Print($"[objective] reloaded: pulled={gen.Pulled} (was {_generatorPulledBefore}) blows={gen.BlowsLanded} levers={shown} shielded={prop.Shielded} completed={gen.Completed} stairsLocked={stairs?.Locked} hud=\"{gen.HudText}\"");
+                if (gen.Pulled != _generatorPulledBefore) { Fail("the reload lost the regulators"); return; }
+                if (levers.Count != gen.Count || Enumerable.Range(0, levers.Count).Any(i => levers[i].Pulled != ((gen.Pulled & (1 << i)) != 0))) { Fail("the regulator levers do not stand as saved"); return; }
+                if (gen.Completed || stairs is not { Locked: true }) { Fail("the reload opened the stairs"); return; }
+                if (!prop.Shielded || prop.Broken) { Fail("the reloaded generator lost its shield"); return; }
+                if (!GeneratorNetProof(gen, Fail)) return;
+                gen.Hurry();
+                _objectiveStep = 2;
                 break;
             }
             case 2 when _elapsed >= 5.0:
@@ -2899,19 +2956,66 @@ public partial class DebugTools : Node
                     if (stairs is not { Locked: false }) { Fail("stairs still sealed"); return; }
                     if (controller is Adventure.Objectives.JailbreakController jail && jail.Prisoners.Any(p => !p.Freed || !p.Escorting)) { Fail("a prisoner did not follow"); return; }
                     if (controller is Adventure.Objectives.ShiftingVaultController sv && sv.Puzzle != null && sv.State != sv.Puzzle.Target) { Fail("gates not at the target"); return; }
+                    if (controller is Adventure.Objectives.PortalGeneratorController gen)
+                    {
+                        var portals = Adventure.PortalSpawner.Instance;
+                        GD.Print($"[objective] generator: pulled={gen.Pulled} holding={gen.Holding} blows={gen.BlowsLanded} broken={gen.Prop?.Broken} hittable={gen.Prop?.IsAlive} brokenRaised={_objectiveTriggers.Contains(Adventure.Objectives.ObjectiveTrigger.GeneratorBroken)} portals silenced={portals?.Silenced} ({portals?.SilencedWhy})");
+                        if (!_objectiveTriggers.Contains(Adventure.Objectives.ObjectiveTrigger.GeneratorBroken)) { Fail("GeneratorBroken was never raised"); return; }
+                        if (gen.Holding != 0 || gen.BlowsLanded != Adventure.Objectives.PortalGeneratorRules.Blows) { Fail("broken without every regulator and every blow"); return; }
+                        if (gen.Prop is not { Broken: true, IsAlive: false }) { Fail("the generator does not show broken"); return; }
+                        if (portals is not { Silenced: true }) { Fail("the reinforcement portals did not stand down"); return; }
+                        if (AdventureDirector.Instance?.CurrentObjective?.Contains("portal generator") == true) { Fail("the HUD still asks for the generator"); return; }
+                        if (!NoPortals && PortalRules.Enabled(portals.Intensity) && portals.SilencedWhy != "the generator is broken") { Fail($"the portals are silent for another reason ({portals.SilencedWhy})"); return; }
+                    }
                 }
                 if (!_objectiveEventSeen) { Fail("no objective event was raised"); return; }
                 if (_villainLines < 1) { Fail("the villain never spoke"); return; }
                 GD.Print($"[objective] villain lines: {_villainLines}");
                 // a save round trip keeps it
                 var dto = Save.FloorStateCapture.Capture(root, layout, main.Builder.Contents, main.Exploration!);
-                GD.Print($"[objective] saved: kind={dto.Objective?.Kind} completed={dto.Objective?.Completed} seconds={dto.Objective?.Seconds:0} parity={dto.Objective?.LeverParity} freed={dto.Objective?.FreedNpcs.Count} sealed={dto.Objective?.SealedMouths.Count}");
+                GD.Print($"[objective] saved: kind={dto.Objective?.Kind} completed={dto.Objective?.Completed} seconds={dto.Objective?.Seconds:0} parity={dto.Objective?.LeverParity} freed={dto.Objective?.FreedNpcs.Count} sealed={dto.Objective?.SealedMouths.Count} regulators={dto.Objective?.RegulatorsPulled} blows={dto.Objective?.GeneratorBlows}");
                 if (dto.Objective == null || dto.Objective.Kind != Dungeon.Generation.FloorObjectives.Id(kind)) { Fail("the objective did not save"); return; }
                 GD.Print("[objective] RESULT ok");
                 _testObjective = null;
                 break;
             }
         }
+    }
+
+    /// <summary>
+    /// Review Focus 2 for the portal generator: what a joiner sees comes from <see cref="Adventure.Objectives.ObjectiveController.ApplyNet"/> alone. The
+    /// live controller is put back to a blank state, then given the server's mid-state, an all-pulled state with blows landed, and a broken one;
+    /// each must show its levers, the machine's look and the HUD line. It ends back at the real state. False (and failed) on the first miss.
+    /// </summary>
+    private static bool GeneratorNetProof(Adventure.Objectives.PortalGeneratorController gen, Action<string> fail)
+    {
+        var prop = gen.Prop!;
+        var all = (1 << gen.Count) - 1;
+        var mid = gen.Capture();
+        string Levers() => string.Concat(gen.Regulators.Select(l => l.Pulled ? "1" : "0"));
+        bool LeversAre(int mask) => Enumerable.Range(0, gen.Regulators.Count).All(i => gen.Regulators[i].Pulled == ((mask & (1 << i)) != 0));
+        string Hud(int mask) => Adventure.Objectives.PortalGeneratorRules.Hud(gen.Count - Adventure.Objectives.PortalGeneratorRules.Holding(mask, gen.Count), gen.Count);
+        gen.Restore(new Save.ObjectiveStateDto { Kind = mid.Kind });
+        GD.Print($"[objective] net proof, blank: levers={Levers()} shielded={prop.Shielded} broken={prop.Broken} hud=\"{gen.HudText}\"");
+        if (!LeversAre(0) || !prop.Shielded || prop.Broken || gen.HudText != Hud(0)) { fail("a blank state does not show blank"); return false; }
+        var steps = new (string Name, Save.ObjectiveStateDto Dto, bool Shielded, bool Broken)[]
+        {
+            ("mid", mid, Adventure.Objectives.PortalGeneratorRules.Holding(mid.RegulatorsPulled ?? 0, gen.Count) > 0, false),
+            ("unshielded", new Save.ObjectiveStateDto { Kind = mid.Kind, RegulatorsPulled = all, GeneratorBlows = 3 }, false, false),
+            ("broken", new Save.ObjectiveStateDto { Kind = mid.Kind, Completed = true, RegulatorsPulled = all, GeneratorBlows = Adventure.Objectives.PortalGeneratorRules.Blows }, false, true),
+        };
+        foreach (var (name, dto, shielded, broken) in steps)
+        {
+            gen.ApplyNet(dto);
+            var mask = dto.RegulatorsPulled ?? 0;
+            GD.Print($"[objective] net proof, {name}: levers={Levers()} shielded={prop.Shielded} broken={prop.Broken} hittable={prop.IsAlive} blows={gen.BlowsLanded} hud=\"{gen.HudText}\"");
+            if (!LeversAre(mask)) { fail($"ApplyNet ({name}) left the levers at {Levers()}"); return false; }
+            if (prop.Shielded != shielded || prop.Broken != broken || prop.IsAlive == broken) { fail($"ApplyNet ({name}) shows the machine wrong"); return false; }
+            if (gen.HudText != (dto.Completed ? Adventure.Objectives.PortalGeneratorController.BrokenHud : Hud(mask)) || gen.BlowsLanded != (dto.GeneratorBlows ?? 0) || gen.Completed != dto.Completed) { fail($"ApplyNet ({name}) shows the wrong progress"); return false; }
+        }
+        gen.Restore(mid);
+        if (gen.Pulled != (mid.RegulatorsPulled ?? 0) || gen.Completed || prop.Broken || !LeversAre(gen.Pulled)) { fail("the net proof did not put the real state back"); return false; }
+        return true;
     }
 
     // Gas wipe: a dedicated server autosaves the floor every minute, gas clock included, and a wipe brings the floor back from that

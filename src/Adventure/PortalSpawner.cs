@@ -83,7 +83,7 @@ public partial class PortalSpawner : Node
 
     /// <summary>
     /// Every silence, in order: the setting, --no-portals, an empty roster (when <paramref name="rosterCounts"/>: the stop siege has its
-    /// own roster, plan 16 Ruling 5), a dead tier boss, an active ritual. One list for both modes, so a silence added here reaches both.
+    /// own roster, plan 16 Ruling 5), a dead tier boss, an active ritual, this floor's portal generator broken. One list for both modes, so a silence added here reaches both.
     /// </summary>
     private (bool Silent, string Why) Silence(bool rosterCounts)
     {
@@ -94,8 +94,16 @@ public partial class PortalSpawner : Node
             : rosterCounts && _enemyIds.Count == 0 ? (true, "no creatures in the roster")
             : bossDead ? (true, $"the boss of floor {bossFloor} is dead")
             : Objectives.ObjectiveController.Instance is Objectives.RitualController { Active: true } ? (true, "the ritual's breaches are enough")
+            : Generator is { Completed: true } ? (true, "the generator is broken")
             : (false, "");
     }
+
+    /// <summary>This floor's portal generator objective, broken or running; null on any other floor.</summary>
+    private Objectives.PortalGeneratorController? Generator
+        => Objectives.ObjectiveController.Instance is Objectives.PortalGeneratorController g && IsInstanceValid(g) && g.Floor == _floor ? g : null;
+
+    /// <summary>The regulators still holding while this floor's portal generator runs (it quickens the portals); null when none runs.</summary>
+    private int? GeneratorHolding => Generator is { Running: true } g ? g.Holding : null;
 
     public override void _PhysicsProcess(double delta)
     {
@@ -111,7 +119,8 @@ public partial class PortalSpawner : Node
         TickSiege(dt, main); // plan 16: the stop siege's waves and the stragglers of an ended one
         if (Silenced || SiegeStop >= 1) return; // a siege pauses the floor-wide pressure (spec Ruling 6): its clock and timer keep their values
         PressureSeconds += dt;
-        var grace = PortalRules.Grace(Intensity, Run.ClauseRules.Active.ExpeditedRank); // Expedited Delivery: 45 s, and the ramp halves per rank
+        var holding = GeneratorHolding;
+        var grace = PortalRules.Paced(PortalRules.Grace(Intensity, Run.ClauseRules.Active.ExpeditedRank), 0f, holding).Grace; // Expedited Delivery: 45 s, and the ramp halves per rank; a running generator: 30 s at most
         if (PressureSeconds < grace) return;
         _timer -= dt;
         if (_timer > 0f) return;
@@ -120,7 +129,7 @@ public partial class PortalSpawner : Node
         if (main.Exploration == null || party.Count == 0) { _timer = 5f; return; }
         var site = PortalRules.ChooseSite(_layout, main.Exploration.Seen, party, _rng);
         if (site == null) { _timer = 5f; return; }
-        _timer = PortalRules.Interval(PressureSeconds - grace, Intensity, Run.ClauseRules.Active.ExpeditedRank);
+        _timer = PortalRules.Paced(grace, PortalRules.Interval(PressureSeconds - grace, Intensity, Run.ClauseRules.Active.ExpeditedRank), holding).Interval; // a running generator: quicker, the more regulators hold
         Open(site.Value.Room, site.Value.Cell, PortalRules.GroupSize(PressureSeconds - grace, Intensity, _rng), main);
     }
 

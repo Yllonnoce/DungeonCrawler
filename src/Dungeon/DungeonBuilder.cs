@@ -1091,6 +1091,7 @@ public partial class DungeonBuilder : Node3D
             FloorObjectiveKind.Toxic => new Adventure.Objectives.ToxicController(),
             FloorObjectiveKind.ShiftingVault => new Adventure.Objectives.ShiftingVaultController(),
             FloorObjectiveKind.Ritual => new Adventure.Objectives.RitualController(),
+            FloorObjectiveKind.PortalGenerator => new Adventure.Objectives.PortalGeneratorController(),
             // a railed floor's jailbreak is Grisel's crew in cage wagons along the line; a walk-in jail everywhere else
             FloorObjectiveKind.Jailbreak when Rails.RailController.Instance is { } rails && rails.GetParent() == root && layout.Rail is { Stops.Count: >= 3 } => new Adventure.Objectives.CrewRescueController(),
             FloorObjectiveKind.Jailbreak => new Adventure.Objectives.JailbreakController(),
@@ -1196,6 +1197,16 @@ public partial class DungeonBuilder : Node3D
         root.AddChild(altar);
         altar.GlobalPosition = Surface(cell);
         _propCells.Add(cell);
+    }
+
+    /// <summary>The portal generator objective's machine on its reserved cell: solid, something to hit, nothing paths through it.</summary>
+    public PortalGeneratorProp SpawnPortalGenerator(Node3D root, GridPos cell)
+    {
+        var generator = new PortalGeneratorProp();
+        root.AddChild(generator);
+        generator.GlobalPosition = Surface(cell);
+        _propCells.Add(cell);
+        return generator;
     }
 
     /// <summary>The altar's stone, cloth, candles and light on any body (the objective's altar and the fortune shrine share them).</summary>
