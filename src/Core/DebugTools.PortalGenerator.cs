@@ -144,6 +144,13 @@ public partial class DebugTools
         string Levers() => string.Concat(gen.Regulators.Select(l => l.Pulled ? "1" : "0"));
         bool LeversAre(int mask) => Enumerable.Range(0, gen.Regulators.Count).All(i => gen.Regulators[i].Pulled == ((mask & (1 << i)) != 0));
         string Hud(int mask) => Adventure.Objectives.PortalGeneratorRules.Hud(gen.Count - Adventure.Objectives.PortalGeneratorRules.Holding(mask, gen.Count), gen.Count);
+        // another objective's state (a broken-looking one) is ignored by a load and by the net alike: nothing moves
+        var foreign = new Save.ObjectiveStateDto { Kind = Dungeon.Generation.FloorObjectives.Id(Dungeon.Generation.FloorObjectiveKind.ShiftingVault), Completed = true, RegulatorsPulled = all, GeneratorBlows = Adventure.Objectives.PortalGeneratorRules.Blows };
+        var hudBefore = gen.HudText;
+        gen.Restore(foreign);
+        gen.ApplyNet(foreign);
+        GD.Print($"[objective] net proof, another kind's state ({foreign.Kind}, completed, every regulator): pulled={gen.Pulled} blows={gen.BlowsLanded} completed={gen.Completed} broken={prop.Broken} hud=\"{gen.HudText}\"");
+        if (gen.Pulled != (mid.RegulatorsPulled ?? 0) || gen.BlowsLanded != (mid.GeneratorBlows ?? 0) || gen.Completed || prop.Broken || gen.HudText != hudBefore || !LeversAre(gen.Pulled)) { fail("a state of another kind moved the generator"); return false; }
         gen.Restore(new Save.ObjectiveStateDto { Kind = mid.Kind });
         GD.Print($"[objective] net proof, blank: levers={Levers()} shielded={prop.Shielded} broken={prop.Broken} hud=\"{gen.HudText}\"");
         if (!LeversAre(0) || !prop.Shielded || prop.Broken || gen.HudText != Hud(0)) { fail("a blank state does not show blank"); return false; }
