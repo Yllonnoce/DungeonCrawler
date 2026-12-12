@@ -880,6 +880,61 @@ if [ "${RIDE:-}" = 1 ]; then
   echo "NET TEST: ok"; exit 0
 fi
 
+if [ "${GENERATOR:-}" = 1 ]; then
+  # the GENERATOR pass (the broken portal generator in co-op; NetTestFlow.Generator.cs, about 2 minutes): a server forced to the portal
+  # generator on a standard floor 2 (offline campaign, seed 4242, lethality 1; it keeps every hero topped up), a first client ("Tester") that
+  # calls its bot Sable in, takes the stairs and pulls a regulator through its own E press, then a joiner the script starts once the server
+  # has that pull. The joiner must see the lever down, the HUD's count and exactly the wild portals the server had open at its Ready; every
+  # 2 s the server lists its open portals to each client and both must show that list by id. The first client stands in a mouth opened
+  # after the join and the server's tick throws it (its ForcePose, 3 s at the landing, the joiner sees it there within 1 s, the line its
+  # own), Sable is set down beside it, the joiner is never moved; the rest of the regulators and the first client's own swings break it
+  # (both clients: "struck", "broken", no mouth, the stairs open, the objective off the HUD); the joiner leaves and rejoins and sees it broken.
+  # Both clients are given --layout=standard as the server is: the shape is not on the wire (the objective is)
+  XDG_DATA_HOME="$TMP/server" run_server --test-net-server --net-test-generator --port=$PORT --bind=127.0.0.1 --campaign=offline --seed=4242 --lethality=1 --objective=portalgenerator --layout=standard --quit-when-empty --quit-after=300 > "$TMP/server.log" 2>&1 &
+  SERVER=$!
+  for i in $(seq 1 240); do (exec 3<>/dev/tcp/127.0.0.1/$PORT) 2>/dev/null && break; sleep 0.5; done
+  for i in $(seq 1 120); do grep -q "\[Adventure\]\|You descend\|floor 1" "$TMP/server.log" 2>/dev/null && break; sleep 0.5; done
+  sleep 1
+  XDG_DATA_HOME="$TMP/client" "$GODOT" --headless --path . -- --test-net-client --net-test-generator --join="$URL" --name=Tester --class=class.warrior --layout=standard --quit-after=280 > "$TMP/client.log" 2>&1 &
+  CLIENT=$!
+  # the joiner starts once the first regulator is down on the server
+  JOINER=""
+  for i in $(seq 1 240); do
+    grep -q "\[net-server\] generator: regulator 0 pulled through Tester's InteractIntent" "$TMP/server.log" 2>/dev/null && break
+    kill -0 $CLIENT 2>/dev/null || break
+    sleep 0.5
+  done
+  if grep -q "\[net-server\] generator: regulator 0 pulled through Tester's InteractIntent" "$TMP/server.log" 2>/dev/null; then
+    XDG_DATA_HOME="$TMP/joiner" "$GODOT" --headless --path . -- --test-net-client --net-test-generator --net-test-generator-join --join="$URL" --name=Joiner --class=class.warrior --layout=standard --quit-after=240 > "$TMP/joiner.log" 2>&1 &
+    JOINER=$!
+  fi
+  wait $CLIENT 2>/dev/null
+  [ -n "$JOINER" ] && wait $JOINER 2>/dev/null
+  for i in $(seq 1 60); do kill -0 $SERVER 2>/dev/null || break; sleep 0.5; done
+  kill $SERVER 2>/dev/null; wait $SERVER 2>/dev/null
+  echo "--- server"; grep -E "\[net-server\] (generator:|RESULT)|\[wild\]|Unhandled|ERROR" "$TMP/server.log" | head -80
+  echo "--- client"; grep -E "\[net\] (generator:|RESULT)|Unhandled|ERROR" "$TMP/client.log" | head -60
+  echo "--- joiner"; grep -E "\[net\] (generator:|RESULT)|Unhandled|ERROR" "$TMP/joiner.log" 2>/dev/null | head -60
+  for f in server client joiner; do
+    if ! grep -q "RESULT ok" "$TMP/$f.log" 2>/dev/null; then echo "NET TEST: FAIL (generator pass: the $f's $(grep -o "RESULT FAIL: .*" "$TMP/$f.log" 2>/dev/null | head -1 | cut -c1-400))"; exit 1; fi
+  done
+  # (1) both clients built the server's floor: the same regulator count and the generator's cell as the server's line
+  SRV_FLOOR=$(grep -m1 -o "\[net-server\] generator: floor 2 built: .*" "$TMP/server.log")
+  SRV_N=$(echo "$SRV_FLOOR" | sed -n 's/.*, \([0-9]*\) regulators at .*/\1/p'); SRV_AT=$(echo "$SRV_FLOOR" | sed -n 's/.*the generator at \(([0-9]*,[0-9]*)\).*/\1/p')
+  for f in client joiner; do
+    LINE=$(grep -m1 "\[net\] generator: (1) floor 2 here: " "$TMP/$f.log")
+    if [ -z "$SRV_N" ] || ! echo "$LINE" | grep -qF "$SRV_N regulators, the generator at $SRV_AT"; then echo "NET TEST: FAIL (generator pass: the $f's floor 2 (${LINE:-no line}) is not the server's ($SRV_N regulators at $SRV_AT))"; exit 1; fi
+  done
+  if ! grep -q "\[net\] generator: (2) regulator 0 pulled by our InteractIntent" "$TMP/client.log" || ! grep -q "\[net-server\] generator: regulator 0 pulled through Tester's InteractIntent" "$TMP/server.log"; then echo "NET TEST: FAIL (generator pass: (2) the first pull)"; exit 1; fi
+  if ! grep -q "\[net\] generator: (3) catch-up: " "$TMP/joiner.log" || ! grep -q "\[net-server\] generator: catch-up sent to Joiner at its Ready: [1-9]" "$TMP/server.log"; then echo "NET TEST: FAIL (generator pass: (3) the joiner's catch-up)"; exit 1; fi
+  if ! grep -q "\[net-server\] generator: Tester (member [0-9]*) thrown from" "$TMP/server.log" || ! grep -q "\[wild\] Tester steps into portal" "$TMP/server.log" || grep -q "\[net-server\] generator: Joiner (member" "$TMP/server.log"; then echo "NET TEST: FAIL (generator pass: (5)/(7) the server's throws: $(grep -c "\[net-server\] generator: .* thrown from" "$TMP/server.log") line(s))"; exit 1; fi
+  if ! grep -q "\[net-server\] generator: Sable 2 s after the throw: beside the landing" "$TMP/server.log"; then echo "NET TEST: FAIL (generator pass: (6) Sable was not set down beside the landing)"; exit 1; fi
+  if ! grep -q "\[net\] generator: (5) Tester's body shows .* from the landing here" "$TMP/joiner.log" || grep -q "spits you out" "$TMP/joiner.log"; then echo "NET TEST: FAIL (generator pass: (5) the joiner's view of the throw, or the jump line reached it)"; exit 1; fi
+  if ! grep -q "\[net\] generator: (8) broken by our blows" "$TMP/client.log" || ! grep -q "\[net\] generator: (8) .* reached us; the generator shows broken" "$TMP/joiner.log"; then echo "NET TEST: FAIL (generator pass: (8) the break on both clients)"; exit 1; fi
+  if ! grep -q "\[net\] generator: (9) rejoined after the break: " "$TMP/joiner.log"; then echo "NET TEST: FAIL (generator pass: (9) the late rejoin)"; exit 1; fi
+  echo "NET TEST: ok"; exit 0
+fi
+
 if [ "$MODE" = direct ]; then
   XDG_DATA_HOME="$TMP/server" run_server --test-net-server --floor=$START_FLOOR --port=$PORT --bind=127.0.0.1 --campaign=offline --seed=4242 --lethality=1 --hazard=press@2 --quit-when-empty --status-file="$TMP/status.json" > "$TMP/server.log" 2>&1 &
   SERVER=$!

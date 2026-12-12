@@ -40,8 +40,8 @@ public partial class DebugTools
     private int _wpBroken;
     private Adventurer? _wpBlocker;
 
-    /// <summary>The wild portals' open, throw and follow lines print only while this flow runs.</summary>
-    public bool TraceWild => _testWildPortals;
+    /// <summary>The wild portals' open, throw and follow lines print only while this flow runs, or on the server of the GENERATOR net pass.</summary>
+    public bool TraceWild => _testWildPortals || (Net.NetSession.IsServer && Net.NetSession.Instance.TestGenerator);
 
     private void RunWildPortalsTest()
     {

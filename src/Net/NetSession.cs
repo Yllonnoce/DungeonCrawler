@@ -52,6 +52,10 @@ public partial class NetSession : Node
     public bool TestRide { get; private set; }
     /// <summary>--net-test-ride-join (with --net-test-ride): the RIDE pass's second client, which joins during ride 2, checks that it sees the ride as it is within 1 s of its Ready, boards at stop 2 and rides ride 3.</summary>
     public bool TestRideJoin { get; private set; }
+    /// <summary>--net-test-generator (GENERATOR=1 scripts/net_test.sh): floor 2 is the portal generator's; the first client pulls a regulator, walks into a wild portal with its bot, pulls the rest and breaks the machine with its blows (NetTestFlow.Generator.cs).</summary>
+    public bool TestGenerator { get; private set; }
+    /// <summary>--net-test-generator-join (with --net-test-generator): the GENERATOR pass's second client, which joins after the first pull, checks the catch-up and watches, then leaves and rejoins after the break.</summary>
+    public bool TestGeneratorJoin { get; private set; }
     /// <summary>The server resumed a save at start (the scripted check expects a rejoin, not a fresh join).</summary>
     public bool Resumed { get; set; }
     /// <summary>--clauses=a,b:2 (run-structure): the contract every new game in this process signs (a server's world too), normalized by ClauseRules.</summary>
@@ -90,6 +94,8 @@ public partial class NetSession : Node
             else if (arg == "--net-test-join-only") TestJoinOnly = true;
             else if (arg == "--net-test-ride") TestRide = true;
             else if (arg == "--net-test-ride-join") TestRideJoin = true;
+            else if (arg == "--net-test-generator") TestGenerator = true;
+            else if (arg == "--net-test-generator-join") TestGeneratorJoin = true;
             else if (arg == "--net-stats") NetStats = true;
             else if (arg == "--net-soak") NetSoak = true;
         }

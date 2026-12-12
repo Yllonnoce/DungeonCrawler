@@ -247,11 +247,16 @@ public partial class WildPortals : Node
         _gen.NoteJump(hero.State.Name);
         _followers.Add((hero, land, WildPortalRules.FollowDelay));
         LastLanding = land;
+        LastDestTaken = occupied.Contains(p.Dest);
         if (Trace) GD.Print($"[wild] {hero.State.Name} steps into portal {p.Id} at {p.Mouth} and lands at {land}{(land != p.Dest ? $" beside {p.Dest} (a body stood on it)" : "")}");
     }
 
     /// <summary>Where the last throw set its hero down: the portal's destination, or the free cell beside it when a body stood there (tests).</summary>
     public GridPos? LastLanding { get; private set; }
+    /// <summary>A body stood on the last throw's destination as it was thrown, so it landed beside it (tests).</summary>
+    public bool LastDestTaken { get; private set; }
+    /// <summary>A client's wild portals still showing, by the server's id (tests).</summary>
+    public IReadOnlyCollection<int> ShownIds => _shown.Where(kv => IsInstanceValid(kv.Value) && !kv.Value.IsQueuedForDeletion()).Select(kv => kv.Key).ToList();
 
     /// <summary>The main-layer cells a body stands on: every hero in the world but <paramref name="except"/>, every living creature, every NPC.</summary>
     private HashSet<GridPos> Occupied(Main main, Adventurer? except)
