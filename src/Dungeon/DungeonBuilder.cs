@@ -60,6 +60,12 @@ public partial class DungeonBuilder : Node3D
     private PackedScene _enemyScene = null!, _stairsScene = null!, _chestScene = null!, _barrelScene = null!, _trapScene = null!, _doorScene = null!, _leverScene = null!, _lootScene = null!, _secretScene = null!, _npcScene = null!;
 
     public FloorLayout? Layout { get; private set; }
+    /// <summary>
+    /// The objective the current floor was dealt (its spec's), which the layout may have given up (<c>Layout.Objective</c> null: no room
+    /// could seat it, so the floor plays as an ordinary one). A server sends this kind, not the layout's, so a client generates from the
+    /// same spec and falls back the same way; the objective that runs is always the layout's.
+    /// </summary>
+    public FloorObjectiveKind DealtObjective { get; private set; }
     public IReadOnlyDictionary<string, EnemyProfile> Roster => _enemies;
     /// <summary>What populated the current layout (enemy placements with their save indices).</summary>
     public FloorContents? Contents { get; private set; }
@@ -282,6 +288,7 @@ public partial class DungeonBuilder : Node3D
         var spec = SpecFor(floorIndex, gameSeed);
         var layout = FloorGenerator.Generate(spec, seed);
         Layout = layout;
+        DealtObjective = spec.Objective;
         if (spec.RailCount > 0 && layout.Kind == LayoutKind.Ring && layout.Rail == null)
             GD.PushWarning($"[rails] floor {floorIndex} asked for rails but got none: {layout.RailFailure}");
         CurrentTier = tier;
@@ -390,6 +397,7 @@ public partial class DungeonBuilder : Node3D
         _floorRoot.QueueFree();
         _floorRoot = null;
         Layout = null;
+        DealtObjective = FloorObjectiveKind.None;
     }
 
     /// <summary>Characters from the 3dObject viewer: the fighter by floor 1's stairs and an orc to try fighting.</summary>

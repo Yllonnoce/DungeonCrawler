@@ -221,7 +221,12 @@ public partial class ServerWorld : Node
         SendWorldChecks(slot.PeerId); // what changed while it built (an item taken, a creature spawned) is put right now, not at the next check
     }
 
-    private static string FloorObjectiveId(Main main) => Dungeon.Generation.FloorObjectives.Id(main.Builder.Layout?.Objective?.Kind ?? Dungeon.Generation.FloorObjectiveKind.None);
+    /// <summary>
+    /// The objective the floor was DEALT, not the one its layout kept: a client builds from the same spec only with the same kind, and an
+    /// objective that could not be seated (a cramped flooded or mine floor's portal generator) shaped the floor before it gave up, so a
+    /// client told "none" would build another floor. What runs on either end is the layout's (<c>Layout.Objective</c>), never this.
+    /// </summary>
+    private static string FloorObjectiveId(Main main) => Dungeon.Generation.FloorObjectives.Id(main.Builder.Layout != null ? main.Builder.DealtObjective : Dungeon.Generation.FloorObjectiveKind.None);
 
     /// <summary>
     /// Cues the acting client already played for itself, and UI noise that is nobody else's business. Death cues too:
