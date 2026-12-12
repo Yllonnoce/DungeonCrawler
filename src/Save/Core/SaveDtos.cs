@@ -65,6 +65,12 @@ public sealed class AdventureDto
     public Dictionary<string, int> GagCounts { get; set; } = new();
     /// <summary>Floors below this were built before the lethal hazards existed (an old save): they stay as they were. New runs start at 1.</summary>
     public int HazardsFromFloor { get; set; } = 1;
+    /// <summary>
+    /// The objective deal this run began with (<c>FloorObjectives.CurrentDeal</c>, stamped by <c>Game.PrepareNewGame</c>). Null in a save
+    /// made before the stamp existed: that run keeps the four-kind deal it was dealt (<c>FloorObjectives.DealOf</c>), so its floors do not move.
+    /// No save version bump: a missing field reads as null.
+    /// </summary>
+    public Dungeon.Generation.ObjectiveDealVersion? ObjectiveDeal { get; set; }
     /// <summary>Boon ids the party holds (v11+, fortune): run-long, applied through <c>FortuneRules</c>.</summary>
     public List<string> Boons { get; set; } = new();
     /// <summary>Curse ids the party carries (v11+, fortune) until lifted at a shrine.</summary>

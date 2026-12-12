@@ -101,7 +101,7 @@ public static class OfflineDesigner
         plan.Antagonist.Persona = new Voice.Persona { VoiceStyle = "the master of the dungeon: a cracked, theatrical tyrant who finds the party hilarious", DefaultDelivery = "mocking" };
         for (var f = 1; f <= TierRules.FinalFloor; f++)
         {
-            var objective = FloorObjectives.Pick(gameSeed, f);
+            var objective = FloorObjectives.Pick(gameSeed, f, FloorObjectives.CurrentDeal); // an outline is written for a run begun now
             plan.Floors.Add(new FloorOutline { Floor = f, Theme = themes == null ? null : ThemeProfile.Pick(themes, TierRules.TierIndex(f), gameSeed, f)?.Id, Layout = LayoutKinds.Id(LayoutKinds.Pick(gameSeed, f)), Objective = objective == FloorObjectiveKind.None ? null : FloorObjectives.Id(objective) });
         }
         plan.Cast.Add(new CastMember

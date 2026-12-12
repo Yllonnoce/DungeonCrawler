@@ -32,7 +32,10 @@ public partial class Game : Node
     public double PlaySeconds { get; set; }
     public bool Victory { get; set; }
     /// <summary>Who designs this run's floors and what they have decided so far. Saved with the game.</summary>
-    public AdventureDto Adventure { get; set; } = new();
+    public AdventureDto Adventure { get; set; } = NoRun();
+
+    /// <summary>The adventure outside a run (the title screen's tools): today's objective deal, as a run begun now would have.</summary>
+    private static AdventureDto NoRun() => new() { ObjectiveDeal = Dungeon.Generation.FloorObjectives.CurrentDeal };
 
     /// <summary>Fog-of-war state for a floor, kept for the whole game so revisited floors stay mapped.</summary>
     public ExplorationMap ExplorationFor(int floorIndex)
@@ -64,7 +67,8 @@ public partial class Game : Node
         Floors.Clear();
         PlaySeconds = 0;
         Victory = false;
-        Adventure = new AdventureDto { Mode = AdventureMode.Offline, Run = run, RunId = Guid.NewGuid().ToString("N"), UnlockedMerchantLines = Save.Profile.ProfileStore.UnlockedMerchantLines() }; // the stall's lines are fixed at the start so every peer rolls the same stall
+        Adventure = new AdventureDto { Mode = AdventureMode.Offline, Run = run, RunId = Guid.NewGuid().ToString("N"), UnlockedMerchantLines = Save.Profile.ProfileStore.UnlockedMerchantLines(), // the stall's lines are fixed at the start so every peer rolls the same stall
+            ObjectiveDeal = Dungeon.Generation.FloorObjectives.CurrentDeal }; // the run keeps this deal for good (a save without it is an old run's)
         if (Net.NetSession.Instance?.Clauses is { } clauses) Adventure.Clauses = ClauseRules.Normalize(clauses); // a server's --clauses= binds every new game in the process
         ApplyClauses();
         GD.Print($"[Game] new game seed={GameSeed} run={run} clauses=[{string.Join(",", Adventure.Clauses)}]");
@@ -105,7 +109,7 @@ public partial class Game : Node
         _exploration.Clear();
         Floors.Clear();
         foreach (var (floor, state) in data.Floors) Floors[floor] = state;
-        Adventure = data.Adventure ?? new AdventureDto();
+        Adventure = data.Adventure ?? new AdventureDto(); // no stamp: an old run keeps its old objective deal
         if (string.IsNullOrEmpty(Adventure.RunId)) Adventure.RunId = Guid.NewGuid().ToString("N"); // a save from before run ids keeps its own profile entry
         ApplyClauses();
         RepairMerchant();
@@ -142,7 +146,7 @@ public partial class Game : Node
         InGame = false;
         Floors.Clear();
         _exploration.Clear();
-        Adventure = new AdventureDto();
+        Adventure = NoRun();
         ClauseRules.Reset();
         Dungeon.DungeonBuilder.ExtraElitesPerFloor = 0;
         DungeonCrawler.Adventure.Voice.MerchantLineBank.UnlockedLines.Clear();

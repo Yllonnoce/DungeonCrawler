@@ -20,6 +20,18 @@ public enum FloorObjectiveKind : byte
 }
 
 /// <summary>
+/// Which kinds a run's objective deal draws from. A run keeps the deal it began with (<c>AdventureDto.ObjectiveDeal</c>): growing the
+/// kinds changes what every seed deals, so a save made before a kind joined must go on building the floors it always did.
+/// </summary>
+public enum ObjectiveDealVersion : byte
+{
+    /// <summary>Jailbreak, Toxic, Ritual, ShiftingVault, in that order: every run before the portal generator joined (2026-12-11), and any save with no stamp.</summary>
+    FourKinds = 0,
+    /// <summary>The four and the portal generator (<see cref="FloorObjectives.All"/>): every run begun since.</summary>
+    WithPortalGenerator = 1,
+}
+
+/// <summary>
 /// Which floors of a descent carry an objective and which. Engine-free and deterministic: the same seed always deals
 /// the same eight, two per tier, never floor 1 or a boss floor, never two in a row, every kind at least once, and
 /// only ever a kind the floor's shape can hold.
@@ -27,6 +39,14 @@ public enum FloorObjectiveKind : byte
 public static class FloorObjectives
 {
     public static readonly FloorObjectiveKind[] All = { FloorObjectiveKind.Jailbreak, FloorObjectiveKind.Toxic, FloorObjectiveKind.Ritual, FloorObjectiveKind.ShiftingVault, FloorObjectiveKind.PortalGenerator };
+    /// <summary>The kinds the deal drew from before the portal generator joined, in the order it drew them (an old save's deal).</summary>
+    private static readonly FloorObjectiveKind[] FourKinds = { FloorObjectiveKind.Jailbreak, FloorObjectiveKind.Toxic, FloorObjectiveKind.Ritual, FloorObjectiveKind.ShiftingVault };
+    /// <summary>The deal a run begun now is stamped with.</summary>
+    public const ObjectiveDealVersion CurrentDeal = ObjectiveDealVersion.WithPortalGenerator;
+    /// <summary>The deal a run stamped <paramref name="stamped"/> takes: a run with no stamp was saved before the stamp existed, so it keeps the four kinds.</summary>
+    public static ObjectiveDealVersion DealOf(ObjectiveDealVersion? stamped) => stamped ?? ObjectiveDealVersion.FourKinds;
+    /// <summary>The kinds a deal of this version draws from, in its draw order.</summary>
+    public static IReadOnlyList<FloorObjectiveKind> KindsOf(ObjectiveDealVersion deal) => deal == ObjectiveDealVersion.FourKinds ? FourKinds : All;
     /// <summary>Objective floors per tier: the two quiet-shaped slots between the tier's first floor and its boss.</summary>
     public const int PerTier = 2;
     public const int PerRun = PerTier * TierRules.TierCount;
@@ -95,38 +115,41 @@ public static class FloorObjectives
     };
 
     /// <summary>The objective a floor carries when the campaign leaves it to the game.</summary>
-    public static FloorObjectiveKind Pick(ulong gameSeed, int floor) => Pick(gameSeed, floor, LayoutKinds.Pick(gameSeed, floor));
+    /// <param name="deal">The run's deal (<see cref="DealOf"/> its stamp); a run begun now takes <see cref="CurrentDeal"/>.</param>
+    public static FloorObjectiveKind Pick(ulong gameSeed, int floor, ObjectiveDealVersion deal = CurrentDeal) => Pick(gameSeed, floor, LayoutKinds.Pick(gameSeed, floor), deal);
 
     /// <param name="layout">The shape the floor actually takes (a campaign may have overridden the deal), so the pick is always compatible.</param>
-    public static FloorObjectiveKind Pick(ulong gameSeed, int floor, LayoutKind layout)
+    /// <param name="deal">The run's deal (<see cref="DealOf"/> its stamp); a run begun now takes <see cref="CurrentDeal"/>.</param>
+    public static FloorObjectiveKind Pick(ulong gameSeed, int floor, LayoutKind layout, ObjectiveDealVersion deal = CurrentDeal)
     {
         if (floor < 2 || TierRules.IsBossFloor(floor)) return FloorObjectiveKind.None;
         if (floor <= TierRules.FinalFloor)
         {
-            var dealt = Deal(gameSeed, LayoutKinds.Deal(gameSeed))[floor - 1];
-            return dealt == FloorObjectiveKind.None || Compatible(dealt, layout) ? dealt : Substitute(gameSeed, floor, layout);
+            var dealt = Deal(gameSeed, LayoutKinds.Deal(gameSeed), deal)[floor - 1];
+            return dealt == FloorObjectiveKind.None || Compatible(dealt, layout) ? dealt : Substitute(gameSeed, floor, layout, deal);
         }
         // endless: a fair roll, never right after another objective floor
-        if (PickEndless(gameSeed, floor - 1) != FloorObjectiveKind.None) return FloorObjectiveKind.None;
-        var kind = PickEndless(gameSeed, floor);
+        if (PickEndless(gameSeed, floor - 1, deal) != FloorObjectiveKind.None) return FloorObjectiveKind.None;
+        var kind = PickEndless(gameSeed, floor, deal);
         return Compatible(kind, layout) ? kind : FloorObjectiveKind.None;
     }
 
     /// <summary>A campaign gave the floor a shape the dealt kind cannot live in: the slot keeps an objective, one the shape can hold, chosen from the seed.</summary>
-    private static FloorObjectiveKind Substitute(ulong gameSeed, int floor, LayoutKind layout)
+    private static FloorObjectiveKind Substitute(ulong gameSeed, int floor, LayoutKind layout, ObjectiveDealVersion deal)
     {
-        var fits = All.Where(k => Compatible(k, layout)).ToList();
+        var fits = KindsOf(deal).Where(k => Compatible(k, layout)).ToList();
         if (fits.Count == 0) return FloorObjectiveKind.None;
         var rng = new Random(unchecked((int)Core.Rng.Mix(gameSeed ^ ((ulong)floor * 0x5A5A5A5AUL) ^ 0x5B57UL)));
         return fits[rng.Next(fits.Count)];
     }
 
-    private static FloorObjectiveKind PickEndless(ulong gameSeed, int floor)
+    private static FloorObjectiveKind PickEndless(ulong gameSeed, int floor, ObjectiveDealVersion deal)
     {
-        if (floor <= TierRules.FinalFloor) return floor >= 2 && !TierRules.IsBossFloor(floor) ? Deal(gameSeed, LayoutKinds.Deal(gameSeed))[floor - 1] : FloorObjectiveKind.None;
+        if (floor <= TierRules.FinalFloor) return floor >= 2 && !TierRules.IsBossFloor(floor) ? Deal(gameSeed, LayoutKinds.Deal(gameSeed), deal)[floor - 1] : FloorObjectiveKind.None;
         var rng = new Random(unchecked((int)Core.Rng.Mix(gameSeed ^ ((ulong)floor * 0xB5B5B5B5UL) ^ 0x0B1EC7UL)));
         if (rng.NextDouble() >= EndlessChance) return FloorObjectiveKind.None;
-        return All[rng.Next(All.Length)];
+        var kinds = KindsOf(deal);
+        return kinds[rng.Next(kinds.Count)];
     }
 
     /// <summary>
@@ -134,10 +157,12 @@ public static class FloorObjectives
     /// floors that are neither its boss floor nor adjacent to each other (floor 1 never), each a kind its shape can
     /// hold; then every kind is made to appear at least once by swapping the most repeated kind out where it fits.
     /// </summary>
-    public static FloorObjectiveKind[] Deal(ulong gameSeed, LayoutKind[] layouts)
+    /// <param name="deal">The run's deal: the kinds drawn from (<see cref="KindsOf"/>). The slots are drawn before any kind, so every version picks the same eight floors.</param>
+    public static FloorObjectiveKind[] Deal(ulong gameSeed, LayoutKind[] layouts, ObjectiveDealVersion deal = CurrentDeal)
     {
+        var all = KindsOf(deal);
         var rng = new Random(unchecked((int)Core.Rng.Mix(gameSeed ^ 0x0B1EC7UL)));
-        var deal = new FloorObjectiveKind[TierRules.FinalFloor];
+        var dealt = new FloorObjectiveKind[TierRules.FinalFloor];
         var slots = new List<int>();
         for (var t = 0; t < TierRules.TierCount; t++)
         {
@@ -153,23 +178,23 @@ public static class FloorObjectives
         }
         foreach (var i in slots)
         {
-            var fits = All.Where(k => Compatible(k, LayoutAt(layouts, i))).ToList();
+            var fits = all.Where(k => Compatible(k, LayoutAt(layouts, i))).ToList();
             if (fits.Count == 0) continue;
-            deal[i] = fits[rng.Next(fits.Count)];
+            dealt[i] = fits[rng.Next(fits.Count)];
         }
         // every kind at least once: a kind that never came up takes the place of one that came up most, where the shape allows
-        foreach (var missing in All.Where(k => !deal.Contains(k)))
+        foreach (var missing in all.Where(k => !dealt.Contains(k)))
         {
-            var counts = All.ToDictionary(k => k, k => deal.Count(d => d == k));
+            var counts = all.ToDictionary(k => k, k => dealt.Count(d => d == k));
             var best = -1;
             foreach (var i in slots)
             {
-                if (deal[i] == FloorObjectiveKind.None || counts[deal[i]] < 2 || !Compatible(missing, LayoutAt(layouts, i))) continue;
-                if (best < 0 || counts[deal[i]] > counts[deal[best]]) best = i;
+                if (dealt[i] == FloorObjectiveKind.None || counts[dealt[i]] < 2 || !Compatible(missing, LayoutAt(layouts, i))) continue;
+                if (best < 0 || counts[dealt[i]] > counts[dealt[best]]) best = i;
             }
-            if (best >= 0) deal[best] = missing;
+            if (best >= 0) dealt[best] = missing;
         }
-        return deal;
+        return dealt;
     }
 
     private static LayoutKind LayoutAt(LayoutKind[] layouts, int i) => i >= 0 && i < layouts.Length ? layouts[i] : LayoutKind.Standard;
