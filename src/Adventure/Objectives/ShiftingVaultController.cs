@@ -119,16 +119,16 @@ public partial class ShiftingVaultController : ObjectiveController
 
     public override ObjectiveStateDto Capture() { var dto = base.Capture(); dto.LeverParity = Parity; return dto; }
 
-    public override void Restore(ObjectiveStateDto dto)
+    protected override void RestoreState(ObjectiveStateDto dto)
     {
-        base.Restore(dto);
+        base.RestoreState(dto);
         Parity = dto.LeverParity;
         Apply(silent: true);
         _lastDistance = Distance(State);
         if (Completed) _vaultDoor?.Open(silent: true);
     }
 
-    public override void ApplyNet(ObjectiveStateDto dto) => Restore(dto);
+    protected override void ApplyNetState(ObjectiveStateDto dto) => RestoreState(dto);
 
     /// <summary>Pull the levers that solve it (tests).</summary>
     public override void Hurry()

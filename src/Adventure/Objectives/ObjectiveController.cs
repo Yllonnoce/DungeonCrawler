@@ -46,9 +46,22 @@ public abstract partial class ObjectiveController : Node
     public static string Prefix => ObjectiveText.HudPrefix(Game.Instance?.Adventure?.Campaign?.Antagonist?.Name);
 
     public virtual ObjectiveStateDto Capture() => new() { Kind = FloorObjectives.Id(Kind), Completed = Completed };
-    public virtual void Restore(ObjectiveStateDto dto) { Completed = dto.Completed; }
-    /// <summary>A client applying the server's state.</summary>
-    public virtual void ApplyNet(ObjectiveStateDto dto) => Restore(dto);
+    /// <summary>A saved state (a load, a revisit, a wipe's reload): taken only when it is this objective's own (<see cref="ObjectiveStateRules.Owns"/>).</summary>
+    public void Restore(ObjectiveStateDto dto) { if (TakesState(dto)) RestoreState(dto); }
+    /// <summary>A client applying the server's state: taken only when it is this objective's own, like <see cref="Restore"/>.</summary>
+    public void ApplyNet(ObjectiveStateDto dto) { if (TakesState(dto)) ApplyNetState(dto); }
+    /// <summary>Take a state already known to be this objective's (<see cref="Restore"/>).</summary>
+    protected virtual void RestoreState(ObjectiveStateDto dto) { Completed = dto.Completed; }
+    /// <summary>Take the server's state, already known to be this objective's (<see cref="ApplyNet"/>).</summary>
+    protected virtual void ApplyNetState(ObjectiveStateDto dto) => RestoreState(dto);
+
+    /// <summary>Another objective's state (a stale message, a floor's old save of another kind) is ignored, with a warning: nothing of it is ours.</summary>
+    private bool TakesState(ObjectiveStateDto dto)
+    {
+        if (ObjectiveStateRules.Owns(Kind, dto.Kind)) return true;
+        GD.PushWarning($"[objective] {FloorObjectives.Id(Kind)} ignores a saved state of kind '{dto.Kind}'");
+        return false;
+    }
     /// <summary>The server said it is done (client).</summary>
     public void MarkCompletedFromServer() => Completed = true;
     /// <summary>Skip the waiting (tests).</summary>

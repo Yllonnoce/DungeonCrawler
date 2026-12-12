@@ -88,8 +88,8 @@ public partial class ToxicController : ObjectiveController
     }
 
     public override ObjectiveStateDto Capture() { var dto = base.Capture(); dto.Seconds = Seconds; return dto; }
-    public override void Restore(ObjectiveStateDto dto) { base.Restore(dto); Seconds = Math.Max(Seconds, dto.Seconds); }
-    public override void ApplyNet(ObjectiveStateDto dto) { base.Restore(dto); Seconds = dto.Seconds; }
+    protected override void RestoreState(ObjectiveStateDto dto) { base.RestoreState(dto); Seconds = Math.Max(Seconds, dto.Seconds); }
+    protected override void ApplyNetState(ObjectiveStateDto dto) { base.RestoreState(dto); Seconds = dto.Seconds; }
     /// <summary>Jump the clock to the moment the last room fills (tests).</summary>
     public override void Hurry() => Seconds = Math.Max(Seconds, GasRules.FullAt(Field.RoomArrivals));
 }

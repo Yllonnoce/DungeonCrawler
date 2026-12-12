@@ -208,18 +208,18 @@ public partial class RitualController : ObjectiveController
         return dto;
     }
 
-    public override void Restore(ObjectiveStateDto dto)
+    protected override void RestoreState(ObjectiveStateDto dto)
     {
-        base.Restore(dto);
+        base.RestoreState(dto);
         Started = dto.RitualStarted || Completed;
         Progress = Completed ? Duration : dto.RitualProgress;
         _waveTimer = RitualRules.FirstWave;
         foreach (var i in dto.SealedMouths) if (i >= 0 && i < _sealed.Count && !_sealed[i]) { Seal(i, silent: true); _levers[i].SetPulled(true); }
     }
 
-    public override void ApplyNet(ObjectiveStateDto dto)
+    protected override void ApplyNetState(ObjectiveStateDto dto)
     {
-        base.Restore(dto);
+        base.RestoreState(dto);
         Started = dto.RitualStarted || Completed;
         Progress = dto.RitualProgress;
         // a breach the server sealed: a client's lever only shows the pull (Lever.Pull returns before OnLever), so the rubble

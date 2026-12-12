@@ -120,17 +120,16 @@ public partial class PortalGeneratorController : ObjectiveController
         return dto;
     }
 
-    public override void Restore(ObjectiveStateDto dto)
+    protected override void RestoreState(ObjectiveStateDto dto)
     {
-        if (!PortalGeneratorRules.Owns(dto)) { GD.PushWarning($"[objective] the portal generator ignores a saved state of kind '{dto.Kind}'"); return; } // another objective's state: nothing of it is ours
-        base.Restore(dto);
+        base.RestoreState(dto);
         Pulled = (dto.RegulatorsPulled ?? 0) & ((1 << Count) - 1);
         BlowsLanded = Completed ? PortalGeneratorRules.Blows : Math.Clamp(dto.GeneratorBlows ?? 0, 0, PortalGeneratorRules.Blows - 1); // a whole machine always has one blow to go (the last one breaks it)
         Apply();
     }
 
     /// <summary>A client (or a late joiner) takes the server's state: the same as a load (another kind's state ignored), lever handles and the machine's look with it.</summary>
-    public override void ApplyNet(ObjectiveStateDto dto) => Restore(dto);
+    protected override void ApplyNetState(ObjectiveStateDto dto) => RestoreState(dto);
 
     /// <summary>Pull every regulator and land the blows that break it (tests).</summary>
     public override void Hurry()

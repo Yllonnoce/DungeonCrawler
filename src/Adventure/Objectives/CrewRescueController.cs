@@ -961,10 +961,10 @@ public partial class CrewRescueController : ObjectiveController, IPrisonerHost
     /// seat when theirs is taken or gone), caged ones stand in their cages, a downed one left in an open cage stays in it, and the rest
     /// are on foot where the save had them. The lost lie dead on the floor, and those home stand in the exit room.
     /// </summary>
-    public override void Restore(ObjectiveStateDto dto)
+    protected override void RestoreState(ObjectiveStateDto dto)
     {
-        if (NetSession.IsClient) { ShowForward(dto); ApplyNet(dto); return; } // a join or revisit: a client only reads the state (the seats, the train and the doors are the server's)
-        base.Restore(dto);
+        if (NetSession.IsClient) { ShowForward(dto); ApplyNetState(dto); return; } // a join or revisit: a client only reads the state (the seats, the train and the doors are the server's)
+        base.RestoreState(dto);
         OrcKeys = dto.OrcKeys ?? false;
         if (dto.GatesUp != null && _rails != null && IsInstanceValid(_rails)) _rails.RestoreGates(dto.GatesUp);
         _grisel = _root?.GetChildren().OfType<Npc>().FirstOrDefault(n => n.Id == GriselId);
@@ -1055,9 +1055,9 @@ public partial class CrewRescueController : ObjectiveController, IPrisonerHost
     /// part, never from here (one writer per fact: a stale objective state cannot undo a newer PropEvt). The win's reward chest is mended
     /// here, forward only (a client missing it stands it; nothing here takes one away), as <see cref="ShowForward"/> stands it at a build.
     /// </summary>
-    public override void ApplyNet(ObjectiveStateDto dto)
+    protected override void ApplyNetState(ObjectiveStateDto dto)
     {
-        base.Restore(dto);
+        base.RestoreState(dto);
         if (dto.RewardChest == true) ShowRewardChest(); // plan 15 Ruling 37: idempotent, from the same cell rule
         var home = (dto.HomeCrew ?? new List<string>()).ToHashSet();
         var lost = (dto.LostCrew ?? new List<string>()).ToHashSet();

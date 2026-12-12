@@ -27,7 +27,7 @@ public static class PortalGeneratorRules
     /// Whether a saved or sent objective state is the generator's: one of another kind (a stale message, a floor's old save of another
     /// objective) must not mark regulators pulled or the machine broken, so the controller ignores it.
     /// </summary>
-    public static bool Owns(Save.ObjectiveStateDto dto) => dto.Kind == Dungeon.Generation.FloorObjectives.Id(Dungeon.Generation.FloorObjectiveKind.PortalGenerator);
+    public static bool Owns(Save.ObjectiveStateDto dto) => ObjectiveStateRules.Owns(Dungeon.Generation.FloorObjectiveKind.PortalGenerator, dto.Kind);
 
     /// <summary>The objective's HUD line (the director puts the villain's prefix before it).</summary>
     public static string Hud(int pulled, int count) => pulled >= count ? "Break the portal generator" : $"Shut down the portal generator: regulators {pulled} of {count}";
