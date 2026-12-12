@@ -65,25 +65,34 @@ check from the tavern (the client joins, strikes the deal and leaves).
 
 Eight of the twenty floors carry a trial beyond "find the stairs" (`Dungeon/Generation/FloorObjectives.cs`, dealt
 from the run seed like the shapes: two per tier, never floor 1 or a boss floor, never two in a row, every kind at
-least once (all but one seed in 5,000, where no slot can give way: `Deal_GivesEveryKind_OnAlmostEverySeed`), only where
+least once (one measured miss in seeds 1..5000, seed 2578, which lacks Toxic because no slot can give way:
+`Deal_GivesEveryKind_OnAlmostEverySeed`), only where
 the shape allows; `Floors[].Objective` lets the campaign name one, `--objective=KIND` forces
 one). Five kinds are dealt (`FloorObjectives.All`: jailbreak, toxic, ritual, shiftingvault, portalgenerator). Past floor
 20 (endless) a floor carries one 40% of the time (`EndlessChance`), never right after another, the kind drawn evenly from
 `All` and dropped to none when the floor's shape cannot hold it. Growing `All` changes the deal for every seed, so the
 shipped story names every floor's objective in `campaign.json` (`none` included) and only a New Descent or Daily run, or
 a campaign that leaves `Objective` null, takes the deal. The portal generator joined the deal on 2026-12-11 (protocol 19
-carries the change: both ends build each floor from its seed, so a client of 18 would deal another floor).
-**Saved runs across that change:** a New Descent or Daily save keeps floors 1-20 as they were. Its offline outline
-(`OfflineDesigner`, saved in `AdventureDto.Campaign`) names each dealt floor's objective, and the deal picks the same
-eight floors whatever `All` holds (the slot draws come before the kind draws), so a floor the outline leaves null still
-has none. What moves: an endless floor's kind (the draw is from five kinds now), so a saved run can meet a different objective,
-or none, on a floor past 20 (one it has already been to included); and an AI-planned campaign whose outline left a dealt floor
-null now takes the new deal there. A changed floor that already has a saved plan loads with the "written for an older
-layout; adapted" repair. All but the gas seal the down-stairs until they are met (`Stairs.LockReason` says so in the
+carries the change).
+**Saved runs across that change:** a run keeps the deal it began with. `Game.PrepareNewGame` stamps every new run
+`AdventureDto.ObjectiveDeal = FloorObjectives.CurrentDeal` (`ObjectiveDealVersion.WithPortalGenerator`, the five kinds); a save
+written before the stamp existed has no field (no save version bump: it reads as null), and `FloorObjectives.DealOf(null)` gives it
+`FourKinds`: Jailbreak, Toxic, Ritual, ShiftingVault in that order, the list main 421cd841 dealt from. Every floor such a run leaves
+to the game (`DungeonBuilder.ObjectiveFor` falls to `FloorObjectives.Pick(seed, floor, layout, deal)` when the outline's `Objective` is
+null: the deal, the substitution on an overridden shape and the endless roll) is dealt as it was before, bit for bit
+(`ObjectiveDealVersionTests`, a table of main's own results; e.g. the story seed 7319 with main's outline, where floors 11 and 13 were
+null, still deals floor 11 a shifting vault, not a portal generator), so an old save's floors, endless ones included, do not move and
+its saved plans load without the "adapted" repair. The title screen's tools (`--rehash-plans`, the baker) run with today's deal, as a
+run begun now would. In co-op only the server deals: a client builds the kind the server names in `FloorChange`/`Welcome`; the
+Welcome's adventure carries the stamp too. All but the gas seal the down-stairs until they are met (`Stairs.LockReason` says so in the
 villain's name), and the HUD's objective line (`ObjectiveLine.Compose`: the trial first, then a loose horde, the open quest, the
 reinforcement count) tracks them. Each runs in a server-only `ObjectiveController` under the floor root, saves through
 `FloorStateDto.Objective` (save v8), and reaches clients by `ObjectiveStateMsg` every couple of seconds and
-`ObjectiveDoneEvt` when it opens the stairs; the dealt kind rides `FloorChange`/`Welcome` so peers build the same floor.
+`ObjectiveDoneEvt` when it opens the stairs; the dealt kind rides `FloorChange`/`Welcome` so peers build the same floor. It is the
+kind the floor was DEALT (`DungeonBuilder.DealtObjective`, the spec's), not the one its layout kept: an objective that cannot be seated
+still shaped the floor (its `Tune`, a room kept clear) before it gave up, so a client told "none" would build another floor (measured:
+a flooded floor 2 on seed 26 forced to the portal generator, layout hash MISMATCH before, match after). Both ends then fall back alike;
+what runs is always the layout's objective (`Layout.Objective`), on the client as on the server.
 
 - **Jailbreak** (`Adventure/Objectives/JailbreakController.cs`, `PrisonerBrain`, `JailbreakRules`): three to five
   villagers wander the floor and run from the creatures (to the emptiest room farthest from the nearest one, never the
@@ -192,8 +201,9 @@ show what they are told.
   mouth (8 when no room offers 15) and at least 4 from both ends of every other portal.
 - **A safe cell** (`Safe`): plain floor on the main layer, reachable from the up stairs with the doors as they stand (found secret
   passages open), not blocked by a prop or a closed door; never water, a reserved cell, a ledge, a ramp's foot or head, a bridge, a
-  chasm or a rail; never in a vault, the safe room or the boss arena; never a chest, trap, key or breakable spawn; never within 2
-  cells of either staircase.
+  chasm or a rail; never in a vault, the safe room or the boss arena; never a chest, trap, key or breakable spawn, nor a trap the
+  floor's plan laid (`FloorContents.ExtraTraps`: `WildPortalRules.Blocked` adds them to the props' predicate, `PlanTraps_AreBlocked_*`
+  and `StoryFloor13_PlanTraps_AreRefused`, whose plan lays two); never within 2 cells of either staircase.
 - **Who is thrown.** Only a human-driven hero (`ControlKind.LocalHuman` or `Remote`) steps into one: standing, on foot, not downed,
   seated, fallen, mangled, bound or parked, within 0.9 m (flat) of the mouth on the same level. They are moved at once, face the
   destination room's centre, get a short shake, a sound and a green flash at both ends, and the line "The portal spits you out
@@ -202,7 +212,8 @@ show what they are told.
   is always remote and the server sends the line to that player alone (`ServerWorld.TellMember`). The villain may taunt it
   (`PortalJump`). That hero then ignores wild portals for 3 s (`Cooldown`; a wipe clears every cooldown). 0.4 s later
   (`FollowDelay`) whoever follows that player is set down beside them: the companions and bots whose leader they are, and, when they
-  lead the party, any NPC escorting it, on free safe cells within 4 steps of the landing (`FollowerCells`); those already near stay,
+  lead the party, any NPC escorting it, on free safe cells within 4 steps of the landing (`FollowerCells`, every one in reach, nearest
+  first); those already near stay,
   and any the ground cannot seat walk. Other human players are never pulled (the portal keeps its destination, so they may follow it
   by choice); companions and bots never trigger one; creatures never use one.
 - **A blocked landing** (`WildPortals.Jump`). The destination is checked again as the hero steps in. No longer safe (a prop set on
@@ -234,7 +245,9 @@ show what they are told.
   its lever, the floor saved mid-way and reloaded with them still pulled; the last pulled and three blows through `ReceiveAttack`,
   saved and reloaded again with the three blows, every lever down, the shield off and the stairs still sealed; then the lead's own
   swing (`Adventurer.Attack`, the solo blade path) counts as the fourth blow, `Hurry()` to the break, the stairs open, the
-  reinforcements silenced for "the generator is broken", the `ApplyNet` proof of the HUD, the villain heard, a save round trip).
+  reinforcements silenced for "the generator is broken", the `ApplyNet` proof of the HUD (first a broken-looking state of another
+kind, which `Restore` and `ApplyNet` ignore: `PortalGeneratorRules.Owns`), the villain heard, a save round trip). The other objective
+controllers (jailbreak, crew rescue, toxic, ritual, shifting vault) do not check the state's `Kind` yet.
   Standard floors give three regulators; `--layout=flooded --seed=1` gives two and runs the same steps. `--objective=portalgenerator`
   forces the kind on every eligible floor of any run; labyrinth floors cannot hold it and play without.
 - **Co-op:** `GENERATOR=1 scripts/net_test.sh` (about a minute; `src/Net/NetTestFlow.Generator.cs`): a server forced to the
@@ -245,10 +258,13 @@ show what they are told.
   Ready, by id with seconds in (0, 20] (the server sends a `test-server` chat marker right after its catch-up); (4) every 2 s the
   server lists its open portals to each ready client and both clients' shown mouths must match by id, including portals opened and
   run out after the join; (5) the first client stands in a mouth and the server's tick throws it: its `ForcePose` lands it within
-  1.5 m, it stays there 3 s, the joiner sees it there within 1 s, the jump line reaches the jumper only; (6) Sable, held in place by
-  the server, is set down beside the landing; (7) the joiner is never moved; (8) the rest of the regulators, then the client's own
-  swings (`AttackIntent`) until the eighth blow: "unshielded", every "struck" and "broken" on both clients, no mouth left, the stairs
-  open, the objective off the HUD; (9) the joiner leaves and rejoins after the break and sees it broken, no mouth, the stairs open.
+  1.5 m, it stays there 3 s, the joiner sees it there within 1 s and for the 3 s after it first sees it, the jump line reaches the
+  jumper only; (6) Sable, held in place by the server and recorded more than 5 cells from the landing as the throw lands (put on a safe
+  cell well away first if it stood nearer, where the follower step would leave it), is set down beside the landing; (7) the joiner is
+  never moved; (8) the rest of the regulators, then the client's own swings (`AttackIntent`) until the eighth blow: "unshielded", all
+  eight "struck" and "broken" on both clients, no mouth left, the stairs open, the objective off the HUD; (9) the joiner leaves and
+  rejoins after the break and sees it broken, no mouth, the stairs open. Each client half prints RESULT FAIL with its step 8 s before
+  its `--quit-after` if it has not finished, and both hook the wire from their first tick, before their Ready.
   The server tops every hero up each second (the pass checks the wire, not the fight). Both clients are given `--layout=standard` as
   the server is: the layout kind is not on the wire. `KEEP_TMP=1` keeps the three logs.
 - **Join queue:** `WildPortalOpenedEvt` (its open and its close form) and `WildJumpEvt` are transient in a joiner's held queue
@@ -257,7 +273,10 @@ show what they are told.
   would only replay the effect; the move itself is the held `ForcePose`.
 - **Open** (as of 2026-12-11): the co-op legs run in `GENERATOR=1 scripts/net_test.sh` on one machine over loopback, not yet live
   with two machines over a real network. The generator's client mask (`Pulled`) follows the server's 2 s state broadcast, so for up
-  to 2 s after a pull a client's lever and HUD (from their own messages) are ahead of it; nothing a player sees reads the mask.
+  to 2 s after a pull a client's lever and HUD (from their own messages) are ahead of it; nothing a player sees reads the mask. The
+  catch-up sent to a client whose floor was rebuilt (`OnFloorReady`) while portals are open is not proven live (the flow proves the
+  joiner's catch-up at `OnPlayerReady` only), and the join queue's dropping of wild-portal moments is proven by unit tests only
+  (`JoinQueueRulesTests`), not by a joiner that holds one in a live run.
 
 ## The dungeon's master
 
