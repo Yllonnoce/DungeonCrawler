@@ -221,6 +221,13 @@ public partial class ClientWorld : Node
         var at = new Vector3(fp.Pose.X, fp.Pose.Y, fp.Pose.Z);
         body.Teleport(at);
         body.Rotation = new Vector3(0, fp.Pose.Yaw, 0);
+        if (fp.Member != MemberIndex)
+        {
+            // another player's body is drawn from its pose buffer, InterpolationMs behind: the samples from before the move (a wild portal's
+            // throw, a shove) would pull it straight back to where it stood until the buffer caught up. The server's next snapshot refills it
+            if (_players.TryGetValue(fp.Member, out var buf)) buf.Clear();
+            if (body.Remote != null) { body.Remote.Position = at; body.Remote.Yaw = fp.Pose.Yaw; body.Remote.Velocity = Vector3.Zero; }
+        }
         if (Dungeon.Rails.RailNet.Instance is { } rails && GodotObject.IsInstanceValid(rails)) rails.PlaceHeld(body, at, cartId: -1); // a held leaper (ruling (d)): the server placed it, on footing (re-review N2, R1)
         if (fp.Member == MemberIndex) GetNodeOrNull<NetTestFlow>("../TestFlow")?.NotePlaced(at);
     }
