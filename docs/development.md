@@ -74,12 +74,17 @@ one). Five kinds are dealt (`FloorObjectives.All`: jailbreak, toxic, ritual, shi
 shipped story names every floor's objective in `campaign.json` (`none` included) and only a New Descent or Daily run, or
 a campaign that leaves `Objective` null, takes the deal. The portal generator joined the deal on 2026-12-11 (protocol 19
 carries the change).
-**Saved runs across that change:** a run keeps the deal it began with. `Game.PrepareNewGame` stamps every new run
-`AdventureDto.ObjectiveDeal = FloorObjectives.CurrentDeal` (`ObjectiveDealVersion.WithPortalGenerator`, the five kinds); a save
+**Saved runs across that change:** a run keeps the deal it began with. Every new run starts from `AdventureDto.NewRun()`
+(`Game.PrepareNewGame`, the title screen's no-run adventure, the baker), which stamps `AdventureDto.ObjectiveDeal =
+FloorObjectives.CurrentDeal` (`ObjectiveDealVersion.WithPortalGenerator`, the five kinds). A bare `new AdventureDto()` reads as an old
+run (null): `ObjectiveDealVersionTests.EveryBareAdventureDto_IsALoadedOrCopiedRun` scans src and pins the three that are (a save with no
+adventure, a client's Welcome copy, the server's Welcome), so a new run site that forgets `NewRun` fails it. A save
 written before the stamp existed has no field (no save version bump: it reads as null), and `FloorObjectives.DealOf(null)` gives it
 `FourKinds`: Jailbreak, Toxic, Ritual, ShiftingVault in that order, the list main 421cd841 dealt from. Every floor such a run leaves
-to the game (`DungeonBuilder.ObjectiveFor` falls to `FloorObjectives.Pick(seed, floor, layout, deal)` when the outline's `Objective` is
-null: the deal, the substitution on an overridden shape and the endless roll) is dealt as it was before, bit for bit
+to the game (`DungeonBuilder.ObjectiveFor`, whose decision is engine-free in `FloorObjectives.Choose` with `FloorObjectives.RunDeal`:
+what the server dealt, an --objective override, the outline's named kind, then `FloorObjectives.Pick(seed, floor, layout, deal)` when
+the outline's `Objective` is null, from the run's deal or, with no Game, today's: the deal, the substitution on an overridden shape and
+the endless roll; `ObjectiveFor_*` in the same tests) is dealt as it was before, bit for bit
 (`ObjectiveDealVersionTests`, a table of main's own results; e.g. the story seed 7319 with main's outline, where floors 11 and 13 were
 null, still deals floor 11 a shifting vault, not a portal generator), so an old save's floors, endless ones included, do not move and
 its saved plans load without the "adapted" repair. The title screen's tools (`--rehash-plans`, the baker) run with today's deal, as a
@@ -246,8 +251,11 @@ show what they are told.
   saved and reloaded again with the three blows, every lever down, the shield off and the stairs still sealed; then the lead's own
   swing (`Adventurer.Attack`, the solo blade path) counts as the fourth blow, `Hurry()` to the break, the stairs open, the
   reinforcements silenced for "the generator is broken", the `ApplyNet` proof of the HUD (first a broken-looking state of another
-kind, which `Restore` and `ApplyNet` ignore: `PortalGeneratorRules.Owns`), the villain heard, a save round trip). The other objective
-controllers (jailbreak, crew rescue, toxic, ritual, shifting vault) do not check the state's `Kind` yet.
+kind, which `Restore` and `ApplyNet` ignore), the villain heard, a save round trip). Every objective controller takes a saved or sent
+state only when it is its own kind's: `ObjectiveController.Restore`/`ApplyNet` check `ObjectiveStateRules.Owns` once, then call the
+kind's `RestoreState`/`ApplyNetState` (`ObjectiveStateRulesTests`). A state that names no kind (null, empty or `none`, what a state
+written without the field reads as; every save since the field existed names its kind) still restores into the four older kinds; the
+generator refuses it (`PortalGeneratorRules.Owns`).
   Standard floors give three regulators; `--layout=flooded --seed=1` gives two and runs the same steps. `--objective=portalgenerator`
   forces the kind on every eligible floor of any run; labyrinth floors cannot hold it and play without.
 - **Co-op:** `GENERATOR=1 scripts/net_test.sh` (about a minute; `src/Net/NetTestFlow.Generator.cs`): a server forced to the
@@ -259,24 +267,36 @@ controllers (jailbreak, crew rescue, toxic, ritual, shifting vault) do not check
   server lists its open portals to each ready client and both clients' shown mouths must match by id, including portals opened and
   run out after the join; (5) the first client stands in a mouth and the server's tick throws it: its `ForcePose` lands it within
   1.5 m, it stays there 3 s, the joiner sees it there within 1 s and for the 3 s after it first sees it, the jump line reaches the
-  jumper only; (6) Sable, held in place by the server and recorded more than 5 cells from the landing as the throw lands (put on a safe
-  cell well away first if it stood nearer, where the follower step would leave it), is set down beside the landing; (7) the joiner is
+  jumper only; (6) Sable, held in place by the server, is put beside the landing-to-be while the first client stands a cell from its
+  chosen mouth for a second, so as the throw lands the record finds it within the follower reach and must move it to a safe cell 12 or
+  more away (the wild portals' own trap-aware predicate, `WildPortalRules.Blocked`; with no such cell the server prints RESULT FAIL at
+  once), and the follower step must set it down beside the landing; (7) the joiner is
   never moved; (8) the rest of the regulators, then the client's own swings (`AttackIntent`) until the eighth blow: "unshielded", all
   eight "struck" and "broken" on both clients, no mouth left, the stairs open, the objective off the HUD; (9) the joiner leaves and
-  rejoins after the break and sees it broken, no mouth, the stairs open. Each client half prints RESULT FAIL with its step 8 s before
+  rejoins after the break and sees it broken, no mouth, the stairs open; (A1) in the joiner's join window (welcomed, not ready: its
+  queue held) the server opens two portals beside the first client (`WildPortals.Hurry`), closes one early (`WildPortals.CloseNow`, a
+  test hook) and sets the first client on the other's mouth for its tick to throw; after its Ready the joiner must have heard, before
+  the catch-up marker, only the catch-up's opens (no close form, no `WildJumpEvt`, nothing of the closed portal) and show exactly the
+  catch-up's portals by id and place (the message's and the ring's, `WildPortals.ShownAt`); (A2) once every regulator is down, the
+  first client asks for floor 2 again (`ClientWorld.TestAskFloorAgain`) while a portal it shows has 8 s or more to run: rebuilt from
+  the resend, after its Ready every portal open across the rebuild must come back as a catch-up from `OnFloorReady` (seconds left
+  under 20) and it must show exactly the server's open set, by id and place. Each client half prints RESULT FAIL with its step 8 s before
   its `--quit-after` if it has not finished, and both hook the wire from their first tick, before their Ready.
   The server tops every hero up each second (the pass checks the wire, not the fight). Both clients are given `--layout=standard` as
   the server is: the layout kind is not on the wire. `KEEP_TMP=1` keeps the three logs.
 - **Join queue:** `WildPortalOpenedEvt` (its open and its close form) and `WildJumpEvt` are transient in a joiner's held queue
   (`src/Net/Core/JoinQueueRules.cs`, pinned by `tests/Net/JoinQueueRulesTests.cs`): a held open could be flushed after its portal
   ran out on the server (the natural close sends nothing), so the joiner relies on the catch-up at its Ready instead. A held jump
-  would only replay the effect; the move itself is the held `ForcePose`.
-- **Open** (as of 2026-12-11): the co-op legs run in `GENERATOR=1 scripts/net_test.sh` on one machine over loopback, not yet live
+  would only replay the effect; the move itself is the held `ForcePose`. Proven live by the GENERATOR pass's (A1): with the two kinds
+  taken out of `Transient` (tried by hand, 2026-12-12) the joiner fails, having heard the window's opens and the early close flushed
+  ahead of the catch-up; without `OnFloorReady`'s `SendWildPortals` the first client fails (A2), showing nothing after its rebuild.
+- **Open** (as of 2026-12-12): the co-op legs run in `GENERATOR=1 scripts/net_test.sh` on one machine over loopback, not yet live
   with two machines over a real network. The generator's client mask (`Pulled`) follows the server's 2 s state broadcast, so for up
   to 2 s after a pull a client's lever and HUD (from their own messages) are ahead of it; nothing a player sees reads the mask. The
-  catch-up sent to a client whose floor was rebuilt (`OnFloorReady`) while portals are open is not proven live (the flow proves the
-  joiner's catch-up at `OnPlayerReady` only), and the join queue's dropping of wild-portal moments is proven by unit tests only
-  (`JoinQueueRulesTests`), not by a joiner that holds one in a live run.
+  floor-rebuild catch-up is proven for a resync of the floor in place (`FloorResyncIntent`, A2), not for a joiner that was behind a
+  floor change (`OnPlayerReady`'s `behind` path, which also ends in `OnFloorReady`); and the phantom a held open would leave (its
+  portal running out on the server during a join longer than its 20 s) is caught by the wire check, not shown on screen, since no
+  join in the pass lasts that long.
 
 ## The dungeon's master
 
