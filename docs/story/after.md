@@ -1194,9 +1194,9 @@ _Mood: the last great drain, braziers, the orc again_
 
 **Morg Ashtusk:** _(RegulatorPulled, portalgenerator)_ Careful with my regulators. That engine brought every one of my packs up through the drains, and it bloody well bites back.
 
-**Morg Ashtusk:** _(GeneratorBroken, portalgenerator)_ My door-engine! Cast in Ulf's own moulds, and you broke it like a pot. Take the stairs, hirelings. I'll come the long way round.
+**Morg Ashtusk:** _(GeneratorBroken, portalgenerator)_ My door-engine! Cast in Ulf's own moulds, and you broke it like a pot. Take the stairs, hirelings. That was one door of mine; there are more below.
 
-**Morg Ashtusk:** _(GeneratorBroken, portalgenerator)_ Broken. Bloody broken. Go on down, then; my packs will just have to walk to you.
+**Morg Ashtusk:** _(GeneratorBroken, portalgenerator)_ Broken. Bloody broken. Go on down, then. This engine was one door of mine, and the rest are waiting further down.
 
 **Morg Ashtusk:** _(PortalJump, portalgenerator)_ Lost your footing, hirelings? My engine throws what it likes wherever it likes. Today it threw you.
 
