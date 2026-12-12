@@ -4,6 +4,8 @@
 # Usage: scripts/net_test.sh            (direct ws://127.0.0.1:7790)
 #        scripts/net_test.sh relay URL  (a client against an already-running relay, e.g. ws://127.0.0.1:10000/ws)
 #        START_FLOOR=0 scripts/net_test.sh  (the server opens in the tavern; the client joins, strikes the deal and leaves)
+#        GENERATOR=1 scripts/net_test.sh  (floor 2's portal generator: a server, a client with its bot and a late joiner;
+#                                     see the GENERATOR block below and src/Net/NetTestFlow.Generator.cs; about a minute)
 #        RIDE=1 scripts/net_test.sh  (the built-in campaign: the server takes the client to floor 12, where the rides' set
 #                                     pieces must stand on the client and its props must hash as the server's; the train (plan 14:
 #                                     W1..W4 coupled behind the cart from the landing) stands there on the server and the client,
