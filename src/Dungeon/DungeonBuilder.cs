@@ -60,6 +60,12 @@ public partial class DungeonBuilder : Node3D
     private PackedScene _enemyScene = null!, _stairsScene = null!, _chestScene = null!, _barrelScene = null!, _trapScene = null!, _doorScene = null!, _leverScene = null!, _lootScene = null!, _secretScene = null!, _npcScene = null!;
 
     public FloorLayout? Layout { get; private set; }
+    /// <summary>
+    /// The objective the current floor was dealt (its spec's), which the layout may have given up (<c>Layout.Objective</c> null: no room
+    /// could seat it, so the floor plays as an ordinary one). A server sends this kind, not the layout's, so a client generates from the
+    /// same spec and falls back the same way; the objective that runs is always the layout's.
+    /// </summary>
+    public FloorObjectiveKind DealtObjective { get; private set; }
     public IReadOnlyDictionary<string, EnemyProfile> Roster => _enemies;
     /// <summary>What populated the current layout (enemy placements with their save indices).</summary>
     public FloorContents? Contents { get; private set; }
@@ -154,17 +160,16 @@ public partial class DungeonBuilder : Node3D
 
     /// <summary>
     /// The floor's objective: what the server dealt (a client), else an --objective override, else the campaign's
-    /// choice, else the seed's deal; never on a boss floor, never one the shape cannot hold, never one not yet built.
+    /// choice, else the seed's deal (the run's own deal: an old save's is the four kinds it began with, see
+    /// <see cref="FloorObjectives.DealOf"/>; no Game, today's); never on a boss floor, never one the shape cannot hold, never one not
+    /// yet built. The decision is engine-free in <see cref="FloorObjectives.Choose"/> and <see cref="FloorObjectives.RunDeal"/>.
     /// </summary>
     public FloorObjectiveKind ObjectiveFor(int floor, ulong gameSeed, LayoutKind layout)
     {
-        FloorObjectiveKind kind;
-        if (Net.NetSession.IsClient && Game.Instance?.ServerObjectives.TryGetValue(floor, out var served) == true) kind = served;
-        else if (FloorObjectives.TryParse(DebugTools.Instance?.ForcedObjective, out var forced)) kind = forced;
-        else if (FloorObjectives.TryParse(Game.Instance?.Adventure?.Campaign?.OutlineFor(floor)?.Objective, out var wanted) && floor >= 2) kind = wanted;
-        else kind = FloorObjectives.Pick(gameSeed, floor, layout);
-        if (floor < 2 || TierRules.IsBossFloor(floor) || !FloorObjectives.Compatible(kind, layout) || !FloorObjectives.Implemented.Contains(kind)) return FloorObjectiveKind.None; // floor 1 teaches
-        return kind;
+        FloorObjectiveKind? served = Net.NetSession.IsClient && Game.Instance?.ServerObjectives.TryGetValue(floor, out var s) == true ? s : null;
+        var adventure = Game.Instance?.Adventure;
+        return FloorObjectives.Choose(floor, gameSeed, layout, FloorObjectives.RunDeal(adventure != null, adventure?.ObjectiveDeal),
+            adventure?.Campaign?.OutlineFor(floor)?.Objective, DebugTools.Instance?.ForcedObjective, served);
     }
 
     /// <summary>The floor's shape: the tavern on floor 0, else a --layout override, else the campaign's choice when it names one (never the tavern), else the seed's deal.</summary>
@@ -281,6 +286,7 @@ public partial class DungeonBuilder : Node3D
         var spec = SpecFor(floorIndex, gameSeed);
         var layout = FloorGenerator.Generate(spec, seed);
         Layout = layout;
+        DealtObjective = spec.Objective;
         if (spec.RailCount > 0 && layout.Kind == LayoutKind.Ring && layout.Rail == null)
             GD.PushWarning($"[rails] floor {floorIndex} asked for rails but got none: {layout.RailFailure}");
         CurrentTier = tier;
@@ -389,6 +395,7 @@ public partial class DungeonBuilder : Node3D
         _floorRoot.QueueFree();
         _floorRoot = null;
         Layout = null;
+        DealtObjective = FloorObjectiveKind.None;
     }
 
     /// <summary>Characters from the 3dObject viewer: the fighter by floor 1's stairs and an orc to try fighting.</summary>
@@ -1091,6 +1098,7 @@ public partial class DungeonBuilder : Node3D
             FloorObjectiveKind.Toxic => new Adventure.Objectives.ToxicController(),
             FloorObjectiveKind.ShiftingVault => new Adventure.Objectives.ShiftingVaultController(),
             FloorObjectiveKind.Ritual => new Adventure.Objectives.RitualController(),
+            FloorObjectiveKind.PortalGenerator => new Adventure.Objectives.PortalGeneratorController(),
             // a railed floor's jailbreak is Grisel's crew in cage wagons along the line; a walk-in jail everywhere else
             FloorObjectiveKind.Jailbreak when Rails.RailController.Instance is { } rails && rails.GetParent() == root && layout.Rail is { Stops.Count: >= 3 } => new Adventure.Objectives.CrewRescueController(),
             FloorObjectiveKind.Jailbreak => new Adventure.Objectives.JailbreakController(),
@@ -1196,6 +1204,16 @@ public partial class DungeonBuilder : Node3D
         root.AddChild(altar);
         altar.GlobalPosition = Surface(cell);
         _propCells.Add(cell);
+    }
+
+    /// <summary>The portal generator objective's machine on its reserved cell: solid, something to hit, nothing paths through it.</summary>
+    public PortalGeneratorProp SpawnPortalGenerator(Node3D root, GridPos cell)
+    {
+        var generator = new PortalGeneratorProp();
+        root.AddChild(generator);
+        generator.GlobalPosition = Surface(cell);
+        _propCells.Add(cell);
+        return generator;
     }
 
     /// <summary>The altar's stone, cloth, candles and light on any body (the objective's altar and the fortune shrine share them).</summary>

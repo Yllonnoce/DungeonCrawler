@@ -65,12 +65,39 @@ check from the tavern (the client joins, strikes the deal and leaves).
 
 Eight of the twenty floors carry a trial beyond "find the stairs" (`Dungeon/Generation/FloorObjectives.cs`, dealt
 from the run seed like the shapes: two per tier, never floor 1 or a boss floor, never two in a row, every kind at
-least once, only where the shape allows; `Floors[].Objective` lets the campaign name one, `--objective=KIND` forces
-one). All but the gas seal the down-stairs until they are met (`Stairs.LockReason` says so in the villain's name), and
-the HUD's objective line (`ObjectiveLine.Compose`: the trial first, then a loose horde, the open quest, the
+least once (one measured miss in seeds 1..5000, seed 2578, which lacks Toxic because no slot can give way:
+`Deal_GivesEveryKind_OnAlmostEverySeed`), only where
+the shape allows; `Floors[].Objective` lets the campaign name one, `--objective=KIND` forces
+one). Five kinds are dealt (`FloorObjectives.All`: jailbreak, toxic, ritual, shiftingvault, portalgenerator). Past floor
+20 (endless) a floor carries one 40% of the time (`EndlessChance`), never right after another, the kind drawn evenly from
+`All` and dropped to none when the floor's shape cannot hold it. Growing `All` changes the deal for every seed, so the
+shipped story names every floor's objective in `campaign.json` (`none` included) and only a New Descent or Daily run, or
+a campaign that leaves `Objective` null, takes the deal. The portal generator joined the deal on 2026-12-11 (protocol 19
+carries the change).
+**Saved runs across that change:** a run keeps the deal it began with. Every new run starts from `AdventureDto.NewRun()`
+(`Game.PrepareNewGame`, the title screen's no-run adventure, the baker), which stamps `AdventureDto.ObjectiveDeal =
+FloorObjectives.CurrentDeal` (`ObjectiveDealVersion.WithPortalGenerator`, the five kinds). A bare `new AdventureDto()` reads as an old
+run (null): `ObjectiveDealVersionTests.EveryBareAdventureDto_IsALoadedOrCopiedRun` scans src and pins the three that are (a save with no
+adventure, a client's Welcome copy, the server's Welcome), so a new run site that forgets `NewRun` fails it. A save
+written before the stamp existed has no field (no save version bump: it reads as null), and `FloorObjectives.DealOf(null)` gives it
+`FourKinds`: Jailbreak, Toxic, Ritual, ShiftingVault in that order, the list main 421cd841 dealt from. Every floor such a run leaves
+to the game (`DungeonBuilder.ObjectiveFor`, whose decision is engine-free in `FloorObjectives.Choose` with `FloorObjectives.RunDeal`:
+what the server dealt, an --objective override, the outline's named kind, then `FloorObjectives.Pick(seed, floor, layout, deal)` when
+the outline's `Objective` is null, from the run's deal or, with no Game, today's: the deal, the substitution on an overridden shape and
+the endless roll; `ObjectiveFor_*` in the same tests) is dealt as it was before, bit for bit
+(`ObjectiveDealVersionTests`, a table of main's own results; e.g. the story seed 7319 with main's outline, where floors 11 and 13 were
+null, still deals floor 11 a shifting vault, not a portal generator), so an old save's floors, endless ones included, do not move and
+its saved plans load without the "adapted" repair. The title screen's tools (`--rehash-plans`, the baker) run with today's deal, as a
+run begun now would. In co-op only the server deals: a client builds the kind the server names in `FloorChange`/`Welcome`; the
+Welcome's adventure carries the stamp too. All but the gas seal the down-stairs until they are met (`Stairs.LockReason` says so in the
+villain's name), and the HUD's objective line (`ObjectiveLine.Compose`: the trial first, then a loose horde, the open quest, the
 reinforcement count) tracks them. Each runs in a server-only `ObjectiveController` under the floor root, saves through
 `FloorStateDto.Objective` (save v8), and reaches clients by `ObjectiveStateMsg` every couple of seconds and
-`ObjectiveDoneEvt` when it opens the stairs; the dealt kind rides `FloorChange`/`Welcome` so peers build the same floor.
+`ObjectiveDoneEvt` when it opens the stairs; the dealt kind rides `FloorChange`/`Welcome` so peers build the same floor. It is the
+kind the floor was DEALT (`DungeonBuilder.DealtObjective`, the spec's), not the one its layout kept: an objective that cannot be seated
+still shaped the floor (its `Tune`, a room kept clear) before it gave up, so a client told "none" would build another floor (measured:
+a flooded floor 2 on seed 26 forced to the portal generator, layout hash MISMATCH before, match after). Both ends then fall back alike;
+what runs is always the layout's objective (`Layout.Objective`), on the client as on the server.
 
 - **Jailbreak** (`Adventure/Objectives/JailbreakController.cs`, `PrisonerBrain`, `JailbreakRules`): three to five
   villagers wander the floor and run from the creatures (to the emptiest room farthest from the nearest one, never the
@@ -113,11 +140,48 @@ reinforcement count) tracks them. Each runs in a server-only `ObjectiveControlle
   some state it can reach, so no key, chest or lever is shut off for good. Patrols reroute to the rooms they can still
   reach whenever the gates shift. `VaultPuzzles.Solve` gives the shortest lever order from any state. A pulled puzzle
   lever stays on the map, dimmer, since it can be put back.
+- **The broken portal generator** (`PortalGeneratorController`, `PortalGeneratorRules`, `Dungeon/Props/PortalGeneratorProp.cs`,
+  `WildPortals`/`WildPortalRules`; spec `docs/superpowers/specs/2026-12-11-portal-generator-design.md`; story floor 13).
+  A machine in a room of its own throws wild portals about the floor (see "Wild portals" below) and quickens the villain's
+  reinforcements; pull its regulators, then break it, and the stairs open. There is no reward chest: the way down is the reward.
+  - *Shape* (`FloorGenerator.Objectives.cs`, `PlaceGenerator` early, `PlaceRegulators` late). Any layout but the labyrinth (and
+    never the tavern). `Tune` raises `MinRooms` to at least 6 and `MaxRooms` to at least that. The generator room is at least 5x5
+    and not the start, the exit, the arena, a vault, the safe room, a cellar or a ledge room, its centre plain floor on the main
+    layer (not a cellar's under-layer), not a ramp; it prefers two or more entrances, then two or more room-hops from the start,
+    then the largest. The generator stands on its centre (reserved). The passes after keep the room clear as they keep the ritual's
+    shrine: no structure, water, pit, nest, fire, press or spike bed, drift, fortune shrine or safe room in it. Regulators: one
+    lever in each of up to three other rooms, spread by room-hops (the farthest from the generator first, then the farthest from the
+    nearest chosen); never the start room, a vault, the arena, the safe room, a secret room or a cellar; on a cell the puzzle levers
+    could take, one in from the wall and more than two cells off a doorway where it can, reachable from the up stairs with every
+    lock shut. Two will do; with fewer, or no room for the generator, `layout.Objective` goes null and the floor is an ordinary one,
+    nothing of the generator's left reserved. Measured over 40 seeds a floor: standard, ring and burning keep it 40 of 40; flooded
+    35-40; a mine 29-34 (its narrow galleries often have no 5x5 room).
+  - *Plans* (`FloorMenu`, `PromptBuilder`, `PlanValidator`, `OfflineDesigner`). The menu marks the generator's room
+    `RoomInfo.IsGenerator` (from `ObjectiveLayout.GeneratorRoom`) and the planner sees it as `GENERATOR (the objective's; no
+    NPCs or hordes here; creatures may guard it)`. `PlanValidator` drops an NPC there ("dropped NPC ID in room N") and a horde
+    there ("horde ID: room N is the portal generator's, which belongs to the objective; dropped"); a Guard or Defend collective
+    and a patrol route through it stay. The offline designer never seats an NPC or a horde there.
+  - *Play.* HUD: "Shut down the portal generator: regulators N of M", then "Break the portal generator", then "The
+    generator is broken. Take the stairs." Each regulator is an objective lever (`FloorContents.ExtraIndexBase + i`, not a
+    toggle; label "regulator"); a pull logs "A regulator shuts down. N still hold the generator." (the last: "The last
+    regulator shuts down. The generator's shield fails.") and raises `RegulatorPulled`. The machine is solid and a combat
+    target like the barricade. While a regulator holds, any blow sparks off a pale shield and logs "The regulators still hold
+    it." (at most every 4 s). With none holding, any blow (blade, arrow or spell) counts; the eighth (`PortalGeneratorRules.Blows`)
+    breaks it a frame later (deferred, as the barricade's cut is), logs "NAME breaks the portal generator. Its light goes
+    out.", raises `GeneratorBroken` (the villain's last word, held until heard), collapses every wild portal, stands the
+    reinforcement portals down for the floor and opens the stairs. A ninth blow in the same frame is refused.
+  - *Reinforcements while it runs* (`PortalRules.Paced`): the grace is at most 30 s and every wait between portals is
+    multiplied by 0.55, 0.70, 0.85 or 1.0 with 3, 2, 1 or 0 regulators holding. The Reinforcements setting at 0 and
+    `--no-portals` still silence them; a broken generator is one more silence ("the generator is broken").
+  - *Saved* in `ObjectiveStateDto` as `RegulatorsPulled` (bit i: regulator i pulled) and `GeneratorBlows`, both nullable, no save
+    version bump; a whole machine always loads with at least one blow to go. A wipe keeps the regulators pulled and the blows
+    landed. Wild portals are not saved. `Hurry()` (tests) pulls every regulator and lands the breaking blows.
 - **Every floor can be finished** (`Dungeon/Generation/FloorSolvability.cs`, tests in `tests/Dungeon/FloorSolvabilityTests.cs`):
   `FloorSolvability.Problems(layout)` lists every way a finished floor cannot be played through, with hidden passages
   counted as walls: a treasure vault whose key or lever is out of reach (a key may lie behind another lock the party can
   open first), the vault puzzle failing its proof, a lever with no plaque, the jail, a prisoner out on the floor or every
   spare jail key out of reach, the altar or a breach lever out of reach, the gas exit's lever behind its own gate, the
+  portal generator (from a cell beside it) or a regulator out of reach with every lock shut, fewer than two regulators, the
   stairs out of reach once every lock is worked. The unit test runs every shape with every objective it can hold over
   200 floors each; `--test-vault-puzzle` runs the story's floors and 150 seeded runs (3,000 floors) as the game deals
   them, prints each puzzle with its answer, and pulls that answer on the real levers. Rules the sweep forced: a cellar
@@ -126,13 +190,122 @@ reinforcement count) tracks them. Each runs in a server-only `ObjectiveControlle
   the wall if it must; and Butterfingers does not touch the jail's locks (door and shackles pick at the uncursed chance),
   or a cursed party could find the stairs sealed for good.
 
+### Wild portals
+
+The running portal generator keeps wild portals open about its floor (`Adventure/Objectives/WildPortals.cs`, a child of the
+`PortalGeneratorController`; the numbers and cell rules are engine-free in `Adventure/Core/Objectives/WildPortalRules.cs` with
+`tests/Adventure/WildPortalRulesTests.cs`). Walking always works; a portal is a gamble. The server (or solo) runs them; clients only
+show what they are told.
+
+- **How many:** 2 + the regulators still holding (`OpenCount`). A closed one is replaced 2-5 s later (`Reopen`); a lowered count is
+  met as portals close, never by closing one. Each stands 20 s (`Life`) with one destination, fixed when it opens.
+- **Where a mouth opens** (`ChooseMouth`): a safe cell 5-16 cells (Manhattan) from the player it serves (the players are served in
+  turn), at least 3 from every hero and from both ends of every other wild portal. Nowhere fits: it tries again a second later.
+- **Where it leads** (`ChooseDestination`): a room first, then a cell in it. The generator's room counts 1 + (regulators pulled) times,
+  every other room once, so pulling regulators steadies the portals toward the machine. The cell is safe, at least 15 cells from the
+  mouth (8 when no room offers 15) and at least 4 from both ends of every other portal.
+- **A safe cell** (`Safe`): plain floor on the main layer, reachable from the up stairs with the doors as they stand (found secret
+  passages open), not blocked by a prop or a closed door; never water, a reserved cell, a ledge, a ramp's foot or head, a bridge, a
+  chasm or a rail; never in a vault, the safe room or the boss arena; never a chest, trap, key or breakable spawn, nor a trap the
+  floor's plan laid (`FloorContents.ExtraTraps`: `WildPortalRules.Blocked` adds them to the props' predicate, `PlanTraps_AreBlocked_*`
+  and `StoryFloor13_PlanTraps_AreRefused`, whose plan lays two); never within 2 cells of either staircase.
+- **Who is thrown.** Only a human-driven hero (`ControlKind.LocalHuman` or `Remote`) steps into one: standing, on foot, not downed,
+  seated, fallen, mangled, bound or parked, within 0.9 m (flat) of the mouth on the same level. They are moved at once, face the
+  destination room's centre, get a short shake, a sound and a green flash at both ends, and the line "The portal spits you out
+  somewhere else." In solo it goes to the log. In co-op the server is dedicated (`--server`; nobody plays on it:
+  `Main.StartServerSession` builds the party with no local player and `ServerWorld` unparks each joiner as `Remote`), so the jumper
+  is always remote and the server sends the line to that player alone (`ServerWorld.TellMember`). The villain may taunt it
+  (`PortalJump`). That hero then ignores wild portals for 3 s (`Cooldown`; a wipe clears every cooldown). 0.4 s later
+  (`FollowDelay`) whoever follows that player is set down beside them: the companions and bots whose leader they are, and, when they
+  lead the party, any NPC escorting it, on free safe cells within 4 steps of the landing (`FollowerCells`, every one in reach, nearest
+  first); those already near stay,
+  and any the ground cannot seat walk. Other human players are never pulled (the portal keeps its destination, so they may follow it
+  by choice); companions and bots never trigger one; creatures never use one.
+- **A blocked landing** (`WildPortals.Jump`). The destination is checked again as the hero steps in. No longer safe (a prop set on
+  it, a door shut between it and the up stairs): the portal collapses at once ("The portal collapses on itself."), nobody is
+  thrown and the hero stays where they stood; there is no landing beside an unsafe destination. Still safe but a hero, creature
+  or NPC stands on it: the jumper lands on the nearest free safe cell within 4 steps of it (`FollowerCells`); with none free the
+  portal collapses the same way.
+- **Look:** the reinforcement portal's ring (`PortalSpawner.ShowPortal(at, colour, hold)`), sickly green with a sputtering light,
+  never the villain's steady violet. Wild portals do **not** raise `PortalOpened` (the floor-12 siege test counts those) and are not
+  saved. The generator breaking, a wipe or a floor change closes them all.
+- **Co-op** (protocol 19). `WildPortalOpenedEvt` (kind 16: id, position, seconds left; 0 or less closes it early) shows or closes a
+  mouth; `WildJumpEvt` (kind 17: member, from, to) flashes and sounds at both ends on every screen. A remote player is moved with
+  `Shove(at)` then `Teleport(at, look)` (the pose guard holds them against their own stale poses); the body reaches the others by
+  snapshots. A joiner (`OnPlayerReady`) and a client whose floor was rebuilt (`OnFloorReady`) are sent every open portal with its
+  seconds left (`WildPortals.CatchUp`). The generator's own moments travel as prop events on `generator:0` (`NetRefs.Generator`:
+  "struck", "unshielded", "broken") and its state in `ObjectiveStateMsg` (`RegulatorsPulled`, `GeneratorBlows`) on join and every 2 s;
+  a client's lever pulls and blows go to the server as intents, as every lever and swing does.
+- **Debug:** `--test-wild-portals` (floor 2 forced to the portal generator, standard layout, lethality 1; prints `[wild]` lines and
+  `[wild] RESULT ok|FAIL`): (a) the count opens within 10 s, every mouth and destination safe; (b) a hero set on a mouth is thrown
+  to its recorded destination (or the free safe cell beside it when a body stood there at that moment), at least 8 cells off, its
+  companions and an escort NPC (spawned for the check, set down by `Npc.GetOut`) within 5 cells 2 s later; (c) no throw during the
+  cooldown; (d) a destination a prop now blocks fizzles and the hero stays; (d2) a body on the destination: the hero lands beside
+  it; (e) a regulator pulled settles the count one lower; (f) a wipe closes every portal and clears every cooldown, and after the
+  reload the regulators are kept and the count comes back; (g) every regulator, then eight blows through the prop's `ReceiveAttack`
+  and a ninth in the same frame (refused); a frame later it is broken, `GeneratorBroken` raised once, the stairs open, nothing open
+  for 10 s and no reinforcement portal. The `[wild]` trace prints only while the flow runs.
+- **Other debug flows:** `--test-objective=portalgenerator` (`src/Core/DebugTools.PortalGenerator.cs`; floor 2: the prop and its
+  two or three regulator levers built, the stairs sealed, a blow under the shield refused, every regulator but the last pulled by
+  its lever, the floor saved mid-way and reloaded with them still pulled; the last pulled and three blows through `ReceiveAttack`,
+  saved and reloaded again with the three blows, every lever down, the shield off and the stairs still sealed; then the lead's own
+  swing (`Adventurer.Attack`, the solo blade path) counts as the fourth blow, `Hurry()` to the break, the stairs open, the
+  reinforcements silenced for "the generator is broken", the `ApplyNet` proof of the HUD (first a broken-looking state of another
+kind, which `Restore` and `ApplyNet` ignore), the villain heard, a save round trip). Every objective controller takes a saved or sent
+state only when it is its own kind's: `ObjectiveController.Restore`/`ApplyNet` check `ObjectiveStateRules.Owns` once, then call the
+kind's `RestoreState`/`ApplyNetState` (`ObjectiveStateRulesTests`). A state that names no kind (null, empty or `none`, what a state
+written without the field reads as; every save since the field existed names its kind) still restores into the four older kinds; the
+generator refuses it (`PortalGeneratorRules.Owns`).
+  Standard floors give three regulators; `--layout=flooded --seed=1` gives two and runs the same steps. `--objective=portalgenerator`
+  forces the kind on every eligible floor of any run; labyrinth floors cannot hold it and play without.
+- **Co-op:** `GENERATOR=1 scripts/net_test.sh` (about a minute; `src/Net/NetTestFlow.Generator.cs`): a server forced to the
+  generator on a standard floor 2, a first client with its bot Sable, and a joiner the script starts once the first regulator is
+  down. Each process prints `generator:` lines per check and a RESULT line: (1) both clients build the server's floor (layout hash,
+  regulator count, the generator's cell, stairs sealed, "regulators 0 of N"); (2) a regulator pulled through the client's own
+  `InteractIntent`; (3) the joiner sees the lever down, "regulators 1 of N", and exactly the portals the server had open at its
+  Ready, by id with seconds in (0, 20] (the server sends a `test-server` chat marker right after its catch-up); (4) every 2 s the
+  server lists its open portals to each ready client and both clients' shown mouths must match by id, including portals opened and
+  run out after the join; (5) the first client stands in a mouth and the server's tick throws it: its `ForcePose` lands it within
+  1.5 m, it stays there 3 s, the joiner sees it there within 1 s and for the 3 s after it first sees it, the jump line reaches the
+  jumper only; (6) Sable, held in place by the server, is put beside the landing-to-be while the first client stands a cell from its
+  chosen mouth for a second, so as the throw lands the record finds it within the follower reach and must move it to a safe cell 12 or
+  more away (the wild portals' own trap-aware predicate, `WildPortalRules.Blocked`; with no such cell the server prints RESULT FAIL at
+  once), and the follower step must set it down beside the landing; (7) the joiner is
+  never moved; (8) the rest of the regulators, then the client's own swings (`AttackIntent`) until the eighth blow: "unshielded", all
+  eight "struck" and "broken" on both clients, no mouth left, the stairs open, the objective off the HUD; (9) the joiner leaves and
+  rejoins after the break and sees it broken, no mouth, the stairs open; (A1) in the joiner's join window (welcomed, not ready: its
+  queue held) the server opens two portals beside the first client (`WildPortals.Hurry`), closes one early (`WildPortals.CloseNow`, a
+  test hook) and sets the first client on the other's mouth for its tick to throw; after its Ready the joiner must have heard, before
+  the catch-up marker, only the catch-up's opens (no close form, no `WildJumpEvt`, nothing of the closed portal) and show exactly the
+  catch-up's portals by id and place (the message's and the ring's, `WildPortals.ShownAt`); (A2) once every regulator is down, the
+  first client asks for floor 2 again (`ClientWorld.TestAskFloorAgain`) while a portal it shows has 8 s or more to run: rebuilt from
+  the resend, after its Ready every portal open across the rebuild must come back as a catch-up from `OnFloorReady` (seconds left
+  under 20) and it must show exactly the server's open set, by id and place. Each client half prints RESULT FAIL with its step 8 s before
+  its `--quit-after` if it has not finished, and both hook the wire from their first tick, before their Ready.
+  The server tops every hero up each second (the pass checks the wire, not the fight). Both clients are given `--layout=standard` as
+  the server is: the layout kind is not on the wire. `KEEP_TMP=1` keeps the three logs.
+- **Join queue:** `WildPortalOpenedEvt` (its open and its close form) and `WildJumpEvt` are transient in a joiner's held queue
+  (`src/Net/Core/JoinQueueRules.cs`, pinned by `tests/Net/JoinQueueRulesTests.cs`): a held open could be flushed after its portal
+  ran out on the server (the natural close sends nothing), so the joiner relies on the catch-up at its Ready instead. A held jump
+  would only replay the effect; the move itself is the held `ForcePose`. Proven live by the GENERATOR pass's (A1): with the two kinds
+  taken out of `Transient` (tried by hand, 2026-12-12) the joiner fails, having heard the window's opens and the early close flushed
+  ahead of the catch-up; without `OnFloorReady`'s `SendWildPortals` the first client fails (A2), showing nothing after its rebuild.
+- **Open** (as of 2026-12-12): the co-op legs run in `GENERATOR=1 scripts/net_test.sh` on one machine over loopback, not yet live
+  with two machines over a real network. The generator's client mask (`Pulled`) follows the server's 2 s state broadcast, so for up
+  to 2 s after a pull a client's lever and HUD (from their own messages) are ahead of it; nothing a player sees reads the mask. The
+  floor-rebuild catch-up is proven for a resync of the floor in place (`FloorResyncIntent`, A2), not for a joiner that was behind a
+  floor change (`OnPlayerReady`'s `behind` path, which also ends in `OnFloorReady`); and the phantom a held open would leave (its
+  portal running out on the server during a join longer than its 20 s) is caught by the wire check, not shown on screen, since no
+  join in the pass lasts that long.
+
 ## The dungeon's master
 
 The campaign's antagonist runs the place. Objective floors open with their line instead of the narrator's, the sealed
 stairs and the HUD prefix name them, the reinforcement portals are their doing, and they taunt the party as things
 happen (`Adventure/Core/Objectives/Taunts.cs`: `TauntTrigger`, `TauntDirector`, `TauntBank`): a floor entered, a
-prisoner caught or freed, gas thickening, a wrong lever, a wave, the ritualist down, a member down, a wipe, a trial
-passed, the stairs taken, a party dawdling a minute on an objective floor. Never while a narration, boss or taunt line
+prisoner caught or freed, gas thickening, a wrong lever, a wave, the ritualist down, a regulator pulled, the portal
+generator broken, a hero thrown by a wild portal, a member down, a wipe, a trial passed, the stairs taken, a party
+dawdling a minute on an objective floor. Never while a narration, boss or taunt line
 is still being heard (its recording's real length and a breath, `NarrationRules.HeardSeconds` with `VoiceRenderer.LengthOf`;
 without a recording the estimate `SpeakSeconds`, 1.5 s plus 0.085 a character, at most twenty, fitted to the shipped bank), within
 twelve seconds of their own last line, or a minute of the same trigger, and a line said stays out for two floors (`BarkRepeat`, saved with the barks). The campaign carries the lines (`CampaignPlan.Taunts`, two or three per
@@ -149,12 +322,18 @@ name Fenrir, rendered as Inworld Dominus), and on floor 20 the boss is shown as 
 stock descend line), and the next floor's opening line waits until that parting line, or the campaign's stock one, has been heard (`NarrationRules.Arrival`). An objective
 floor with FloorEnter taunts of its own opens with one of them (`TauntDirector.FloorEnterBank`); the campaign's general FloorEnter
 lines speak only for a floor that has none. The urgent taunts (an opening, a parting line, a crushing, a wipe) speak at once; the
-objective's last words (all freed, rite done, vault open, objective done) wait for a line being said rather than cut it off,
+objective's last words (all freed, rite done, vault open, generator broken, objective done) wait for a line being said rather than cut it off,
 and a rite's opening taunt (RitualStart) waits up to 30 s rather than being dropped (`TauntDirector.HoldSeconds`, `Held`); the
 other moment-bound taunts are dropped when someone is speaking. A boss that is a beast or a machine says nothing under its own name: Mother Nit's and the Bellows'
 boss lines are empty (the engine skips an empty line) and the narrator's BossSeen and BossDead entries speak for them. The
 defend-the-figure objectives word their notice neutrally ("the work at the shrine", `ObjectiveText`), since the figure may be Grisel or
 Maud and not a ritualist.
+
+The portal generator's three triggers (`RegulatorPulled`, `GeneratorBroken`, `PortalJump`; `TauntTriggers.KindOf` gives them
+the kind) are in the planner's trigger lists (`PromptTemplates.DefaultRules`, `TauntPlan.Trigger`), have two stock lines each,
+and the shipped campaign has its own. Every line the portal generator added, in the stock bank, `campaign.json` and
+`floor_13.json` (and the HUD and log lines above), is **unvoiced**: `VoiceId` null, shown as a subtitle with its length
+estimated by `SpeakSeconds`, until the owner pays for a bake.
 
 **Lethality.** Every enemy attack and every trap, floor fire and gas the party suffers is multiplied by
 `TierRules.Lethality` (Settings "Dungeon lethality": 1 normal, 2 hard, 3 brutal, the default; `--lethality=N` pins it
@@ -361,10 +540,11 @@ godot --headless --path . -- --test-stop-trap[=siege|ambush|roll|wonback|gotaway
 godot --path . --print-fps --resolution 1280x720 -- --test-perf[=crowd|ride|siege]   # windowed only, never in flows.sh: floor 12 at fixed settings, one phase measured (see "Frame rate"); prints [perf] RESULT ok
 godot --headless --path . -- --test-island[=cavein|bridge|wreck|parked|lift|takeover|onfoot|stranded|grisel|chest]   # floor 12 solo, lethality 3, gathering on: the exit island (the cave-ins and the lava, the exit bridge's hold, a wreck inside, the parked train, the lift and its takeover, home and lost, Grisel brought in, the reward chest); see Rails, "The five rides" and "Stops, cages and the crew"; prints [island] RESULT
 RIDE=1 scripts/net_test.sh                           # floor 12 in co-op: a server, a client and a joiner ride the whole line (see Rails, "Riding together"); run it alone, about 5 minutes
+GENERATOR=1 scripts/net_test.sh                      # floor 2's portal generator in co-op: a server, a client with its bot and a late joiner; regulators, wild-portal catch-up and throws, the break by real swings, a rejoin after it (see Floor objectives, "Wild portals"); about a minute
 godot --headless --path . -- --test-jailer --builtin --floor=2 --no-ai --no-ambush --no-portals --no-gathering --lethality=1  # a creature set beside a prisoner must unlock the jail, deliver, lock and post
 godot --headless --path . -- --builtin --floor=N --dump-enemies=40,70 --quit-after=72  # prints every creature's cell, state, facing and post and every NPC's place at those seconds (anomaly hunts)
 godot --headless --path . -- --test-vault-puzzle --no-ai  # every floor of the story and of 150 seeded runs through FloorSolvability, each puzzle floor printed with its answer and solved on the real levers; prints [vault] RESULT
-godot --headless --path . -- --test-objective=KIND  # floor 2 with that objective (toxic, shiftingvault, ritual, jailbreak): stairs sealed, the villain speaks, driven to its end, stairs open, saved; --objective=KIND forces a kind on every eligible floor, --lethality=N pins the damage multiplier
+godot --headless --path . -- --test-objective=KIND  # floor 2 with that objective (toxic, shiftingvault, ritual, jailbreak, portalgenerator): stairs sealed, the villain speaks, driven to its end, stairs open, saved; --objective=KIND forces a kind on every eligible floor, --lethality=N pins the damage multiplier
 godot --headless --path . -- --test-gas-wipe        # floor 2 toxic, lethality 3: the gas full and the floor remembered as the server autosaves it, the party gassed to a wipe; the floor comes back with the gas at its grace and nobody falls again
 godot --headless --path . -- --purge-voice          # sweep assets/voice/builtin of lines the shipped campaign no longer refers to, and user://voice of lines no campaign, run or save slot refers to; every bake does the same for the bank it wrote unless --keep-old-voice
 godot --headless --path . -- --check-voice-bank     # every voice line the campaign on disk refers to: how many the shipped bank holds and how many load; run it on an exported binary (build/linux/DungeonCrawler.x86_64 --headless -- --check-voice-bank) to prove the bank was packed
@@ -458,8 +638,9 @@ profile, the shipped campaign from `res://`; the headless flows need nothing mor
 API-key variables are removed from each flow's environment.
 
 The RIDE pass (`RIDE=1 scripts/net_test.sh`) is never run through `flows.sh` or beside it: its set-piece clocks and party pairs
-fail on a loaded machine, so it needs the machine alone. `flows.sh` refuses network flows (`--test-net-*`, `--server`,
-`--join=`: they share a port) and empty specs.
+fail on a loaded machine, so it needs the machine alone. The GENERATOR pass (`GENERATOR=1 scripts/net_test.sh`) is lighter and
+has no set-piece clocks, but like every `net_test.sh` pass it listens on 7790: give a second pass at the same time its own
+`PORT=`. `flows.sh` refuses network flows (`--test-net-*`, `--server`, `--join=`: they share a port) and empty specs.
 
 ### Frame rate
 
@@ -1560,7 +1741,7 @@ Grisel on the condemned branch), is dropped ("crew <id>: dropped (id taken)"). T
 ### Stops, cages and the crew
 
 A jailbreak floor with a rail line runs `CrewRescueController` (`Adventure/Objectives/CrewRescueController.cs`) in place of
-the walk-in `JailbreakController`; floors without rails (floors 2 and 13) keep the walk-in jail as it was. Every state
+the walk-in `JailbreakController`; floors without rails (floor 2) keep the walk-in jail as it was. Every state
 change is the server's (or solo's); a client shows the crew, the cages, the keys and the gates as the server tells them (see "Riding together").
 The jail room stays a locked vault with nobody in its cells.
 
@@ -4603,7 +4784,7 @@ In a game: T opens the chat line, the floor label shows the round trip and how m
 - Transport: Godot's `WebSocketMultiplayerPeer` used as a raw packet peer (`src/Net/WebSocketTransport.cs`) behind the engine-free `INetTransport`; `ws://` on a LAN, `wss://` through a TLS-terminating host such as Render. No RPC, no `MultiplayerSpawner`: every message is a record in `src/Net/Core/Messages.cs`, encoded by `NetCodec` (one kind byte, JSON with the save layer's options, gzip above 512 B when that is smaller (it was 8 KB; every build decodes the flag); `Pose`, `WorldSnapshot` and `Vitals` are binary).
 - **Traffic** (`Net/Core/TrafficStats.cs`, counted in `WebSocketTransport`): every packet in and out is counted by kind (messages and bytes, the kind read from the first byte, so it costs four increments). The server's status file carries a `net` object (totals, bytes a second, the busiest second, per kind); `--net-stats` makes the server print a line a minute (`[net-stats] ... top out: WorldSnapshot ...`) and any process print the whole table when it leaves or quits. `--net-soak` keeps a joining client's hero fighting (`Net/NetSoak.cs`) for measurements: a local server on floor 1 (`--server --floor=1 --campaign=builtin --seed=7319 --lethality=1 --net-stats`) and two `--join ... --call-bot=Brand --net-soak --net-stats --quit-after=150` clients. Measured that way (2026-11-13, 2 players + 2 bots in fights): about 7 KB/s to each client, of which `WorldSnapshot` (20 Hz, about 283 B) is 80%, `Vitals` 5-10%, `PartySync` 3%; under 0.2 KB/s from each client; the Welcome (113 KB gzipped, builtin campaign) is the peak second. WebSocket is not the bottleneck at these rates and gRPC would not change any of it (the drift bugs were protocol logic, not transport).
 - **Sheet sync** (`Net/Core/MemberSync.cs`, protocol 14): a member's `PartySync` goes out when its sheet's content changes (the CharacterDto as JSON with hp, stamina, mana and effect timers left out: gear, level, xp, points, skills, an effect starting, ending or stacking, Mangled), or when an effect is refreshed (its timer differs by more than a second from the client's countdown), or when forced (a bot called in). It used to go out on every `MemberChanged`, which fires on every swing, hit, dodge and parry, while an effect running out raised nothing and clients kept an expired buff. Clients count effect timers down for the portraits only. `Vitals` skip a send whose bytes match the last one, with a one-second heartbeat (`Protocol.VitalsHeartbeatSeconds`). Net test step 17: the server gives the client's hero 2.5 s of Haste on its cheer, and the client's sheet must show it start and end; the fight step fails if the sheet followed every blow (`[net] fight traffic: N PartySync for M swings`).
-- Engine-free core in `src/Net/Core/` (linked into the tests): `Protocol`, `PoseBuffer` (100 ms interpolation, 150 ms extrapolation cap), `PlayerRegistry` (name = identity, stored class wins, park/unpark), `ServerHandshake`/`ClientHandshake` (Hello -> Welcome -> Ready), `InMemoryTransport` for tests, `NetRefs` (`chest:3`, `door:1`, `stairs:down`, `loot:<guid>`).
+- Engine-free core in `src/Net/Core/` (linked into the tests): `Protocol`, `PoseBuffer` (100 ms interpolation, 150 ms extrapolation cap; a `ForcePose` for another player clears that player's buffer and sets its `RemotePose` at the forced place, or the delayed render would draw the body back where it stood before the move), `PlayerRegistry` (name = identity, stored class wins, park/unpark), `ServerHandshake`/`ClientHandshake` (Hello -> Welcome -> Ready), `InMemoryTransport` for tests, `NetRefs` (`chest:3`, `door:1`, `stairs:down`, `loot:<guid>`).
 - Godot glue: `NetSession` autoload (role, transport, command-line flags), `ServerWorld` (registry, welcome from a live `FloorStateCapture`, poses in, snapshots at 20 Hz with interest filtering, vitals at 10 Hz, log/sfx/objective forwarding, status file), `ClientWorld` (poses out at 30 Hz coalesced, snapshot/vitals in, remote bodies through `RemotePose`), `NetTestFlow` (the scripted check).
 - **Hero bots** (protocol 11): a player fills an empty place with a story hero from `PartyController.DefaultRoster` (Esc
   menu, Heroes: `AddBotIntent(Hero)`; `DismissBotIntent(Member)` sends one back to town). The rules are engine-free in
@@ -4638,6 +4819,14 @@ In a game: T opens the chat line, the floor label shows the round trip and how m
   - Additive JSON fields: `PropStateDto.Rail`, `ObjectiveStateDto.CrewDownedLeft` (server only) and `FloorStateDto.ThrowersSent` (saved; null reads as empty).
   - Every send cadence runs by elapsed time (`Cadence`), so a server or a client at any physics rate keeps time; the client pings every second.
   - How the rails use all this (the two clocks, the carts, seats, leaps, remote riding, props, crew, joiners, the watchdog, the chaser, VR comfort and the `RIDE=1` pass) is under Rails, "Riding together".
+- **Protocol 18** (plan 16, the stop trap): the cart's hijack on the wire; no new kind (114). See Rails, "The stop trap on the wire".
+- **Protocol 19** (the broken portal generator, 2026-12-11; `MessageKindCount` 116):
+  - New kinds: 16 `WildPortalOpened` (`WildPortalOpenedEvt`: id, position, seconds left; 0 or less closes it early) and 17 `WildJump`
+    (`WildJumpEvt`: member, from, to). The prop ref `generator:0`. See Floor objectives, "Wild portals".
+  - Additive JSON fields: `ObjectiveStateDto.RegulatorsPulled` and `GeneratorBlows` (saved; null on any other kind).
+  - What a seed builds: the fifth objective kind is generated (only where dealt or named), and it joined `FloorObjectives.All`, so
+    the objective deal of every New Descent and Daily seed changed. Both ends build each floor from its seed, so this change rides
+    on 19 as well; a client of 18 is refused at the handshake.
 - **Other co-op recovery:** the stairs landing re-asks twice a second while the local body stands on it alive with no question open and no answer given since it stepped on (`Stairs._PhysicsProcess`); a body that shows fallen while its state is alive stands up (`Adventurer._shownDowned`), and `Revive` counts any fallen body as a real revive so `MemberRevived` reaches clients whichever caller restored the hp; pressing E on a paid altar whose card a screen lost sends the card again. `Hud.Refresh` only redraws the floor label (it used to run the floor-change cleanup on every bag sync and closed the shrine card as "gone").
 - **The bag guard** (protocol 14, `Net/ServerWorld.BagGuard.cs`): the shared bag is changed by many hands at once (bots drink and pick up, arrows run out, other players move things), so a cell index alone can land on a different item. `BagMoveIntent`, `QuickActionIntent` and `ShopSellIntent` carry `Expect`, the id of the item the screen showed (`ItemSlotControl` puts it in the drag data and the click; `PartyController` falls back to its own copy of the cell); the server acts only while the cell still holds it (`BagActions.Holds`; `Guid.Empty` checks nothing), else it answers that player at once with "That item moved; try again.", a `BagSync` and the member involved. `QuickActionIntent`, `AllocateStatIntent` and `LearnSkillIntent` also carry `Member`, the hero the screen acts for (the focused member; -1 means the sender's own): a player may act for their own hero and the bots that follow them (`PlayerRegistry.MayChange`, also the rule for drags onto a doll), so bots can be geared, given potions and have their stat and skill points spent by their owner. Anything else is refused out loud ("You can only change your own hero and your own bots.") with a fresh `BagSync`, never in silence. `Inventory.TryAdd` is all or nothing: a pickup that only part-fits stays whole on the floor (no stale stack count on other screens), and a Scavenger recovery the full bag cannot take says so instead of losing the arrows. Net test step 34 (with the bot in): a destroy aimed at an item that moved is refused, the bot drinks a potion its owner gives it, and a stat point for a hero who is not ours is refused with the line (the server puts 3 health potions in the bag for it).
 - **Bots and the shared bag** (`Items/Core/LootPolicy.cs`): in co-op a bot always takes gold, keys, quest items and stacks that merge fully, takes a new-cell item only while more than 8 cells are free, never takes an item within 3 m of a standing human player, and never opens a bound chest. Items the party drops keep `DroppedByParty` through saves and rebuilds (`WorldItemDto.DroppedByParty`).

@@ -55,7 +55,7 @@ public partial class CampaignBaker : Node
         if (Running) return false;
         if (Main.Instance == null || Main.Instance.InGame) { Report("Available from the title screen only."); return false; }
         var director = AdventureDirector.Instance;
-        Game.Instance.Adventure = new Save.AdventureDto();
+        Game.Instance.Adventure = Save.AdventureDto.NewRun(); // the bake is played as a run begun now: its floors are dealt (and hashed) with today's deal
         director.ConfigurePlanner(forceAi: true); // a rebake is an explicit ask, whatever the New Game toggle says
         if (director.Planner is OfflinePlanner) { Report(DebugTools.Instance?.NoAi == true ? "Live planning is off for this run (start without automation flags, or add --ai)." : $"Paste a {Settings.PlannerLabel} API key and enable the planner first."); return false; }
         _planner = director.Planner;
@@ -207,7 +207,7 @@ public partial class CampaignBaker : Node
         _waitingForVoice = false;
         LastSucceeded = ok;
         Report(status);
-        if (!_voiceOnly) Game.Instance.Adventure = new Save.AdventureDto();
+        if (!_voiceOnly) Game.Instance.Adventure = Save.AdventureDto.NewRun();
         Main.Instance?.Menu?.RefreshSubtitle();
     }
 }

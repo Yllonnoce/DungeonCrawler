@@ -198,6 +198,8 @@ public partial class ClientWorld : Node
             case AmbushSprungEvt asp: Root?.GetChildren().OfType<AmbushSpawner>().FirstOrDefault()?.ShowBurst(asp.Index); break;
             case HazardPhaseMsg hp: OnHazardPhase(hp); break;
             case PortalOpenedEvt po: Root?.GetChildren().OfType<PortalSpawner>().FirstOrDefault()?.ShowPortal(new Vector3(po.X, po.Y, po.Z)); break;
+            case WildPortalOpenedEvt wp: (Adventure.Objectives.ObjectiveController.Instance as Adventure.Objectives.PortalGeneratorController)?.Wild?.Show(wp.Id, new Vector3(wp.X, wp.Y, wp.Z), wp.Seconds); break;
+            case WildJumpEvt wj: (Adventure.Objectives.ObjectiveController.Instance as Adventure.Objectives.PortalGeneratorController)?.Wild?.ShowJump(new Vector3(wj.FromX, wj.FromY, wj.FromZ), new Vector3(wj.ToX, wj.ToY, wj.ToZ)); break;
         }
     }
 
@@ -219,6 +221,13 @@ public partial class ClientWorld : Node
         var at = new Vector3(fp.Pose.X, fp.Pose.Y, fp.Pose.Z);
         body.Teleport(at);
         body.Rotation = new Vector3(0, fp.Pose.Yaw, 0);
+        if (fp.Member != MemberIndex)
+        {
+            // another player's body is drawn from its pose buffer, InterpolationMs behind: the samples from before the move (a wild portal's
+            // throw, a shove) would pull it straight back to where it stood until the buffer caught up. The server's next snapshot refills it
+            if (_players.TryGetValue(fp.Member, out var buf)) buf.Clear();
+            if (body.Remote != null) { body.Remote.Position = at; body.Remote.Yaw = fp.Pose.Yaw; body.Remote.Velocity = Vector3.Zero; }
+        }
         if (Dungeon.Rails.RailNet.Instance is { } rails && GodotObject.IsInstanceValid(rails)) rails.PlaceHeld(body, at, cartId: -1); // a held leaper (ruling (d)): the server placed it, on footing (re-review N2, R1)
         if (fp.Member == MemberIndex) GetNodeOrNull<NetTestFlow>("../TestFlow")?.NotePlaced(at);
     }
@@ -554,6 +563,9 @@ public partial class ClientWorld : Node
             case (Dungeon.Props.Trap t, "disarmed"): t.Disarm(); break;
             case (Dungeon.Props.Trap t, "sprung"): t.ShowSprung(); break;
             case (Dungeon.Props.Breakable b, "broken"): b.Vanish(); break;
+            case (Dungeon.Props.PortalGeneratorProp g, "struck"): g.ShowStruck(); break;
+            case (Dungeon.Props.PortalGeneratorProp g, "unshielded"): g.SetShielded(false); Trace.Add("generator"); break;
+            case (Dungeon.Props.PortalGeneratorProp g, "broken"): g.ShowBroken(); Trace.Add("generator"); break;
             // a railed floor's props (plan 5): the server judged them; our copies show it, then make its sound here (RideAudio.OnProp, after
             // the switch: a quiet change makes none). The quiet tells ("raised", "burst-quiet", "smashed-quiet") are a load's: shown silently
             case (Dungeon.Rails.RailGate g, "up"): g.ShowUp(); Trace.Add("rail-prop"); break;
@@ -661,6 +673,7 @@ public partial class ClientWorld : Node
     {
         if (Root?.GetNodeOrNull<Dungeon.Stairs>("DownStairs") is { } stairs) stairs.Unlock();
         Adventure.Objectives.ObjectiveController.Instance?.MarkCompletedFromServer();
+        if (Adventure.Objectives.ObjectiveController.Instance is Adventure.Objectives.PortalGeneratorController generator) generator.Wild?.CollapseAll(); // the generator broke: no wild portal still shows
         if (Dungeon.Generation.FloorObjectives.TryParse(od.ObjectiveKind, out var kind)) EventBus.Instance.RaiseObjectiveCompleted(od.Floor, kind);
         Trace.Add("objective");
     }

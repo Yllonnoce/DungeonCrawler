@@ -415,7 +415,7 @@ _No lines of its own: the narrator's BossSeen and BossDead lines speak for it._
 
 _Mood: riveted plate, ember light, a cheerful old founder_
 
-_Objective: none in the frame; the shipped seed generates shiftingvault_
+_Objective: shiftingvault in the frame; the shipped seed generates shiftingvault_
 
 **Story beat:** The old pump works, now the Herald's foundry. cast_ulf keeps it, cheerfully casting 'tools' for a customer who pays in gold; his eyes are going and he never sees the whole of what he pours. His journeyman fighter_oskar saw the whole drawings, knows better, and joins the party. cast_maud says plainly that she drowned, that the engine here once sent the water down, and that the god is weaker every day the third drain stays shut.
 
@@ -496,9 +496,9 @@ _Objective: jailbreak in the frame; the shipped seed generates jailbreak_
 
 **Narrator:** _(floor intro; not played: the floor opens with its FloorEnter taunt instead)_ Kiln brick and cages. The orc keeps his longest prisoners here: Grisel Thorn's crew, taken first in the spring and turned the furthest.
 
-**Narrator:** _(RoomEnter room 11)_ The cages hold Grisel Thorn's crew, taken first in the spring and nearly gone: grey to the eyes and past speaking. A few days more and they would be running with the cinders.
+**Narrator:** _(RoomEnter room 2)_ The cages hold Grisel Thorn's crew, taken first in the spring and nearly gone: grey to the eyes and past speaking. A few days more and they would be running with the cinders.
 
-**Narrator:** _(RoomEnter room 11, not if grisel_forgiven)_ Grisel Thorn lies dead by the cage door, the orc's keys still on her belt. To save herself she kept her own crew caged for him, and the moment you reached this floor, he had his iron cut her down.
+**Narrator:** _(RoomEnter room 2, not if grisel_forgiven)_ Grisel Thorn lies dead by the cage door, the orc's keys still on her belt. To save herself she kept her own crew caged for him, and the moment you reached this floor, he had his iron cut her down.
 
 ### Grisel Thorn _(needs grisel_forgiven)_
 
@@ -546,17 +546,19 @@ _Quest: Grisel's Crew (Escort): Bring Grisel Thorn down to the stairs alive, pas
 
 ## Floor 13: The Mould Room
 
-_Mood: cold steel plate, white lamps, shelves of moulds_
+_Mood: cold steel plate, white lamps, shelves of moulds, a green ring humming_
 
-_Objective: none in the frame; the shipped seed generates jailbreak_
+_Objective: portalgenerator in the frame; the shipped seed generates portalgenerator_
 
-**Story beat:** cast_ulf shows off his moulds and they are clue_moulds: patterns for the crushing walls, the spike beds, the iron minions, and the Herald's own mould, larger. He finally sees what he has been making and wants every mould broken. fighter_oskar admits he knew all along and kept quiet because the Herald threatened the old man; viewer_foehammer wants the Herald's mould smashed and will do it himself.
+**Story beat:** cast_ulf shows off his moulds and they are clue_moulds: patterns for the crushing walls, the spike beds, the iron minions, and the Herald's own mould, larger. He finally sees what he has been making and wants every mould broken. fighter_oskar admits he knew all along and kept quiet because the Herald threatened the old man; viewer_foehammer wants the Herald's mould smashed and will do it himself. Among the things cast from Ulf's moulds is the frame of the Herald's door-engine, the portal generator his reinforcements have come through all along; it has run wild since the Casting Hall was wrecked and throws green portals across the floor, and the party pulls its regulators and breaks it to open the stair.
 
 **Narrator:** _(floor intro; not played: the floor opens with its FloorEnter taunt instead)_ Cold plate, white lamps, and shelf upon shelf of moulds packed in casting sand. This is where Old Ulf keeps his patterns, and he is proud of every one.
 
-**Narrator:** _(RoomEnter room 4)_ Up close, the moulds on these shelves show what they are for: the plates of a crushing wall, the points of a spike bed, the limbs of the iron brutes.
+**Narrator:** _(RoomEnter room 3)_ Up close, the moulds on these shelves show what they are for: the plates of a crushing wall, the points of a spike bed, the limbs of the iron brutes.
 
 **Narrator:** _(RoomEnter room 2)_ By the stair stands the biggest mould in the works, taller than two men: the orc's own shape, larger than the body you killed at the gate. This is where he was poured again.
+
+**Narrator:** _(RoomEnter room 1)_ An iron frame stands in the middle of the floor, ringed in sickly green fire that spits and gutters. Its plates carry Old Ulf's casting marks. This is the Herald's door-engine, and it is running wild.
 
 ### Old Ulf
 
@@ -606,11 +608,15 @@ _Quest: The Good Ones (Investigate): Bring Old Ulf three casting moulds from the
 
 ### Floor taunts
 
-**Morg Ashtusk:** _(FloorEnter, jailbreak)_ More of the town in my cages, hirelings, and my old founder minding his shelves next door. Free them if you like. He won't look up; he never does.
+**Morg Ashtusk:** _(FloorEnter, portalgenerator)_ Mind the green lights, hirelings. My door-engine has spat and bucked since you tore through my Casting Hall, and it drops whoever walks in wherever it bloody likes. My old founder won't look up; he never does.
+
+**Morg Ashtusk:** _(RegulatorPulled, portalgenerator)_ Pull away, then, you bloody tinkers. My founder cast every one of those regulators, and he never once asked what they held back.
+
+**Morg Ashtusk:** _(PortalJump, portalgenerator)_ Spat out the far side of my floor! That engine has thrown my packs up the drains since spring, hirelings. It'll throw you about for nothing.
+
+**Morg Ashtusk:** _(GeneratorBroken, portalgenerator)_ Smashed my bloody door-engine, hirelings? Then ask my founder's lad why he kept his mouth shut while the old man poured it. I said I'd break the old man's neck if he talked. Down you go.
 
 **Morg Ashtusk:** _(Descend)_ So now you've seen my shelves, hirelings: the walls, the spikes, the iron, all mine. My founder poured every one with his bad eyes, and the big mould by the stair is me.
-
-**Morg Ashtusk:** _(AllFreed, jailbreak)_ So my cages stand empty. Now ask my founder's lad why he kept his bloody mouth shut while the old man poured my iron. I said I'd break the old man's neck if the lad talked.
 
 ### Hordes
 
@@ -1184,6 +1190,18 @@ _Mood: the last great drain, braziers, the orc again_
 
 **Morg Ashtusk:** _(RitualDone, ritual)_ Finished, then. One woman at one shrine, and it took all of you to guard her. Your god is still starving, hirelings.
 
+**Morg Ashtusk:** _(RegulatorPulled, portalgenerator)_ One regulator off, hirelings. Pull them all if you like. My door-engine has run wild since the Casting Hall was wrecked, and it answers to nobody now.
+
+**Morg Ashtusk:** _(RegulatorPulled, portalgenerator)_ Careful with my regulators. That engine brought every one of my packs up through the drains, and it bloody well bites back.
+
+**Morg Ashtusk:** _(GeneratorBroken, portalgenerator)_ My door-engine! Cast in Ulf's own moulds, and you broke it like a pot. Take the stairs, hirelings. That was one door of mine; there are more below.
+
+**Morg Ashtusk:** _(GeneratorBroken, portalgenerator)_ Broken. Bloody broken. Go on down, then. This engine was one door of mine, and the rest are waiting further down.
+
+**Morg Ashtusk:** _(PortalJump, portalgenerator)_ Lost your footing, hirelings? My engine throws what it likes wherever it likes. Today it threw you.
+
+**Morg Ashtusk:** _(PortalJump, portalgenerator)_ Through the wild door and out somewhere worse. Even my own packs won't stand near that thing.
+
 **Morg Ashtusk:** _(ObjectiveDone)_ Done, and done badly, but done. Go on down. The next floor is worse; I set its traps myself.
 
 **Morg Ashtusk:** _(ObjectiveDone)_ Fine. Take the stairs. One more floor of mine behind you. Every one below is mine too, hirelings, and so is the last drain.
@@ -1245,6 +1263,38 @@ _Mood: the last great drain, braziers, the orc again_
 **Morg Ashtusk:** _(MemberDowned, needs wake_gorm)_ One down. You asked your god for his strength, and he's half awake for it. Ask again, hirelings. The more he wakes, the nearer my master comes.
 
 **Morg Ashtusk:** _(MemberDowned, needs let_him_dream)_ One down. You told your god to sleep through this, and he is. Nobody is coming to help you.
+
+**Morg Ashtusk:** _(RideStart)_ My ore line, hirelings. That cart hauled slag at a penny a ton. You're worth less, and you'll go out the same way.
+
+**Morg Ashtusk:** _(RideStart)_ Ride, then. My cinder crews push carts down that line all day, and not one of them looks where it's going.
+
+**Morg Ashtusk:** _(RideStart)_ Hold on tight, hirelings. I lose a cart a week down there, and I've never once sent anyone to look for it.
+
+**Morg Ashtusk:** _(RideStart, not if grisel_forgiven)_ Grisel's lying by my first cage, hirelings, with my keys still on her belt. Mind you don't run her over twice.
+
+**Morg Ashtusk:** _(RolledOver)_ Under the wheels. Should have stayed in the cart, hireling. The cart was the one thing down here I gave you for free.
+
+**Morg Ashtusk:** _(RolledOver)_ Flat on my rails. My crews will scrape you off at the end of the shift, and dock themselves the time.
+
+**Morg Ashtusk:** _(RolledOver)_ That's what the bell was for, you stupid bugger. My carts don't stop. They never bloody stop.
+
+**Morg Ashtusk:** _(CartWrecked)_ There goes the warden cart. Good iron, that was. I'll take it out of your wages, if you live to draw any.
+
+**Morg Ashtusk:** _(CartWrecked)_ Wrecked. Walk the rest, hirelings, and listen for the bell. It rings for you now.
+
+**Morg Ashtusk:** _(SlagDerailed)_ That was my cart and my crew, and neither cost me a penny. Throw all you like. I've a yard full of both.
+
+**Morg Ashtusk:** _(SlagDerailed)_ Off the rails and into the slag. Bloody vandals. The next cart is heavier.
+
+**Morg Ashtusk:** _(SlagDerailed)_ Break my brake shoes, then. I buy them by the cartload, hirelings, and I pay the smith in cinders.
+
+**Morg Ashtusk:** _(GolemEntrance)_ Thought the last cage was the end of it? I keep something in my kiln wall for hirelings who get this far.
+
+**Morg Ashtusk:** _(GolemEntrance)_ One stop from my stair, hirelings. Very good. Now outrun what I built to haul the heavy loads.
+
+**Morg Ashtusk:** _(BufferSmashed)_ Through my buffer and off my line. Fine. Take your grey little crew home. I'll send the town the bill for the buffer.
+
+**Morg Ashtusk:** _(BufferSmashed)_ You broke my line from one end to the other, hirelings. Bloody expensive. I'll be waiting where the rails don't reach.
 
 ### Merchant (Master Oswin Pellet)
 

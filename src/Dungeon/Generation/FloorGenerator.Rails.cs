@@ -159,9 +159,9 @@ public static partial class FloorGenerator
         return -1;
     }
 
-    /// <summary>A room the cart may stop in: never the arena, a vault (the safe room and the jail are vaults), the jail or the shrine room.</summary>
+    /// <summary>A room the cart may stop in: never the arena, a vault (the safe room and the jail are vaults), the jail, the shrine room or the generator's.</summary>
     private static bool RailRoleOk(FloorLayout layout, Room r)
-        => r != layout.BossArena && layout.Vaults.All(v => v.Room != r) && r != layout.Objective?.JailRoom && r != layout.Objective?.ShrineRoom
+        => r != layout.BossArena && layout.Vaults.All(v => v.Room != r) && r != layout.Objective?.JailRoom && r != layout.Objective?.ShrineRoom && r != layout.Objective?.GeneratorRoom
            && (layout.SafeRoom < 0 || layout.Rooms[layout.SafeRoom] != r);
 
     /// <summary>The side of travel the enemy lane runs on: outward, for a line going round the circle in <paramref name="sign"/>'s sense.</summary>
@@ -323,6 +323,7 @@ public static partial class FloorGenerator
         {
             if (o.PrisonerCells.Contains(p) || o.ExtraKeyCells.Contains(p) || o.Altar == p || o.BreachLevers.Any(b => b.Lever == p) || o.Plaques.Any(q => q.Cell == p)) return false;
             if (o.Puzzle is { } pz && (pz.Levers.Contains(p) || pz.Gates.Contains(p))) return false;
+            if (o.Generator == p || o.Regulators.Contains(p)) return false;
         }
         return true;
     }

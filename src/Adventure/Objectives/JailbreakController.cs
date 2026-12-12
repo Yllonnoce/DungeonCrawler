@@ -295,9 +295,9 @@ public partial class JailbreakController : ObjectiveController, IPrisonerHost
         return dto;
     }
 
-    public override void Restore(ObjectiveStateDto dto)
+    protected override void RestoreState(ObjectiveStateDto dto)
     {
-        base.Restore(dto);
+        base.RestoreState(dto);
         foreach (var npc in _prisoners)
         {
             if (dto.FreedNpcs.Contains(npc.Id)) { _state[npc] = PrisonerState.Freed; npc.Freed = true; npc.Jailed = false; npc.Captured = false; if (!npc.Escorting) npc.StartFollowing(); }
@@ -311,9 +311,9 @@ public partial class JailbreakController : ObjectiveController, IPrisonerHost
     /// A client's copy of where each prisoner stands (the HUD's count reads it): the flags only, never the follow, which is
     /// the server's (the NPC's pose and Escorting come in the snapshot). A capture in progress keeps the snapshot's Captured.
     /// </summary>
-    public override void ApplyNet(ObjectiveStateDto dto)
+    protected override void ApplyNetState(ObjectiveStateDto dto)
     {
-        base.Restore(dto);
+        base.RestoreState(dto);
         foreach (var npc in _prisoners)
             _state[npc] = dto.FreedNpcs.Contains(npc.Id) ? PrisonerState.Freed
                 : dto.JailedNpcs.Contains(npc.Id) ? PrisonerState.Jailed

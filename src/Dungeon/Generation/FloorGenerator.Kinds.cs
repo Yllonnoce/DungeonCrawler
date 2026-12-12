@@ -321,7 +321,7 @@ public static partial class FloorGenerator
         for (var attempt = 0; attempt < 120 && dug < want; attempt++)
         {
             var room = layout.Rooms[rng.Next(layout.Rooms.Count)];
-            if (room == layout.BossArena || room == safe || room == layout.Objective?.JailRoom || room == layout.Objective?.ShrineRoom) continue;
+            if (room == layout.BossArena || room == safe || room == layout.Objective?.JailRoom || room == layout.Objective?.ShrineRoom || room == layout.Objective?.GeneratorRoom) continue;
             if (layout.Vaults.Any(v => v.Room == room) || layout.SecretRooms.Any(s => s.Room == room)) continue;
             var d = Dirs4[rng.Next(4)];
             var c = d.X != 0
@@ -366,7 +366,7 @@ public static partial class FloorGenerator
     {
         var upRoom = layout.RoomAt(layout.UpStairs);
         var downRoom = layout.RoomAt(layout.DownStairs);
-        var candidates = layout.Rooms.Where(r => r != upRoom && r != downRoom && r != layout.BossArena && r.W >= 4 && r.H >= 4 && layout.LevelOf(r.Center) == 0
+        var candidates = layout.Rooms.Where(r => r != upRoom && r != downRoom && r != layout.BossArena && r != layout.Objective?.GeneratorRoom && r.W >= 4 && r.H >= 4 && layout.LevelOf(r.Center) == 0
             && layout.Vaults.All(v => v.Room != r) && layout.Ledges.All(l => l.Room != r) && layout.Cellars.All(c => c.Room != r) && layout.StructureAt(r) == null).ToList();
         Shuffle(rng, candidates);
         var flooded = 0;
@@ -403,7 +403,7 @@ public static partial class FloorGenerator
         }
         if (spec.FireCount <= 0) return;
         var upRoom = layout.RoomAt(layout.UpStairs);
-        var rooms = layout.Rooms.Where(r => r != upRoom && r != layout.BossArena && r.W >= 4 && r.H >= 4 && layout.Vaults.All(v => v.Room != r)).ToList();
+        var rooms = layout.Rooms.Where(r => r != upRoom && r != layout.BossArena && r != layout.Objective?.GeneratorRoom && r.W >= 4 && r.H >= 4 && layout.Vaults.All(v => v.Room != r)).ToList();
         Shuffle(rng, rooms);
         var pool = new List<GridPos>();
         foreach (var room in rooms)

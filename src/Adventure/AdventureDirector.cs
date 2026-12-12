@@ -909,8 +909,8 @@ public partial class AdventureDirector : Node
     private void OnObjectiveEvent(FloorObjectiveKind kind, Objectives.ObjectiveTrigger trigger, string? arg)
     {
         _lastObjectiveActivity = Game.Instance.PlaySeconds;
-        var urgent = trigger is Objectives.ObjectiveTrigger.ObjectiveDone or Objectives.ObjectiveTrigger.AllFreed or Objectives.ObjectiveTrigger.RitualDone or Objectives.ObjectiveTrigger.VaultOpened;
-        if (trigger == Objectives.ObjectiveTrigger.ObjectiveDone && kind is FloorObjectiveKind.Jailbreak or FloorObjectiveKind.Ritual or FloorObjectiveKind.ShiftingVault) return; // its own last word (AllFreed, RitualDone, VaultOpened) was just said
+        var urgent = trigger is Objectives.ObjectiveTrigger.ObjectiveDone or Objectives.ObjectiveTrigger.AllFreed or Objectives.ObjectiveTrigger.RitualDone or Objectives.ObjectiveTrigger.VaultOpened or Objectives.ObjectiveTrigger.GeneratorBroken;
+        if (trigger == Objectives.ObjectiveTrigger.ObjectiveDone && kind is FloorObjectiveKind.Jailbreak or FloorObjectiveKind.Ritual or FloorObjectiveKind.ShiftingVault or FloorObjectiveKind.PortalGenerator) return; // its own last word (AllFreed, RitualDone, VaultOpened, GeneratorBroken) was just said
         Taunt(Objectives.TauntTriggers.From(trigger), kind, arg, urgent);
     }
 

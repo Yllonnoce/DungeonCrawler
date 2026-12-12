@@ -83,7 +83,7 @@ public partial class PortalSpawner : Node
 
     /// <summary>
     /// Every silence, in order: the setting, --no-portals, an empty roster (when <paramref name="rosterCounts"/>: the stop siege has its
-    /// own roster, plan 16 Ruling 5), a dead tier boss, an active ritual. One list for both modes, so a silence added here reaches both.
+    /// own roster, plan 16 Ruling 5), a dead tier boss, an active ritual, this floor's portal generator broken. One list for both modes, so a silence added here reaches both.
     /// </summary>
     private (bool Silent, string Why) Silence(bool rosterCounts)
     {
@@ -94,8 +94,16 @@ public partial class PortalSpawner : Node
             : rosterCounts && _enemyIds.Count == 0 ? (true, "no creatures in the roster")
             : bossDead ? (true, $"the boss of floor {bossFloor} is dead")
             : Objectives.ObjectiveController.Instance is Objectives.RitualController { Active: true } ? (true, "the ritual's breaches are enough")
+            : Generator is { Completed: true } ? (true, "the generator is broken")
             : (false, "");
     }
+
+    /// <summary>This floor's portal generator objective, broken or running; null on any other floor.</summary>
+    private Objectives.PortalGeneratorController? Generator
+        => Objectives.ObjectiveController.Instance is Objectives.PortalGeneratorController g && IsInstanceValid(g) && g.Floor == _floor ? g : null;
+
+    /// <summary>The regulators still holding while this floor's portal generator runs (it quickens the portals); null when none runs.</summary>
+    private int? GeneratorHolding => Generator is { Running: true } g ? g.Holding : null;
 
     public override void _PhysicsProcess(double delta)
     {
@@ -111,7 +119,8 @@ public partial class PortalSpawner : Node
         TickSiege(dt, main); // plan 16: the stop siege's waves and the stragglers of an ended one
         if (Silenced || SiegeStop >= 1) return; // a siege pauses the floor-wide pressure (spec Ruling 6): its clock and timer keep their values
         PressureSeconds += dt;
-        var grace = PortalRules.Grace(Intensity, Run.ClauseRules.Active.ExpeditedRank); // Expedited Delivery: 45 s, and the ramp halves per rank
+        var holding = GeneratorHolding;
+        var grace = PortalRules.Paced(PortalRules.Grace(Intensity, Run.ClauseRules.Active.ExpeditedRank), 0f, holding).Grace; // Expedited Delivery: 45 s, and the ramp halves per rank; a running generator: 30 s at most
         if (PressureSeconds < grace) return;
         _timer -= dt;
         if (_timer > 0f) return;
@@ -120,7 +129,7 @@ public partial class PortalSpawner : Node
         if (main.Exploration == null || party.Count == 0) { _timer = 5f; return; }
         var site = PortalRules.ChooseSite(_layout, main.Exploration.Seen, party, _rng);
         if (site == null) { _timer = 5f; return; }
-        _timer = PortalRules.Interval(PressureSeconds - grace, Intensity, Run.ClauseRules.Active.ExpeditedRank);
+        _timer = PortalRules.Paced(grace, PortalRules.Interval(PressureSeconds - grace, Intensity, Run.ClauseRules.Active.ExpeditedRank), holding).Interval; // a running generator: quicker, the more regulators hold
         Open(site.Value.Room, site.Value.Cell, PortalRules.GroupSize(PressureSeconds - grace, Intensity, _rng), main);
     }
 
@@ -179,6 +188,16 @@ public partial class PortalSpawner : Node
 
     /// <summary>The rift itself: a glowing ring, a violet light and a spray of sparks that fade after a few seconds. Clients show it on the server's word.</summary>
     public void ShowPortal(Vector3 at)
+        => BuildPortal(at, new Color(0.55f, 0.2f, 0.9f), new Color(0.6f, 0.25f, 1f), new Color(0.65f, 0.3f, 1f), new Color(0.8f, 0.5f, 1f, 0.7f), 4.0f, flicker: false);
+
+    /// <summary>
+    /// A rift of another colour, held <paramref name="holdSeconds"/> between opening and closing, its light flickering so it never reads
+    /// as the villain's steady violet (the portal generator's wild portals). Returns the portal's root, so its owner can close it early.
+    /// </summary>
+    public Node3D ShowPortal(Vector3 at, Color color, float holdSeconds)
+        => BuildPortal(at, color, color.Lightened(0.1f), color, new Color(color.Lightened(0.4f), 0.7f), Math.Max(0f, holdSeconds), flicker: true);
+
+    private Node3D BuildPortal(Vector3 at, Color albedo, Color emission, Color lightColor, Color sparkColor, float holdSeconds, bool flicker)
     {
         var parent = GetParent();
         var root = new Node3D { Name = $"Portal{Waves}" };
@@ -187,25 +206,33 @@ public partial class PortalSpawner : Node
         var ring = new MeshInstance3D
         {
             Mesh = new TorusMesh { InnerRadius = 0.75f, OuterRadius = 1.0f },
-            MaterialOverride = new StandardMaterial3D { AlbedoColor = new Color(0.55f, 0.2f, 0.9f), EmissionEnabled = true, Emission = new Color(0.6f, 0.25f, 1f), EmissionEnergyMultiplier = 3f, ShadingMode = BaseMaterial3D.ShadingModeEnum.Unshaded },
+            MaterialOverride = new StandardMaterial3D { AlbedoColor = albedo, EmissionEnabled = true, Emission = emission, EmissionEnergyMultiplier = 3f, ShadingMode = BaseMaterial3D.ShadingModeEnum.Unshaded },
             RotationDegrees = new Vector3(90f, 0, 0),
         };
         root.AddChild(ring);
-        root.AddChild(new OmniLight3D { LightColor = new Color(0.65f, 0.3f, 1f), LightEnergy = 3.5f, OmniRange = 7f, ShadowEnabled = false });
+        var light = new OmniLight3D { LightColor = lightColor, LightEnergy = 3.5f, OmniRange = 7f, ShadowEnabled = false };
+        root.AddChild(light);
+        if (flicker)
+        {   // an unsteady sputter, never a pulse: uneven steps between dim and bright, round and round until the portal goes
+            var sputter = light.CreateTween().SetLoops();
+            foreach (var (energy, seconds) in new[] { (1.4f, 0.07f), (4.2f, 0.11f), (2.2f, 0.05f), (3.8f, 0.16f), (0.9f, 0.06f), (3.5f, 0.21f) })
+                sputter.TweenProperty(light, "light_energy", energy, seconds);
+        }
         var sparks = new GpuParticles3D
         {
             Amount = 70, Lifetime = 1.2, Emitting = true,
             ProcessMaterial = new ParticleProcessMaterial { Direction = Vector3.Up, Spread = 180f, InitialVelocityMin = 0.5f, InitialVelocityMax = 2.5f, Gravity = Vector3.Zero, ScaleMin = 0.12f, ScaleMax = 0.35f, EmissionShape = ParticleProcessMaterial.EmissionShapeEnum.Ring, EmissionRingRadius = 0.9f, EmissionRingInnerRadius = 0.6f, EmissionRingHeight = 0.1f, EmissionRingAxis = Vector3.Up },
             DrawPass1 = new QuadMesh { Size = new Vector2(0.3f, 0.3f) },
-            MaterialOverride = new StandardMaterial3D { AlbedoColor = new Color(0.8f, 0.5f, 1f, 0.7f), AlbedoTexture = Dungeon.Props.Fire.Puff(), Transparency = BaseMaterial3D.TransparencyEnum.Alpha, BillboardMode = BaseMaterial3D.BillboardModeEnum.Particles, ShadingMode = BaseMaterial3D.ShadingModeEnum.Unshaded },
+            MaterialOverride = new StandardMaterial3D { AlbedoColor = sparkColor, AlbedoTexture = Dungeon.Props.Fire.Puff(), Transparency = BaseMaterial3D.TransparencyEnum.Alpha, BillboardMode = BaseMaterial3D.BillboardModeEnum.Particles, ShadingMode = BaseMaterial3D.ShadingModeEnum.Unshaded },
         };
         root.AddChild(sparks);
         Audio.Synth.PlayAt(parent, Audio.Synth.Rumble(), at + Vector3.Up, -4f);
         root.Scale = Vector3.One * 0.05f;
         var tween = root.CreateTween();
         tween.TweenProperty(root, "scale", Vector3.One, 0.6f).SetTrans(Tween.TransitionType.Back).SetEase(Tween.EaseType.Out);
-        tween.TweenInterval(4.0f);
+        tween.TweenInterval(holdSeconds);
         tween.TweenProperty(root, "scale", Vector3.One * 0.05f, 0.7f).SetTrans(Tween.TransitionType.Sine).SetEase(Tween.EaseType.In);
         tween.TweenCallback(Callable.From(() => { if (IsInstanceValid(root)) root.QueueFree(); }));
+        return root;
     }
 }

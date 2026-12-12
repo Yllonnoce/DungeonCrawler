@@ -50,6 +50,10 @@ public static class NetRefs
     public static string Keyring => $"{KeyringKind}:0";
     /// <summary>The party's cart (there is one).</summary>
     public static string Cart => $"{CartKind}:0";
+    /// <summary>The portal generator objective's machine (there is one), told "struck", "unshielded" and "broken".</summary>
+    public const string GeneratorKind = "generator";
+    /// <summary>The portal generator (there is one): "generator:0", the id a ref needs to parse.</summary>
+    public static string Generator => $"{GeneratorKind}:0";
     /// <summary>
     /// A cart's wire name: the party's own cart (the one the rail controller rides) is <see cref="Cart"/>; a stop's spare (<paramref name="spareStop"/>
     /// its stop, −1 for none), parked or running after the train as a chaser, is <see cref="Spare"/>; any other cart (a runaway wagon, a slag cart) has none.

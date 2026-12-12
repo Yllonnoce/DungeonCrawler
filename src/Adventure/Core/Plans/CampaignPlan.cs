@@ -174,7 +174,7 @@ public sealed class FloorOutline
     [AiNotNull] public string? Theme { get; set; }
     [AiDescription("The floor's shape: one of the layout ids listed (standard, labyrinth, ring, mine, flooded, burning), or null for the game's own deal. Boss floors take standard, ring, flooded or burning only.")]
     [AiNotNull] public string? Layout { get; set; }
-    [AiDescription("What the floor asks beyond the stairs: one of the objective ids listed (jailbreak, toxic, ritual, shiftingvault), or null for none or the game's own deal. Never floor 1 or a boss floor, never two objective floors in a row, about eight in twenty; toxic needs two heights (not labyrinth or flooded), shiftingvault not labyrinth.")]
+    [AiDescription("What the floor asks beyond the stairs: one of the objective ids listed (jailbreak, toxic, ritual, shiftingvault, portalgenerator), or null for none or the game's own deal. Never floor 1 or a boss floor, never two objective floors in a row, about eight in twenty; toxic needs two heights (not labyrinth or flooded), shiftingvault and portalgenerator not labyrinth.")]
     [AiNotNull] public string? Objective { get; set; }
     public SpecOverrides SpecOverrides { get; set; } = new();
 }
@@ -182,9 +182,9 @@ public sealed class FloorOutline
 /// <summary>One thing the antagonist says when something happens. Coarse by default; the clean twin is used when cursing is off or a voice provider refuses the words.</summary>
 public sealed class TauntPlan
 {
-    [AiDescription("When it is said: FloorEnter, Capture, Freed, AllFreed, GasThickens, GasLethal, WrongLever, GateShift, VaultOpened, RitualStart, RitualistDown, WaveBreak, RitualDone, ObjectiveDone, Idle, MemberDowned, PartyWiped, Descend, Reinforcements, Crushed, EliteSlain, ShrineUsed, MimicSprung, AllyDead, AllyLeft, Gamble.")]
+    [AiDescription("When it is said: FloorEnter, Capture, Freed, AllFreed, GasThickens, GasLethal, WrongLever, GateShift, VaultOpened, RitualStart, RitualistDown, WaveBreak, RitualDone, ObjectiveDone, Idle, RegulatorPulled, GeneratorBroken, PortalJump, MemberDowned, PartyWiped, Descend, Reinforcements, Crushed, EliteSlain, ShrineUsed, MimicSprung, AllyDead, AllyLeft, Gamble.")]
     public string Trigger { get; set; } = "";
-    [AiDescription("The objective kind the line belongs to (jailbreak, toxic, ritual, shiftingvault) or null for any floor; FloorEnter lines should name one.")]
+    [AiDescription("The objective kind the line belongs to (jailbreak, toxic, ritual, shiftingvault, portalgenerator) or null for any floor; FloorEnter lines should name one.")]
     [AiNotNull] public string? Objective { get; set; }
     [AiDescription("What the antagonist says, in their own voice, at most 220 characters; may curse. Tokens {party}, {floor} and {prisoner} are filled in.")]
     public Line Line { get; set; } = new();

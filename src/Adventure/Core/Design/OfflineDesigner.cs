@@ -101,7 +101,7 @@ public static class OfflineDesigner
         plan.Antagonist.Persona = new Voice.Persona { VoiceStyle = "the master of the dungeon: a cracked, theatrical tyrant who finds the party hilarious", DefaultDelivery = "mocking" };
         for (var f = 1; f <= TierRules.FinalFloor; f++)
         {
-            var objective = FloorObjectives.Pick(gameSeed, f);
+            var objective = FloorObjectives.Pick(gameSeed, f, FloorObjectives.CurrentDeal); // an outline is written for a run begun now
             plan.Floors.Add(new FloorOutline { Floor = f, Theme = themes == null ? null : ThemeProfile.Pick(themes, TierRules.TierIndex(f), gameSeed, f)?.Id, Layout = LayoutKinds.Id(LayoutKinds.Pick(gameSeed, f)), Objective = objective == FloorObjectiveKind.None ? null : FloorObjectives.Id(objective) });
         }
         plan.Cast.Add(new CastMember
@@ -273,7 +273,7 @@ public static class OfflineDesigner
         {
             var hasAlarm = plan.Collectives.Any(c => c.Goal.Kind == GoalKind.Alarm);
             var n = 0;
-            foreach (var nestRoom in menu.NestRooms.Where(r => !r.IsStart && !r.IsVault && !r.IsSafeRoom && !r.IsArena && !r.IsShrine).OrderBy(r => r.HopsFromStart))
+            foreach (var nestRoom in menu.NestRooms.Where(r => !r.IsStart && !r.IsVault && !r.IsSafeRoom && !r.IsArena && !r.IsShrine && !r.IsGenerator).OrderBy(r => r.HopsFromStart))
             {
                 if (n >= PlanValidator.MaxHordes) break;
                 n++;
@@ -342,8 +342,9 @@ public static class OfflineDesigner
     /// <summary>One NPC who offers a quest the floor can actually support, with a four-node dialogue script.</summary>
     private static void AddNpcQuest(Random rng, FloorMenu menu, FloorPlan plan, List<RoomInfo> candidates, HashSet<int> used, int tier, Func<int, string> roomName)
     {
-        var npcRoom = candidates.Where(r => !used.Contains(r.Index) && !r.IsExit).OrderBy(_ => rng.Next()).FirstOrDefault()
-                      ?? candidates.Where(r => !r.IsExit).OrderBy(_ => rng.Next()).FirstOrDefault();
+        // never the portal generator's room: it is the objective's (its enemies may still guard it)
+        var npcRoom = candidates.Where(r => !used.Contains(r.Index) && !r.IsExit && !r.IsGenerator).OrderBy(_ => rng.Next()).FirstOrDefault()
+                      ?? candidates.Where(r => !r.IsExit && !r.IsGenerator).OrderBy(_ => rng.Next()).FirstOrDefault();
         if (npcRoom == null) return;
         var npcId = "npc1";
         var name = Pick(rng, NpcNames[tier]);

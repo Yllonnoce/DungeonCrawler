@@ -732,7 +732,7 @@ public static partial class FloorGenerator
         var upRoom = layout.RoomAt(layout.UpStairs);
         var downRoom = layout.RoomAt(layout.DownStairs);
         var candidates = layout.Rooms.Where(r => r != upRoom && r != downRoom && r != layout.BossArena && r != layout.Objective?.ShrineRoom && r != layout.Objective?.JailRoom
-            && Math.Min(r.W, r.H) >= 6
+            && r != layout.Objective?.GeneratorRoom && Math.Min(r.W, r.H) >= 6
             && layout.Vaults.All(v => v.Room != r) && layout.Ledges.All(l => l.Room != r) && layout.Cellars.All(c => c.Room != r)).ToList();
         Shuffle(rng, candidates);
         // each floor deals its kinds in a fresh order, so no kind hogs the big rooms
@@ -910,7 +910,7 @@ public static partial class FloorGenerator
         // a room the floor already had and sealed as the safe room is shuffled with the rest and skipped after, so sealing
         // it does not reshuffle where the breaches go (a carved one was never a candidate: it stays out of the shuffle)
         var safe = layout.SafeRoom >= 0 && !layout.SafeRoomCarved ? layout.Rooms[layout.SafeRoom] : null;
-        var rooms = layout.Rooms.Where(r => r != upRoom && r != downRoom && r != layout.BossArena && r.W >= 4 && r.H >= 4
+        var rooms = layout.Rooms.Where(r => r != upRoom && r != downRoom && r != layout.BossArena && r != layout.Objective?.GeneratorRoom && r.W >= 4 && r.H >= 4
             && layout.Vaults.All(v => v.Room != r || r == safe) && layout.Cellars.All(c => c.Room != r)).ToList();
         Shuffle(rng, rooms);
         rooms.Remove(safe!);
@@ -977,7 +977,7 @@ public static partial class FloorGenerator
         var upRoom = layout.RoomAt(layout.UpStairs);
         var downRoom = layout.RoomAt(layout.DownStairs);
         // ground level only: the bed is sunk half a metre, which an upper room's plinth has no room for
-        var candidates = layout.Rooms.Where(r => r != upRoom && r != downRoom && r != layout.BossArena && r != layout.Objective?.ShrineRoom && r != layout.Objective?.JailRoom && r.W >= 5 && r.H >= 5 && layout.LevelOf(r.Center) == 0
+        var candidates = layout.Rooms.Where(r => r != upRoom && r != downRoom && r != layout.BossArena && r != layout.Objective?.ShrineRoom && r != layout.Objective?.JailRoom && r != layout.Objective?.GeneratorRoom && r.W >= 5 && r.H >= 5 && layout.LevelOf(r.Center) == 0
             && layout.Vaults.All(v => v.Room != r) && layout.Ledges.All(l => l.Room != r) && layout.Cellars.All(c => c.Room != r) && layout.StructureAt(r) == null).ToList();
         Shuffle(rng, candidates);
         foreach (var room in candidates)

@@ -82,6 +82,8 @@ public partial class ServerWorld : Node
         bus.AmbushSprung += i => Broadcast(new AmbushSprungEvt(i));
         bus.HazardPhase += OnHazardPhase;
         bus.PortalOpened += at => Broadcast(new PortalOpenedEvt(at.X, at.Y, at.Z));
+        bus.WildPortalOpened += (id, at, seconds) => Broadcast(new WildPortalOpenedEvt(id, at.X, at.Y, at.Z, seconds));
+        bus.WildJump += (member, from, to) => Broadcast(new WildJumpEvt(member, from.X, from.Y, from.Z, to.X, to.Y, to.Z));
         bus.RemoteShake += OnRemoteShake;
     }
 
@@ -91,6 +93,20 @@ public partial class ServerWorld : Node
         if (Quiet) return;
         foreach (var slot in Registry.Online)
             if (slot.MemberIndex == member && slot.BotOwner == null) SendTo(slot.PeerId, new ShakeEvt(amplitude, seconds));
+    }
+
+    /// <summary>A line for one member's player alone (a wild portal threw them); a bot or a member nobody plays hears nothing.</summary>
+    public void TellMember(int member, string line)
+    {
+        foreach (var slot in Registry.Online)
+            if (slot.MemberIndex == member && slot.BotOwner == null && slot.PeerId > 0) SendTo(slot.PeerId, new LogMsg(new List<string> { line }));
+    }
+
+    /// <summary>The wild portals open now, each with its seconds left: a joiner or a rebuilt client sees every mouth that can throw it.</summary>
+    private void SendWildPortals(int peer)
+    {
+        if (Adventure.Objectives.ObjectiveController.Instance is not Adventure.Objectives.PortalGeneratorController { Wild: { } wild }) return;
+        foreach (var (id, at, seconds) in wild.CatchUp()) SendTo(peer, new WildPortalOpenedEvt(id, at.X, at.Y, at.Z, seconds));
     }
 
     /// <summary>Each member's round trip as its own client last reckoned it (its pings carry it): a seated thrower's lag allowance.</summary>
@@ -198,13 +214,19 @@ public partial class ServerWorld : Node
         SendTo(slot.PeerId, new ObjectiveMsg(AdventureDirector.Instance.CurrentObjective));
         SendShopSync(slot.PeerId); // a floor change: the floor is built on both ends now (a join is sent in OnPlayerReady)
         if (Adventure.Objectives.ObjectiveController.Instance is { } objective) SendTo(slot.PeerId, new ObjectiveStateMsg(objective.Capture()));
+        SendWildPortals(slot.PeerId); // they travel as one-off events: a client that built the floor since has none of the open ones
         SendTo(slot.PeerId, FloorClockNow()); // the floor ran on while it built: the pair in its FloorChange is old, this one is not
         SendPropState(slot.PeerId); // the props as they stand now (a revisit's cages, keys and gates at once, not at the next prop check)
         Dungeon.Rails.RailNet.Instance?.SendRailCatchUp(slot.PeerId); // the carts as they roll, the seats taken while it built (the crew in their wagons), the leaps in the air
         SendWorldChecks(slot.PeerId); // what changed while it built (an item taken, a creature spawned) is put right now, not at the next check
     }
 
-    private static string FloorObjectiveId(Main main) => Dungeon.Generation.FloorObjectives.Id(main.Builder.Layout?.Objective?.Kind ?? Dungeon.Generation.FloorObjectiveKind.None);
+    /// <summary>
+    /// The objective the floor was DEALT, not the one its layout kept: a client builds from the same spec only with the same kind, and an
+    /// objective that could not be seated (a cramped flooded or mine floor's portal generator) shaped the floor before it gave up, so a
+    /// client told "none" would build another floor. What runs on either end is the layout's (<c>Layout.Objective</c>), never this.
+    /// </summary>
+    private static string FloorObjectiveId(Main main) => Dungeon.Generation.FloorObjectives.Id(main.Builder.Layout != null ? main.Builder.DealtObjective : Dungeon.Generation.FloorObjectiveKind.None);
 
     /// <summary>
     /// Cues the acting client already played for itself, and UI noise that is nobody else's business. Death cues too:
@@ -268,6 +290,7 @@ public partial class ServerWorld : Node
             Mode = game.Adventure.Mode, Campaign = game.Adventure.Campaign, FloorPlans = game.Adventure.FloorPlans,
             Quests = game.Adventure.Quests, AiStoppedReason = game.Adventure.AiStoppedReason,
             Clauses = game.Adventure.Clauses, Run = game.Adventure.Run, DailyDate = game.Adventure.DailyDate, UnlockedMerchantLines = game.Adventure.UnlockedMerchantLines, // run-structure: the contract and the stall's lines ride in the Welcome
+            ObjectiveDeal = game.Adventure.ObjectiveDeal, // the run's deal (a client never deals: it builds the kind FloorObjective names)
         };
         var snapshot = main.BuildSnapshotFor.TryGetValue(floor, out var s) ? s : main.Party.Snapshot();
         var objective = AdventureDirector.Instance?.CurrentObjective ?? "";
@@ -376,6 +399,7 @@ public partial class ServerWorld : Node
         }
         SendCatchUp(slot.PeerId);
         if (!behind) Dungeon.Rails.RailNet.Instance?.SendRailCatchUp(slot.PeerId); // the carts as they roll, who sits where, the leaps in the air (after the join queue's own SeatMsgs)
+        if (!behind) SendWildPortals(slot.PeerId); // a joiner on this floor: every open mouth, with its seconds left
         if (!behind) SendWorldChecks(slot.PeerId); // closes the join window at once: items and creatures that changed since the Welcome
         Trace.Add($"ready:{slot.Name}");
         ResumeBotsOf(slot);
@@ -1022,12 +1046,10 @@ public partial class ServerWorld : Node
     /// <summary>Well under the socket's queued-packet limit, so the flush and the catch-up behind it always fit in one frame.</summary>
     private const int JoinQueueCap = 600;
 
-    /// <summary>Moments a joiner has no use for once they are past: the next Vitals, snapshot or swing replaces them.</summary>
-    private static bool Transient(byte kindByte) => (MsgKind)(kindByte & 0x7F) is MsgKind.Vitals or MsgKind.Sfx or MsgKind.EnemyHurt
-        or MsgKind.HitFxEvt or MsgKind.SwingEvt or MsgKind.Emote or MsgKind.ProjectileSpawned or MsgKind.ProjectileEnded or MsgKind.Bark
-        or MsgKind.FloorClock or MsgKind.CartCorrection or MsgKind.Leap; // a stale leap must not fly twice: the rail catch-up resends the ones in the air
+    /// <summary>Moments a joiner has no use for once they are past (<see cref="JoinQueueRules.Transient"/>): the next Vitals, snapshot or swing replaces them, or the catch-up on Ready says them again.</summary>
+    private static bool Transient(byte kindByte) => JoinQueueRules.Transient(JoinQueueRules.KindOf(kindByte));
 
-    private static bool FloorKind(byte kindByte) => (MsgKind)(kindByte & 0x7F) is MsgKind.FloorChangeBegin or MsgKind.FloorChange;
+    private static bool FloorKind(byte kindByte) => JoinQueueRules.FloorKind(JoinQueueRules.KindOf(kindByte));
 
     private void HoldForJoiner(int peer, byte[] bytes)
     {

@@ -65,6 +65,7 @@ namespace DungeonCrawler.Core;
 ///   --test-tick-rate    floor 1: the hammer's beat and the periodic spike cycle on the floor clock take 4.5 s of wall time at any physics rate
 ///   --test-perf[=crowd|ride|siege]  windowed only: floor 12 measured at fixed settings (VSync off, 1280x720 windowed, Haze 0.5, render scale 100 %, shadows on; in memory, never saved), lethality 1, heroes topped up each second, no gathering, no portals but =siege's, nothing culled; =crowd (the default, no ambushers): stop 4 on foot with 12 creatures sent at the party, 5 s discarded and 20 s measured; =ride: ride 1 seated with every set piece and enemy alive, from 5 s after the departure to stop 1; =siege: rc.Restore(4), the lead on the platform, stop 4's real siege hurried wave on wave (DebugSiegeNow) and measured for 20 s from the wave that fills its cap; prints [perf] {phase}: median, 1% low, worst second, worst frame, process/physics ms, draws, alloc_kb, enemies; then [perf] RESULT ok
 ///   --test-stop-trap[=siege|ambush|roll|wonback|gotaway|limits|pockets|alcove]  floor 12 (plan 16's stop trap), --builtin, lethality 1, no gathering, every hero topped up each second, every enemy but the siege's creatures, the stop guards and the stop walls' ambushers culled; =siege (the default): the load restart at stop 1 (no wave for 10 s, then 1 portal x 2, the first-wave log, the warning once, the sites' clearances, the pressure clock still), the gaps 14/28 s and the cap (wave 4 waits at 6/6), the gate lifting on the guards with siege creatures alive, the departure ending the siege with the rooted stragglers freed before stop 2, stop 2's real arrival (4 s, 2 portals 8 m apart, then 12 s), heavy (8 s), the hard cap (7/8 sends 1), a save and load (10 s), a wipe's rise (15 s, RoseAtCart) and Reinforcements 0 (off within 2 s, no portal for 20 s); =ambush: the stop-wall points (stop 1: 2, stop 2: 3, a fresh StopAmbushRules.Place's, after the unchanged corridor points), rc.Restore(1) arming nothing, ride 1 seated and the lead out at stop 1 (2 burst 1.5 s after), a save and load (sprung stays sprung: no burst over two get-outs), ride 2 seated with nobody off (3 burst 6 s after the arrival); =wonback (hijackers on, NoHijack off): at stop 2's real siege, wave 1 tags nobody and wave 2 one cinder or hound, which runs for the cart, climbs (0.8 s), glows 3 s and rolls the train back, is struck off from foot (grip 1, 2, off), the brake and the return to the stop with nothing undone, no tag for 20 s, the next hijacker struck off from the rolling cart's seat, a restore mid-climb, a wagon's hijacker riding through HijackOver and the departure, the cull never freeing a hijacker; =pockets (NoAmbush off, 30 s): every pocket's ride, lane, S, lamp and distances to the nearest stop, hard and soft span, each ride's clear and placed counts equal to AlcoveRules.ShippedCounts (4/5/5/0/0), 12 or more in all, a ride with 4; =alcove (NoAmbush off): rides 1-3 ridden with the alcove shooters (the placement and a claimed pocket, untargetable while hidden, pinned, waking at 35 m, a bolt every 1.6 s within 25 m at a seated hero, a side-on hit, gone 30 m behind and none after an arrival, a refuge never in a shooter's pocket), rides 4 and 5 read from their arming lines; prints [stoptrap] RESULT ok (variant)
+///   --test-wild-portals  floor 2 forced portalgenerator, standard, lethality 1: the wild portals open, throw the hero who walks in (companions and an escort set down beside), hold the cooldown, fizzle on a spoiled destination, land the hero beside an occupied one (d2), follow the regulators, collapse on a wipe and on the break by every regulator and eight real blows through the prop; prints [wild] RESULT ok|FAIL
 ///   --test-hair=<model>  (e.g. viewer/goddess) stands that character in front of the party, shakes it 3 s, holds it still 3 s: PASS when its hair chains swung, settled and stayed finite
 /// </summary>
 public partial class DebugTools : Node
@@ -74,6 +75,9 @@ public partial class DebugTools : Node
     private string? _screenshotPath;
     private double _after = 2.0;
     private double _quitAfter = -1;
+    /// <summary>The --quit-after limit (-1: none) and the seconds run so far on the same clock: a flow that must print its RESULT line before the process quits reads them.</summary>
+    public double QuitAfter => _quitAfter;
+    public double Elapsed => _elapsed;
     private bool _faceEnemy;
     private bool _autoAttack;
     private bool _smoke;
@@ -251,13 +255,18 @@ public partial class DebugTools : Node
     private int _skillStep;
     private bool _testVertical;
     private bool _testStairs;
-    /// <summary>--test-objective=KIND: jump to floor 2 with that objective, drive it to completion, check the stairs.</summary>
+    /// <summary>--test-objective=KIND: jump to floor 2 with that objective, drive it to completion, check the stairs (portalgenerator: DebugTools.PortalGenerator.cs).</summary>
     private string? _testObjective;
     /// <summary>--print-map: once the floor stands, print its map and where the objective's pieces are, then quit.</summary>
     private bool _printMap, _printedMap;
     private int _objectiveStep;
     private float _objectiveHp;
     private bool _objectiveEventSeen;
+    /// <summary>Every objective trigger the run raised (the portal generator's checks read it).</summary>
+    private readonly HashSet<Adventure.Objectives.ObjectiveTrigger> _objectiveTriggers = new();
+    /// <summary>The portal generator's mid-objective reload: when it was asked for, and the regulators it must keep.</summary>
+    private double _generatorReloadAt;
+    private int _generatorPulledBefore;
     /// <summary>--test-gas-wipe: floor 2 toxic, the gas full and the floor remembered the way the server's autosave does, the party gassed to a wipe; the floor must come back with the gas at its grace and nobody dying again.</summary>
     private bool _testGasWipe;
     private int _gasWipeStep, _gasWipes;
@@ -404,6 +413,7 @@ public partial class DebugTools : Node
             }
             else if (arg == "--test-stop-trap" || arg.StartsWith("--test-stop-trap=")) StopTrapArgs(arg);
             else if (arg == "--test-ride") { _testRide = true; _builtin = true; _startFloor = 12; _floorGiven = true; ForcedLethality ??= 3f; NoAmbush = true; NoPortals = true; NoGathering = true; TraceAi = false; _quitAfter = 150; }
+            else if (arg == "--test-wild-portals") { _testWildPortals = true; ForcedObjective = "portalgenerator"; ForcedLayout ??= "standard"; ForcedLethality ??= 1f; _quitAfter = 150; }
             else if (arg == "--test-gas-wipe") { _testGasWipe = true; ForcedObjective = "toxic"; ForcedLayout ??= "standard"; ForcedLethality ??= 3f; _quitAfter = 75; }
             else if (arg.StartsWith("--test-objective=")) { _testObjective = arg["--test-objective=".Length..].Trim().ToLowerInvariant(); ForcedObjective = _testObjective; ForcedLayout ??= "standard"; ForcedLethality ??= 1f; _quitAfter = 30; }
             else if (arg == "--ask-stairs") _askStairs = true;
@@ -1035,6 +1045,7 @@ public partial class DebugTools : Node
         if (_testStairs) RunStairsTest();
         if (_testObjective != null) RunObjectiveTest();
         if (_testGasWipe) RunGasWipeTest();
+        if (_testWildPortals) RunWildPortalsTest();
         if (_testRide && !ScriptStalled("ride", _rideStep)) RunRideTest();
         if (_testRideEdges && !ScriptStalled("ride-edges", _edgeStep)) RunRideEdgesTest();
         if (_testRelief && !ScriptStalled("relief", _relStep)) RunReliefTest();
@@ -2839,7 +2850,8 @@ public partial class DebugTools : Node
         {
             case 0 when _elapsed >= 0.5:
                 _objectiveStep++;
-                EventBus.Instance.ObjectiveEvent += (kind, trigger, arg) => { _objectiveEventSeen = true; GD.Print($"[objective] event {kind} {trigger} {arg}"); };
+                EventBus.Instance.ObjectiveEvent += (kind, trigger, arg) => { _objectiveEventSeen = true; _objectiveTriggers.Add(trigger); GD.Print($"[objective] event {kind} {trigger} {arg}"); };
+                EventBus.Instance.PropChanged += (netRef, what) => { if (netRef == Net.NetRefs.Generator) GD.Print($"[objective] generator told \"{what}\""); };
                 EventBus.Instance.NarrationEx += (text, voice, clean, cleanVoice) => { var villain = Game.Instance.Adventure.Campaign?.Antagonist.Name ?? ""; if (villain != "" && text.StartsWith(villain + ":")) { _villainLines++; GD.Print($"[objective] villain says: {text} (clean twin: {(clean == null ? "none" : "yes")})"); } };
                 Game.Instance.JumpToFloor(2);
                 break;
@@ -2878,9 +2890,26 @@ public partial class DebugTools : Node
                         if (jail.Prisoners.Count < 3 || jail.Prisoners.Count(p => p.Jailed) < 1) { Fail("prisoners missing"); return; }
                         jail.Hurry();
                         break;
+                    case Adventure.Objectives.PortalGeneratorController gen: // DebugTools.PortalGenerator.cs
+                        if (GeneratorFirstSteps(main, root, layout, gen, Fail)) _objectiveStep = 10;
+                        return;
                 }
                 break;
             }
+            case 10 when _elapsed >= _generatorReloadAt + 2.0: // the portal generator's floor, rebuilt from its mid-way state
+                if (controller is not Adventure.Objectives.PortalGeneratorController gen10) { Fail("no portal generator after the reload"); return; }
+                if (GeneratorAfterReload(main, root, layout, gen10, stairs, Fail)) _objectiveStep = 11;
+                break;
+            case 11 when _elapsed >= _generatorReloadAt + 2.0: // rebuilt again, bare with three blows
+                if (controller is not Adventure.Objectives.PortalGeneratorController gen11) { Fail("no portal generator after the second reload"); return; }
+                if (GeneratorAfterSecondReload(main, root, gen11, stairs, Fail)) _objectiveStep = 12;
+                break;
+            case 12: // the lead's own swing lands the fourth blow; the rest hurried
+                if (controller is not Adventure.Objectives.PortalGeneratorController gen12) { Fail("no portal generator"); return; }
+                if (!GeneratorRealSwingLanded(main, gen12, Fail)) return;
+                gen12.Hurry();
+                _objectiveStep = 2;
+                break;
             case 2 when _elapsed >= 5.0:
             {
                 _objectiveStep++;
@@ -2899,13 +2928,24 @@ public partial class DebugTools : Node
                     if (stairs is not { Locked: false }) { Fail("stairs still sealed"); return; }
                     if (controller is Adventure.Objectives.JailbreakController jail && jail.Prisoners.Any(p => !p.Freed || !p.Escorting)) { Fail("a prisoner did not follow"); return; }
                     if (controller is Adventure.Objectives.ShiftingVaultController sv && sv.Puzzle != null && sv.State != sv.Puzzle.Target) { Fail("gates not at the target"); return; }
+                    if (controller is Adventure.Objectives.PortalGeneratorController gen)
+                    {
+                        var portals = Adventure.PortalSpawner.Instance;
+                        GD.Print($"[objective] generator: pulled={gen.Pulled} holding={gen.Holding} blows={gen.BlowsLanded} broken={gen.Prop?.Broken} hittable={gen.Prop?.IsAlive} brokenRaised={_objectiveTriggers.Contains(Adventure.Objectives.ObjectiveTrigger.GeneratorBroken)} portals silenced={portals?.Silenced} ({portals?.SilencedWhy})");
+                        if (!_objectiveTriggers.Contains(Adventure.Objectives.ObjectiveTrigger.GeneratorBroken)) { Fail("GeneratorBroken was never raised"); return; }
+                        if (gen.Holding != 0 || gen.BlowsLanded != Adventure.Objectives.PortalGeneratorRules.Blows) { Fail("broken without every regulator and every blow"); return; }
+                        if (gen.Prop is not { Broken: true, IsAlive: false }) { Fail("the generator does not show broken"); return; }
+                        if (portals is not { Silenced: true }) { Fail("the reinforcement portals did not stand down"); return; }
+                        if (AdventureDirector.Instance?.CurrentObjective?.Contains("portal generator") == true) { Fail("the HUD still asks for the generator"); return; }
+                        if (!NoPortals && PortalRules.Enabled(portals.Intensity) && portals.SilencedWhy != "the generator is broken") { Fail($"the portals are silent for another reason ({portals.SilencedWhy})"); return; }
+                    }
                 }
                 if (!_objectiveEventSeen) { Fail("no objective event was raised"); return; }
                 if (_villainLines < 1) { Fail("the villain never spoke"); return; }
                 GD.Print($"[objective] villain lines: {_villainLines}");
                 // a save round trip keeps it
                 var dto = Save.FloorStateCapture.Capture(root, layout, main.Builder.Contents, main.Exploration!);
-                GD.Print($"[objective] saved: kind={dto.Objective?.Kind} completed={dto.Objective?.Completed} seconds={dto.Objective?.Seconds:0} parity={dto.Objective?.LeverParity} freed={dto.Objective?.FreedNpcs.Count} sealed={dto.Objective?.SealedMouths.Count}");
+                GD.Print($"[objective] saved: kind={dto.Objective?.Kind} completed={dto.Objective?.Completed} seconds={dto.Objective?.Seconds:0} parity={dto.Objective?.LeverParity} freed={dto.Objective?.FreedNpcs.Count} sealed={dto.Objective?.SealedMouths.Count} regulators={dto.Objective?.RegulatorsPulled} blows={dto.Objective?.GeneratorBlows}");
                 if (dto.Objective == null || dto.Objective.Kind != Dungeon.Generation.FloorObjectives.Id(kind)) { Fail("the objective did not save"); return; }
                 GD.Print("[objective] RESULT ok");
                 _testObjective = null;

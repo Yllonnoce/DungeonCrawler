@@ -35,6 +35,7 @@ public partial class NetTestFlow : Node
         var world = NetSession.Instance.Server;
         if (world == null) return;
         if (NetSession.Instance.TestRide) { RideServerTick(world); return; }
+        if (NetSession.Instance.TestGenerator) { GeneratorServerTick(world); return; } // the GENERATOR pass (NetTestFlow.Generator.cs)
         var resumed = NetSession.Instance.Resumed;
         if (Main.Instance?.Party?.Adventurers.FirstOrDefault(a => a != null && IsInstanceValid(a)) is { } leadNow) _lastLead = leadNow.GlobalPosition;
         if (!_pileLeft && !resumed && Game.Instance.CurrentFloor != 0 && _lastLead is { } lastLead && world.Trace.Any(t => t.StartsWith("left:")) && Main.Instance?.Party is { } sp)
@@ -3081,14 +3082,17 @@ public partial class NetTestFlow : Node
         var client = net.Client;
         if (client == null)
         {
+            if (GeneratorNoClient(net, delta)) return; // the GENERATOR pass's joiner, between its leave and its rejoin
             if (_step == 9 && _clock > 1.5) { _clock = 0; _step = 10; net.Connect(net.JoinUrl!, net.JoinName == "" ? "Player" : net.JoinName, net.JoinClass); Trace("reconnecting"); return; }
             if (_step == 9) { _clock += delta; return; }
             if (_elapsed > 30) Finish("[net]", false, $"no client ({net.Status})");
             return;
         }
+        if (net.TestGenerator) GenWire(client); // before the Ready: what the server sends right behind it (the joiner's catch-up) must be heard
         if (client.Trace.Contains("failed") || client.Trace.Contains("rejected") || client.Trace.Contains("dropped")) { Finish("[net]", false, $"connection: {net.Status}"); return; }
         var main = Main.Instance;
         _clock += delta;
+        if (_step >= 100) { GeneratorClientTick(net, client, main, delta); return; } // the GENERATOR pass (NetTestFlow.Generator.cs)
         if (_step >= 50) { RideClientTick(net, client, main); return; }
         switch (_step)
         {
@@ -3115,6 +3119,12 @@ public partial class NetTestFlow : Node
                     _goldBefore = main.Party.Gold;
                     net.Send(new DialogueNodeIntent("merchant", "deal"));
                     _clock = 0; _step = 20;
+                    return;
+                }
+                if (net.TestGenerator)
+                {
+                    GD.Print($"[net] generator: ready on floor {Game.Instance.CurrentFloor} as member {client.MemberIndex}; {(net.TestGeneratorJoin ? "the joiner, after the first pull" : "the first client")}");
+                    _clock = 0; _step = net.TestGeneratorJoin ? 130 : 100;
                     return;
                 }
                 if (net.TestRide)

@@ -16,16 +16,18 @@ ROOT = Path(__file__).resolve().parent.parent
 DATA = ROOT / "data" / "adventures" / "builtin"
 
 # The objective each shipped floor really generates on the shipped seed, which is not always the frame's (floor 9's
-# frame says shiftingvault and it generates none; floors 11 and 13 say none and generate shiftingvault and jailbreak).
+# frame says shiftingvault and it generates none).
 # Read on 2026-11-12 from `godot --headless --path . -- --builtin --floor=N --no-ai --quit-after 20` for N = 1..20
-# (the "objective=" field of the "[DungeonBuilder] floor N" line). Rerun that if the seed or the generator changes.
-GENERATED = {2: "jailbreak", 4: "toxic", 7: "ritual", 11: "shiftingvault", 12: "jailbreak", 13: "jailbreak",
+# (the "objective=" field of the "[DungeonBuilder] floor N" line); floor 13 became the portal generator on 2026-12-11.
+# Rerun that if the seed or the generator changes.
+GENERATED = {2: "jailbreak", 4: "toxic", 7: "ritual", 11: "shiftingvault", 12: "jailbreak", 13: "portalgenerator",
              14: "shiftingvault", 17: "toxic", 19: "ritual"}
 
 # The objective a trigger belongs to (TauntTriggers.KindOf)
 KIND_OF = {"Capture": "jailbreak", "Freed": "jailbreak", "AllFreed": "jailbreak", "GasThickens": "toxic", "GasLethal": "toxic",
            "WrongLever": "shiftingvault", "GateShift": "shiftingvault", "VaultOpened": "shiftingvault",
-           "RitualStart": "ritual", "RitualistDown": "ritual", "WaveBreak": "ritual", "RitualDone": "ritual"}
+           "RitualStart": "ritual", "RitualistDown": "ritual", "WaveBreak": "ritual", "RitualDone": "ritual",
+           "RegulatorPulled": "portalgenerator", "GeneratorBroken": "portalgenerator", "PortalJump": "portalgenerator"}
 
 # Why a line in the data is never heard, as the engine plays it (AdventureDirector, Main)
 NOT_INTRO = "not played: the floor opens with its FloorEnter taunt instead"
@@ -106,8 +108,9 @@ def emit_floor(out, camp, floor_no):
         out.append(f"_Mood: {fl['Mood']}_")
         out.append("")
     generated = GENERATED.get(floor_no)
-    if fl.get("Objective") or generated:
-        frame = fl.get("Objective") or "none"
+    framed = fl.get("Objective") if fl.get("Objective") != "none" else None  # every floor names its objective since 2026-12-11; "none" is no frame
+    if framed or generated:
+        frame = framed or "none"
         out.append(f"_Objective: {frame} in the frame; the shipped seed generates {generated or 'none'}_")
         out.append("")
     if fl.get("Story"):

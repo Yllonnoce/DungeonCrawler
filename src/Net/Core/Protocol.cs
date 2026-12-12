@@ -3,9 +3,10 @@ namespace DungeonCrawler.Net;
 /// <summary>Wire constants shared by server and client. Bump <see cref="Version"/> whenever a message shape changes, or when the floor generator changes what a seed builds (both ends build each floor from its seed).</summary>
 public static class Protocol
 {
-    public const int Version = 18;
+    // 19: the portal generator's wild portals (kinds 16, 17) and the kind joining the objective deal (FloorObjectives.All), which changes what a seed builds
+    public const int Version = 19;
     /// <summary>How many <see cref="MsgKind"/> values this <see cref="Version"/> knows; a test fails when a kind is appended without bumping both.</summary>
-    public const int MessageKindCount = 114;
+    public const int MessageKindCount = 116;
     /// <summary>Seconds between the server's item checks (<see cref="LootManifest"/>).</summary>
     public const float LootCheckSeconds = 4f;
     public const int DefaultPort = 7777;
@@ -50,6 +51,8 @@ public enum MsgKind : byte
     Seat = 13, Leap = 14,
     // riding (v17, plan 5 task 5): a seated player's pump and brake (client -> server)
     RideIntent = 15,
+    // the portal generator's wild portals (v19): one opened (or, with no seconds left, closed early), and a hero thrown through one
+    WildPortalOpened = 16, WildJump = 17,
     // intents client -> server
     AttackIntent = 20, InteractIntent, BagMoveIntent, QuickActionIntent, CycleAbilityIntent, AllocateStatIntent, LearnSkillIntent, RespecIntent, DialogueChoiceIntent, ChatIntent, StanceIntent,
     // server state

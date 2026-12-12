@@ -53,6 +53,12 @@ public sealed class PoseBuffer
         return newest;
     }
 
+    /// <summary>
+    /// Forget every sample: the server placed the body (a ForcePose), so what came before shows where it no longer is. Without this the
+    /// pose at "now minus the delay" is still the old place and the body is drawn back there until the buffer catches up.
+    /// </summary>
+    public void Clear() => _samples.Clear();
+
     /// <summary>Drop samples older than <paramref name="olderThan"/> seconds before the newest (keeps memory bounded on long sessions).</summary>
     public void Trim(double olderThan)
     {

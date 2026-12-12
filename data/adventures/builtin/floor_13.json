@@ -2,7 +2,7 @@
   "SchemaVersion": 1,
   "Floor": 13,
   "Source": "builtin",
-  "LayoutHash": 14045766140948457824,
+  "LayoutHash": 14295486751338663527,
   "Title": "The Mould Room",
   "IntroLine": {
     "Text": "Cold plate, white lamps, and shelf upon shelf of moulds packed in casting sand. This is where Old Ulf keeps his patterns, and he is proud of every one.",
@@ -12,13 +12,13 @@
   "Rooms": [
     {
       "Index": 0,
-      "Role": "Jail",
-      "Name": "The Keyward\u0027s Cage"
+      "Role": "Lair",
+      "Name": "Breach Behind the Shelves"
     },
     {
       "Index": 1,
-      "Role": "Lair",
-      "Name": "Breach Behind the Shelves"
+      "Role": "Hall",
+      "Name": "The Door-Engine"
     },
     {
       "Index": 2,
@@ -27,13 +27,13 @@
     },
     {
       "Index": 3,
-      "Role": "Treasury",
-      "Name": "The Mould Vault"
+      "Role": "Hall",
+      "Name": "The Mould Shelves"
     },
     {
       "Index": 4,
-      "Role": "Hall",
-      "Name": "The Mould Shelves"
+      "Role": "Passage",
+      "Name": "The Sand Cupboard"
     },
     {
       "Index": 5,
@@ -43,7 +43,22 @@
     {
       "Index": 6,
       "Role": "Passage",
-      "Name": "The Sand Cupboard"
+      "Name": "The Cooling Racks"
+    },
+    {
+      "Index": 7,
+      "Role": "Treasury",
+      "Name": "The Mould Vault"
+    },
+    {
+      "Index": 8,
+      "Role": "Passage",
+      "Name": "The Lamp Closet"
+    },
+    {
+      "Index": 9,
+      "Role": "Passage",
+      "Name": "The Blind Sprue"
     }
   ],
   "Collectives": [
@@ -65,14 +80,14 @@
       ],
       "Goal": {
         "Kind": "Defend",
-        "Room": 3,
+        "Room": 7,
         "Objective": {
           "Kind": "Chest",
           "Ref": "0"
         },
         "Route": [],
         "AlarmTarget": null,
-        "RallyRoom": 3
+        "RallyRoom": 7
       }
     },
     {
@@ -92,12 +107,12 @@
         "Objective": null,
         "Route": [],
         "AlarmTarget": "col_mould_vault",
-        "RallyRoom": 3
+        "RallyRoom": 7
       }
     },
     {
       "Id": "col_shelf_tenders",
-      "Name": "Tenders of the Shelves",
+      "Name": "Tenders of the Engine",
       "FactionId": "fac_bellows",
       "Members": [
         {
@@ -113,11 +128,11 @@
       ],
       "Goal": {
         "Kind": "Guard",
-        "Room": 4,
+        "Room": 1,
         "Objective": null,
         "Route": [],
         "AlarmTarget": null,
-        "RallyRoom": 4
+        "RallyRoom": 1
       }
     },
     {
@@ -150,7 +165,7 @@
     {
       "Id": "horde_breach",
       "Name": "The Spoiled Casting",
-      "Room": 1,
+      "Room": 0,
       "Members": [
         {
           "EnemyId": "enemy.horde_cinder",
@@ -189,7 +204,7 @@
   ],
   "Traps": [
     {
-      "Room": 4,
+      "Room": 3,
       "Kind": "Spikes"
     },
     {
@@ -201,7 +216,7 @@
     {
       "Id": "npc_ulf",
       "Name": "Old Ulf",
-      "Room": 4,
+      "Room": 3,
       "VoiceId": "Orus",
       "Script": {
         "Start": "u1",
@@ -417,8 +432,8 @@
         "Waves": null,
         "WaveCollective": null,
         "ClueRooms": [
-          4,
-          1,
+          3,
+          0,
           2
         ],
         "ClueName": "casting moulds"
@@ -462,7 +477,7 @@
   "Narration": [
     {
       "Trigger": "RoomEnter",
-      "Room": 4,
+      "Room": 3,
       "Line": {
         "Text": "Up close, the moulds on these shelves show what they are for: the plates of a crushing wall, the points of a spike bed, the limbs of the iron brutes.",
         "VoiceId": "a0231ad3faae5da4",
@@ -481,19 +496,81 @@
       },
       "RequiresFlag": null,
       "ForbidsFlag": null
+    },
+    {
+      "Trigger": "RoomEnter",
+      "Room": 1,
+      "Line": {
+        "Text": "An iron frame stands in the middle of the floor, ringed in sickly green fire that spits and gutters. Its plates carry Old Ulf\u0027s casting marks. This is the Herald\u0027s door-engine, and it is running wild.",
+        "VoiceId": "a7d164b137bc1753",
+        "Delivery": null
+      },
+      "RequiresFlag": null,
+      "ForbidsFlag": null
     }
   ],
   "Taunts": [
     {
       "Trigger": "FloorEnter",
-      "Objective": "jailbreak",
+      "Objective": "portalgenerator",
       "Line": {
-        "Text": "More of the town in my cages, hirelings, and my old founder minding his shelves next door. Free them if you like. He won\u0027t look up; he never does.",
-        "VoiceId": "06cf4ce9fc3132f0",
+        "Text": "Mind the green lights, hirelings. My door-engine has spat and bucked since you tore through my Casting Hall, and it drops whoever walks in wherever it bloody likes. My old founder won\u0027t look up; he never does.",
+        "VoiceId": "dc674598edbfc7a0",
         "Delivery": null
       },
       "CleanLine": {
-        "Text": "More of the town in my cages, hirelings, and my old founder minding his shelves next door. Free them if you like. He won\u0027t look up; he never does.",
+        "Text": "Mind the green lights, hirelings. My door-engine has spat and bucked since you tore through my Casting Hall, and it drops whoever walks in wherever it likes. My old founder won\u0027t look up; he never does.",
+        "VoiceId": null,
+        "Delivery": null
+      },
+      "RequiresFlag": null,
+      "ForbidsFlag": null,
+      "FromStock": false
+    },
+    {
+      "Trigger": "RegulatorPulled",
+      "Objective": "portalgenerator",
+      "Line": {
+        "Text": "Pull away, then, you bloody tinkers. My founder cast every one of those regulators, and he never once asked what they held back.",
+        "VoiceId": "e378a7fb7f6ab17a",
+        "Delivery": null
+      },
+      "CleanLine": {
+        "Text": "Pull away, then, you tinkers. My founder cast every one of those regulators, and he never once asked what they held back.",
+        "VoiceId": null,
+        "Delivery": null
+      },
+      "RequiresFlag": null,
+      "ForbidsFlag": null,
+      "FromStock": false
+    },
+    {
+      "Trigger": "PortalJump",
+      "Objective": "portalgenerator",
+      "Line": {
+        "Text": "Spat out the far side of my floor! That engine has thrown my packs up the drains since spring, hirelings. It\u0027ll throw you about for nothing.",
+        "VoiceId": "54fc7d68f819d61d",
+        "Delivery": null
+      },
+      "CleanLine": {
+        "Text": "Spat out the far side of my floor! That engine has thrown my packs up the drains since spring, hirelings. It\u0027ll throw you about for nothing.",
+        "VoiceId": null,
+        "Delivery": null
+      },
+      "RequiresFlag": null,
+      "ForbidsFlag": null,
+      "FromStock": false
+    },
+    {
+      "Trigger": "GeneratorBroken",
+      "Objective": "portalgenerator",
+      "Line": {
+        "Text": "Smashed my bloody door-engine, hirelings? Then ask my founder\u0027s lad why he kept his mouth shut while the old man poured it. I said I\u0027d break the old man\u0027s neck if he talked. Down you go.",
+        "VoiceId": "58817e60fe8658c8",
+        "Delivery": null
+      },
+      "CleanLine": {
+        "Text": "Smashed my door-engine, hirelings? Then ask my founder\u0027s lad why he kept his mouth shut while the old man poured it. I said I\u0027d break the old man\u0027s neck if he talked. Down you go.",
         "VoiceId": null,
         "Delivery": null
       },
@@ -511,23 +588,6 @@
       },
       "CleanLine": {
         "Text": "So now you\u0027ve seen my shelves, hirelings: the walls, the spikes, the iron, all mine. My founder poured every one with his bad eyes, and the big mould by the stair is me.",
-        "VoiceId": null,
-        "Delivery": null
-      },
-      "RequiresFlag": null,
-      "ForbidsFlag": null,
-      "FromStock": false
-    },
-    {
-      "Trigger": "AllFreed",
-      "Objective": "jailbreak",
-      "Line": {
-        "Text": "So my cages stand empty. Now ask my founder\u0027s lad why he kept his bloody mouth shut while the old man poured my iron. I said I\u0027d break the old man\u0027s neck if the lad talked.",
-        "VoiceId": "0f25d93a7ebe151c",
-        "Delivery": null
-      },
-      "CleanLine": {
-        "Text": "So my cages stand empty. Now ask my founder\u0027s lad why he kept his mouth shut while the old man poured my iron. I said I\u0027d break the old man\u0027s neck if the lad talked.",
         "VoiceId": null,
         "Delivery": null
       },
