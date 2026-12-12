@@ -204,22 +204,42 @@ show what they are told.
   a client's lever pulls and blows go to the server as intents, as every lever and swing does.
 - **Debug:** `--test-wild-portals` (floor 2 forced to the portal generator, standard layout, lethality 1; prints `[wild]` lines and
   `[wild] RESULT ok|FAIL`): (a) the count opens within 10 s, every mouth and destination safe; (b) a hero set on a mouth is thrown
-  to its recorded destination, at least 8 cells off, followers within 5 cells 2 s later; (c) no throw during the cooldown; (d) a
+  to its recorded destination (or the free safe cell beside it when a body stood there at that moment), at least 8 cells off, its
+  companions and an escort NPC (spawned for the check, set down by `Npc.GetOut`) within 5 cells 2 s later; (c) no throw during the cooldown; (d) a
   destination a prop now blocks fizzles and the hero stays; (d2) a body on the destination: the hero lands beside it; (e) a
   regulator pulled settles the count one lower; (f) a wipe closes every portal and clears every cooldown, and after the reload
   the regulators are kept and the count comes back; (g) every regulator, then eight blows through the prop's `ReceiveAttack` and
   a ninth in the same frame (refused); a frame later it is broken, `GeneratorBroken` raised once, the stairs open, nothing open for
   10 s and no reinforcement portal. The `[wild]` trace prints only while the flow runs.
-- **Other debug flows:** `--test-objective=portalgenerator` (floor 2: the prop and its two or three regulator levers built, the
-  stairs sealed, a blow under the shield refused, two regulators pulled by their levers, the floor saved mid-way and reloaded with
-  them still pulled, `Hurry()` to the break, the stairs open, the reinforcements silenced for "the generator is broken", the
-  `ApplyNet` proof of the HUD, the villain heard, a save round trip) and `--objective=portalgenerator` (forces the kind on
-  every eligible floor of any run; labyrinth floors cannot hold it and play without).
-- **Open** (as of 2026-12-11): the co-op legs have not been run live with two machines or a `net_test.sh` pass of their own: a remote
-  player thrown, a client showing and closing mouths, the catch-up for a joiner, `TellMember`, the `generator:0` events and a client's
-  lever and blows on the generator. `WildPortalOpenedEvt` is not transient, so a join that waits more than 20 s in the queue can
-  replay an open whose portal has closed. The two-regulator floor and the blows kept through a real reload have run only in unit
-  tests. These are the plan's Task 7.
+- **Other debug flows:** `--test-objective=portalgenerator` (`src/Core/DebugTools.PortalGenerator.cs`; floor 2: the prop and its
+  two or three regulator levers built, the stairs sealed, a blow under the shield refused, every regulator but the last pulled by
+  its lever, the floor saved mid-way and reloaded with them still pulled; the last pulled and three blows through `ReceiveAttack`,
+  saved and reloaded again with the three blows, every lever down, the shield off and the stairs still sealed; then the lead's own
+  swing (`Adventurer.Attack`, the solo blade path) counts as the fourth blow, `Hurry()` to the break, the stairs open, the
+  reinforcements silenced for "the generator is broken", the `ApplyNet` proof of the HUD, the villain heard, a save round trip).
+  Standard floors give three regulators; `--layout=flooded --seed=1` gives two and runs the same steps. `--objective=portalgenerator`
+  forces the kind on every eligible floor of any run; labyrinth floors cannot hold it and play without.
+- **Co-op:** `GENERATOR=1 scripts/net_test.sh` (about a minute; `src/Net/NetTestFlow.Generator.cs`): a server forced to the
+  generator on a standard floor 2, a first client with its bot Sable, and a joiner the script starts once the first regulator is
+  down. Each process prints `generator:` lines per check and a RESULT line: (1) both clients build the server's floor (layout hash,
+  regulator count, the generator's cell, stairs sealed, "regulators 0 of N"); (2) a regulator pulled through the client's own
+  `InteractIntent`; (3) the joiner sees the lever down, "regulators 1 of N", and exactly the portals the server had open at its
+  Ready, by id with seconds in (0, 20] (the server sends a `test-server` chat marker right after its catch-up); (4) every 2 s the
+  server lists its open portals to each ready client and both clients' shown mouths must match by id, including portals opened and
+  run out after the join; (5) the first client stands in a mouth and the server's tick throws it: its `ForcePose` lands it within
+  1.5 m, it stays there 3 s, the joiner sees it there within 1 s, the jump line reaches the jumper only; (6) Sable, held in place by
+  the server, is set down beside the landing; (7) the joiner is never moved; (8) the rest of the regulators, then the client's own
+  swings (`AttackIntent`) until the eighth blow: "unshielded", every "struck" and "broken" on both clients, no mouth left, the stairs
+  open, the objective off the HUD; (9) the joiner leaves and rejoins after the break and sees it broken, no mouth, the stairs open.
+  The server tops every hero up each second (the pass checks the wire, not the fight). Both clients are given `--layout=standard` as
+  the server is: the layout kind is not on the wire. `KEEP_TMP=1` keeps the three logs.
+- **Join queue:** `WildPortalOpenedEvt` (its open and its close form) and `WildJumpEvt` are transient in a joiner's held queue
+  (`src/Net/Core/JoinQueueRules.cs`, pinned by `tests/Net/JoinQueueRulesTests.cs`): a held open could be flushed after its portal
+  ran out on the server (the natural close sends nothing), so the joiner relies on the catch-up at its Ready instead. A held jump
+  would only replay the effect; the move itself is the held `ForcePose`.
+- **Open** (as of 2026-12-11): the co-op legs run in `GENERATOR=1 scripts/net_test.sh` on one machine over loopback, not yet live
+  with two machines over a real network. The generator's client mask (`Pulled`) follows the server's 2 s state broadcast, so for up
+  to 2 s after a pull a client's lever and HUD (from their own messages) are ahead of it; nothing a player sees reads the mask.
 
 ## The dungeon's master
 
@@ -463,6 +483,7 @@ godot --headless --path . -- --test-stop-trap[=siege|ambush|roll|wonback|gotaway
 godot --path . --print-fps --resolution 1280x720 -- --test-perf[=crowd|ride|siege]   # windowed only, never in flows.sh: floor 12 at fixed settings, one phase measured (see "Frame rate"); prints [perf] RESULT ok
 godot --headless --path . -- --test-island[=cavein|bridge|wreck|parked|lift|takeover|onfoot|stranded|grisel|chest]   # floor 12 solo, lethality 3, gathering on: the exit island (the cave-ins and the lava, the exit bridge's hold, a wreck inside, the parked train, the lift and its takeover, home and lost, Grisel brought in, the reward chest); see Rails, "The five rides" and "Stops, cages and the crew"; prints [island] RESULT
 RIDE=1 scripts/net_test.sh                           # floor 12 in co-op: a server, a client and a joiner ride the whole line (see Rails, "Riding together"); run it alone, about 5 minutes
+GENERATOR=1 scripts/net_test.sh                      # floor 2's portal generator in co-op: a server, a client with its bot and a late joiner; regulators, wild-portal catch-up and throws, the break by real swings, a rejoin after it (see Floor objectives, "Wild portals"); about a minute
 godot --headless --path . -- --test-jailer --builtin --floor=2 --no-ai --no-ambush --no-portals --no-gathering --lethality=1  # a creature set beside a prisoner must unlock the jail, deliver, lock and post
 godot --headless --path . -- --builtin --floor=N --dump-enemies=40,70 --quit-after=72  # prints every creature's cell, state, facing and post and every NPC's place at those seconds (anomaly hunts)
 godot --headless --path . -- --test-vault-puzzle --no-ai  # every floor of the story and of 150 seeded runs through FloorSolvability, each puzzle floor printed with its answer and solved on the real levers; prints [vault] RESULT
@@ -560,8 +581,9 @@ profile, the shipped campaign from `res://`; the headless flows need nothing mor
 API-key variables are removed from each flow's environment.
 
 The RIDE pass (`RIDE=1 scripts/net_test.sh`) is never run through `flows.sh` or beside it: its set-piece clocks and party pairs
-fail on a loaded machine, so it needs the machine alone. `flows.sh` refuses network flows (`--test-net-*`, `--server`,
-`--join=`: they share a port) and empty specs.
+fail on a loaded machine, so it needs the machine alone. The GENERATOR pass (`GENERATOR=1 scripts/net_test.sh`) is lighter and
+has no set-piece clocks, but like every `net_test.sh` pass it listens on 7790: give a second pass at the same time its own
+`PORT=`. `flows.sh` refuses network flows (`--test-net-*`, `--server`, `--join=`: they share a port) and empty specs.
 
 ### Frame rate
 
@@ -1662,7 +1684,7 @@ Grisel on the condemned branch), is dropped ("crew <id>: dropped (id taken)"). T
 ### Stops, cages and the crew
 
 A jailbreak floor with a rail line runs `CrewRescueController` (`Adventure/Objectives/CrewRescueController.cs`) in place of
-the walk-in `JailbreakController`; floors without rails (floor 2; floor 13 was one until it became the portal generator) keep the walk-in jail as it was. Every state
+the walk-in `JailbreakController`; floors without rails (floor 2) keep the walk-in jail as it was. Every state
 change is the server's (or solo's); a client shows the crew, the cages, the keys and the gates as the server tells them (see "Riding together").
 The jail room stays a locked vault with nobody in its cells.
 
