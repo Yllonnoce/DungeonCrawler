@@ -65,7 +65,7 @@ namespace DungeonCrawler.Core;
 ///   --test-tick-rate    floor 1: the hammer's beat and the periodic spike cycle on the floor clock take 4.5 s of wall time at any physics rate
 ///   --test-perf[=crowd|ride|siege]  windowed only: floor 12 measured at fixed settings (VSync off, 1280x720 windowed, Haze 0.5, render scale 100 %, shadows on; in memory, never saved), lethality 1, heroes topped up each second, no gathering, no portals but =siege's, nothing culled; =crowd (the default, no ambushers): stop 4 on foot with 12 creatures sent at the party, 5 s discarded and 20 s measured; =ride: ride 1 seated with every set piece and enemy alive, from 5 s after the departure to stop 1; =siege: rc.Restore(4), the lead on the platform, stop 4's real siege hurried wave on wave (DebugSiegeNow) and measured for 20 s from the wave that fills its cap; prints [perf] {phase}: median, 1% low, worst second, worst frame, process/physics ms, draws, alloc_kb, enemies; then [perf] RESULT ok
 ///   --test-stop-trap[=siege|ambush|roll|wonback|gotaway|limits|pockets|alcove]  floor 12 (plan 16's stop trap), --builtin, lethality 1, no gathering, every hero topped up each second, every enemy but the siege's creatures, the stop guards and the stop walls' ambushers culled; =siege (the default): the load restart at stop 1 (no wave for 10 s, then 1 portal x 2, the first-wave log, the warning once, the sites' clearances, the pressure clock still), the gaps 14/28 s and the cap (wave 4 waits at 6/6), the gate lifting on the guards with siege creatures alive, the departure ending the siege with the rooted stragglers freed before stop 2, stop 2's real arrival (4 s, 2 portals 8 m apart, then 12 s), heavy (8 s), the hard cap (7/8 sends 1), a save and load (10 s), a wipe's rise (15 s, RoseAtCart) and Reinforcements 0 (off within 2 s, no portal for 20 s); =ambush: the stop-wall points (stop 1: 2, stop 2: 3, a fresh StopAmbushRules.Place's, after the unchanged corridor points), rc.Restore(1) arming nothing, ride 1 seated and the lead out at stop 1 (2 burst 1.5 s after), a save and load (sprung stays sprung: no burst over two get-outs), ride 2 seated with nobody off (3 burst 6 s after the arrival); =wonback (hijackers on, NoHijack off): at stop 2's real siege, wave 1 tags nobody and wave 2 one cinder or hound, which runs for the cart, climbs (0.8 s), glows 3 s and rolls the train back, is struck off from foot (grip 1, 2, off), the brake and the return to the stop with nothing undone, no tag for 20 s, the next hijacker struck off from the rolling cart's seat, a restore mid-climb, a wagon's hijacker riding through HijackOver and the departure, the cull never freeing a hijacker; =pockets (NoAmbush off, 30 s): every pocket's ride, lane, S, lamp and distances to the nearest stop, hard and soft span, each ride's clear and placed counts equal to AlcoveRules.ShippedCounts (4/5/5/0/0), 12 or more in all, a ride with 4; =alcove (NoAmbush off): rides 1-3 ridden with the alcove shooters (the placement and a claimed pocket, untargetable while hidden, pinned, waking at 35 m, a bolt every 1.6 s within 25 m at a seated hero, a side-on hit, gone 30 m behind and none after an arrival, a refuge never in a shooter's pocket), rides 4 and 5 read from their arming lines; prints [stoptrap] RESULT ok (variant)
-///   --test-wild-portals  floor 2 forced portalgenerator, standard, lethality 1: the wild portals open, throw the hero who walks in (followers beside), hold the cooldown, fizzle on a spoiled destination, follow the regulators, collapse on a wipe and on the break; prints [wild] RESULT ok|FAIL
+///   --test-wild-portals  floor 2 forced portalgenerator, standard, lethality 1: the wild portals open, throw the hero who walks in (companions and an escort set down beside), hold the cooldown, fizzle on a spoiled destination, land the hero beside an occupied one (d2), follow the regulators, collapse on a wipe and on the break by every regulator and eight real blows through the prop; prints [wild] RESULT ok|FAIL
 ///   --test-hair=<model>  (e.g. viewer/goddess) stands that character in front of the party, shakes it 3 s, holds it still 3 s: PASS when its hair chains swung, settled and stayed finite
 /// </summary>
 public partial class DebugTools : Node
@@ -252,7 +252,7 @@ public partial class DebugTools : Node
     private int _skillStep;
     private bool _testVertical;
     private bool _testStairs;
-    /// <summary>--test-objective=KIND: jump to floor 2 with that objective, drive it to completion, check the stairs.</summary>
+    /// <summary>--test-objective=KIND: jump to floor 2 with that objective, drive it to completion, check the stairs (portalgenerator: DebugTools.PortalGenerator.cs).</summary>
     private string? _testObjective;
     /// <summary>--print-map: once the floor stands, print its map and where the objective's pieces are, then quit.</summary>
     private bool _printMap, _printedMap;
@@ -2887,60 +2887,26 @@ public partial class DebugTools : Node
                         if (jail.Prisoners.Count < 3 || jail.Prisoners.Count(p => p.Jailed) < 1) { Fail("prisoners missing"); return; }
                         jail.Hurry();
                         break;
-                    case Adventure.Objectives.PortalGeneratorController gen:
-                    {
-                        var levers = root.GetChildren().OfType<Dungeon.Props.Lever>().Where(l => l.IsObjectiveLever).ToList();
-                        GD.Print($"[objective] generator at {gen.GeneratorCell}: prop={(gen.Prop != null)} shielded={gen.Prop?.Shielded} regulators={gen.Count} levers={levers.Count} hud=\"{gen.HudText}\"");
-                        if (gen.Prop is not { } prop || prop.GetParent() != root) { Fail("no generator prop"); return; }
-                        if (gen.Count < 2 || levers.Count != gen.Count || gen.Regulators.Count != gen.Count) { Fail($"{levers.Count} regulator levers for {gen.Count} regulators"); return; }
-                        if (!prop.Shielded || gen.Holding != gen.Count) { Fail("the generator is not shielded at the start"); return; }
-                        // a blow while the regulators hold: it sparks, says why, and does not count
-                        var lead = main.Party.Lead;
-                        var blow = prop.ReceiveAttack(lead.State.Stats, lead.State.WeaponProfile.ToAttack(), new Combat.HitContext(), main.Party.Rng, lead.State.Name);
-                        GD.Print($"[objective] shielded blow: hit={blow.Hit} blocked={blow.Blocked} amount={blow.Amount} blows={gen.BlowsLanded}");
-                        if (gen.BlowsLanded != 0 || !blow.Blocked) { Fail("a blow counted while the regulators hold"); return; }
-                        // two regulators the honest way: their levers
-                        gen.Regulators[0].Pull();
-                        gen.Regulators[1].Pull();
-                        GD.Print($"[objective] pulled two: mask={gen.Pulled} holding={gen.Holding} shielded={prop.Shielded} hud=\"{gen.HudText}\"");
-                        if (gen.Pulled != 0b11 || !_objectiveTriggers.Contains(Adventure.Objectives.ObjectiveTrigger.RegulatorPulled)) { Fail("the regulators did not answer their levers"); return; }
-                        if (!GeneratorNetProof(gen, Fail)) return;
-                        if (gen.Count == 3)
-                        {   // Review Focus 1: save and load mid-objective. The floor is captured, round-tripped through the save file's JSON, its clocks
-                            // restarted as a wipe does, and rebuilt (the wipe's own reload); the regulators must come back pulled, the stairs still sealed
-                            var floorDto = Save.FloorStateCapture.Capture(root, layout, main.Builder.Contents, main.Exploration!);
-                            var json = Save.SaveFormat.Serialize(new Save.SaveData { Floors = { [Game.Instance.CurrentFloor] = floorDto } });
-                            var back = Save.SaveFormat.Deserialize(json).Floors[Game.Instance.CurrentFloor];
-                            Adventure.Objectives.WipeRules.RestartClocks(back.Objective);
-                            GD.Print($"[objective] generator saved mid-way: pulled={back.Objective?.RegulatorsPulled} blows={back.Objective?.GeneratorBlows} completed={back.Objective?.Completed}; reloading the floor");
-                            Game.Instance.Floors[Game.Instance.CurrentFloor] = back;
-                            _generatorPulledBefore = gen.Pulled;
-                            _generatorReloadAt = _elapsed;
-                            _objectiveStep = 10;
-                            Game.Instance.ReloadFloor();
-                            return;
-                        }
-                        gen.Hurry();
-                        break;
-                    }
+                    case Adventure.Objectives.PortalGeneratorController gen: // DebugTools.PortalGenerator.cs
+                        if (GeneratorFirstSteps(main, root, layout, gen, Fail)) _objectiveStep = 10;
+                        return;
                 }
                 break;
             }
-            case 10 when _elapsed >= _generatorReloadAt + 2.0: // the portal generator's floor, rebuilt from its saved state
-            {
-                if (controller is not Adventure.Objectives.PortalGeneratorController gen || gen.Prop is not { } prop) { Fail("no portal generator after the reload"); return; }
-                var levers = root.GetChildren().OfType<Dungeon.Props.Lever>().Where(l => l.IsObjectiveLever).OrderBy(l => l.VaultIndex).ToList();
-                var shown = string.Concat(levers.Select(l => l.Pulled ? "1" : "0"));
-                GD.Print($"[objective] reloaded: pulled={gen.Pulled} (was {_generatorPulledBefore}) blows={gen.BlowsLanded} levers={shown} shielded={prop.Shielded} completed={gen.Completed} stairsLocked={stairs?.Locked} hud=\"{gen.HudText}\"");
-                if (gen.Pulled != _generatorPulledBefore) { Fail("the reload lost the regulators"); return; }
-                if (levers.Count != gen.Count || Enumerable.Range(0, levers.Count).Any(i => levers[i].Pulled != ((gen.Pulled & (1 << i)) != 0))) { Fail("the regulator levers do not stand as saved"); return; }
-                if (gen.Completed || stairs is not { Locked: true }) { Fail("the reload opened the stairs"); return; }
-                if (!prop.Shielded || prop.Broken) { Fail("the reloaded generator lost its shield"); return; }
-                if (!GeneratorNetProof(gen, Fail)) return;
-                gen.Hurry();
+            case 10 when _elapsed >= _generatorReloadAt + 2.0: // the portal generator's floor, rebuilt from its mid-way state
+                if (controller is not Adventure.Objectives.PortalGeneratorController gen10) { Fail("no portal generator after the reload"); return; }
+                if (GeneratorAfterReload(main, root, layout, gen10, stairs, Fail)) _objectiveStep = 11;
+                break;
+            case 11 when _elapsed >= _generatorReloadAt + 2.0: // rebuilt again, bare with three blows
+                if (controller is not Adventure.Objectives.PortalGeneratorController gen11) { Fail("no portal generator after the second reload"); return; }
+                if (GeneratorAfterSecondReload(main, root, gen11, stairs, Fail)) _objectiveStep = 12;
+                break;
+            case 12: // the lead's own swing lands the fourth blow; the rest hurried
+                if (controller is not Adventure.Objectives.PortalGeneratorController gen12) { Fail("no portal generator"); return; }
+                if (!GeneratorRealSwingLanded(main, gen12, Fail)) return;
+                gen12.Hurry();
                 _objectiveStep = 2;
                 break;
-            }
             case 2 when _elapsed >= 5.0:
             {
                 _objectiveStep++;
@@ -2983,42 +2949,6 @@ public partial class DebugTools : Node
                 break;
             }
         }
-    }
-
-    /// <summary>
-    /// Review Focus 2 for the portal generator: what a joiner sees comes from <see cref="Adventure.Objectives.ObjectiveController.ApplyNet"/> alone. The
-    /// live controller is put back to a blank state, then given the server's mid-state, an all-pulled state with blows landed, and a broken one;
-    /// each must show its levers, the machine's look and the HUD line. It ends back at the real state. False (and failed) on the first miss.
-    /// </summary>
-    private static bool GeneratorNetProof(Adventure.Objectives.PortalGeneratorController gen, Action<string> fail)
-    {
-        var prop = gen.Prop!;
-        var all = (1 << gen.Count) - 1;
-        var mid = gen.Capture();
-        string Levers() => string.Concat(gen.Regulators.Select(l => l.Pulled ? "1" : "0"));
-        bool LeversAre(int mask) => Enumerable.Range(0, gen.Regulators.Count).All(i => gen.Regulators[i].Pulled == ((mask & (1 << i)) != 0));
-        string Hud(int mask) => Adventure.Objectives.PortalGeneratorRules.Hud(gen.Count - Adventure.Objectives.PortalGeneratorRules.Holding(mask, gen.Count), gen.Count);
-        gen.Restore(new Save.ObjectiveStateDto { Kind = mid.Kind });
-        GD.Print($"[objective] net proof, blank: levers={Levers()} shielded={prop.Shielded} broken={prop.Broken} hud=\"{gen.HudText}\"");
-        if (!LeversAre(0) || !prop.Shielded || prop.Broken || gen.HudText != Hud(0)) { fail("a blank state does not show blank"); return false; }
-        var steps = new (string Name, Save.ObjectiveStateDto Dto, bool Shielded, bool Broken)[]
-        {
-            ("mid", mid, Adventure.Objectives.PortalGeneratorRules.Holding(mid.RegulatorsPulled ?? 0, gen.Count) > 0, false),
-            ("unshielded", new Save.ObjectiveStateDto { Kind = mid.Kind, RegulatorsPulled = all, GeneratorBlows = 3 }, false, false),
-            ("broken", new Save.ObjectiveStateDto { Kind = mid.Kind, Completed = true, RegulatorsPulled = all, GeneratorBlows = Adventure.Objectives.PortalGeneratorRules.Blows }, false, true),
-        };
-        foreach (var (name, dto, shielded, broken) in steps)
-        {
-            gen.ApplyNet(dto);
-            var mask = dto.RegulatorsPulled ?? 0;
-            GD.Print($"[objective] net proof, {name}: levers={Levers()} shielded={prop.Shielded} broken={prop.Broken} hittable={prop.IsAlive} blows={gen.BlowsLanded} hud=\"{gen.HudText}\"");
-            if (!LeversAre(mask)) { fail($"ApplyNet ({name}) left the levers at {Levers()}"); return false; }
-            if (prop.Shielded != shielded || prop.Broken != broken || prop.IsAlive == broken) { fail($"ApplyNet ({name}) shows the machine wrong"); return false; }
-            if (gen.HudText != (dto.Completed ? Adventure.Objectives.PortalGeneratorController.BrokenHud : Hud(mask)) || gen.BlowsLanded != (dto.GeneratorBlows ?? 0) || gen.Completed != dto.Completed) { fail($"ApplyNet ({name}) shows the wrong progress"); return false; }
-        }
-        gen.Restore(mid);
-        if (gen.Pulled != (mid.RegulatorsPulled ?? 0) || gen.Completed || prop.Broken || !LeversAre(gen.Pulled)) { fail("the net proof did not put the real state back"); return false; }
-        return true;
     }
 
     // Gas wipe: a dedicated server autosaves the floor every minute, gas clock included, and a wipe brings the floor back from that

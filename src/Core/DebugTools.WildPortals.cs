@@ -1,3 +1,4 @@
+using DungeonCrawler.Adventure;
 using DungeonCrawler.Adventure.Objectives;
 using DungeonCrawler.Dungeon;
 using DungeonCrawler.Dungeon.Generation;
@@ -10,11 +11,14 @@ namespace DungeonCrawler.Core;
 /// <summary>
 /// --test-wild-portals (floor 2 forced to the portal generator, standard, lethality 1; quits itself): (a) the wild portals open to the
 /// count the regulators allow within 10 s, every one on safe ground; (b) one opened beside the hero, the hero set on its mouth: the
-/// node's own tick throws them onto the recorded destination, safe and at least 8 cells off, and every companion is within 5 cells of it
-/// 2 s later; (c) a second mouth during the cooldown does not throw; (d) a third whose destination a prop now blocks fizzles under the
-/// hero, who does not move; (e) one regulator pulled: the count settles one lower; (f) a wipe (the party struck down by the test's hand,
-/// with the hero on a cooldown): nothing open and every cooldown cleared at once, then the portals come back to the count on the reloaded
-/// floor with the regulators kept; (g) the generator broken: nothing open for 10 s and no reinforcement portal either.
+/// node's own tick throws them onto the recorded destination (or the free safe cell beside it when a body stood there at that moment),
+/// safe and at least 8 cells off, and every companion and an escort NPC (set down by Npc.GetOut) is within 5 cells of it 2 s later;
+/// (c) a second mouth during the cooldown does not throw; (d) a third whose destination a prop now blocks fizzles under the hero, who
+/// does not move; (d2) a companion stands on a destination: the hero lands on the free safe cell beside it; (e) one regulator pulled:
+/// the count settles one lower; (f) a wipe (the party struck down by the test's hand, with the hero on a cooldown): nothing open and
+/// every cooldown cleared at once, then the portals come back to the count on the reloaded floor with the regulators kept; (g) the
+/// generator broken by every regulator and eight blows through the prop (a ninth refused, the break deferred a frame): nothing open
+/// for 10 s and no reinforcement portal either.
 /// </summary>
 public partial class DebugTools
 {
@@ -39,6 +43,7 @@ public partial class DebugTools
     private readonly Dictionary<Adventurer, Characters.Stance> _wpStances = new();
     private int _wpBroken;
     private Adventurer? _wpBlocker;
+    private Npc? _wpEscort;
 
     /// <summary>The wild portals' open, throw and follow lines print only while this flow runs, or on the server of the GENERATOR net pass.</summary>
     public bool TraceWild => _testWildPortals || (Net.NetSession.IsServer && Net.NetSession.Instance.TestGenerator);
@@ -115,6 +120,12 @@ public partial class DebugTools
                 // the companions hold their ground meanwhile: a solo companion far from its lead regroups on its own, so only the node's
                 // follower step can bring a holding one across the floor
                 foreach (var a in party.Active.Where(a => a.Control == ControlKind.Companion)) { _wpStances[a] = a.Stance; a.Stance = Characters.Stance.Hold; }
+                // an escort beside the hero (as a freed prisoner is): it follows the party's lead on foot, so only the node's set-down
+                // (Npc.GetOut) brings it across the floor within 2 s (its own catch-up waits 5 s out of reach)
+                var escortCell = DungeonBuilder.WalkableNeighbor(layout, Cell(hero!));
+                _wpEscort = builder.SpawnObjectiveNpc(root, "wp_escort", "Wenna Hale", escortCell, NpcMode.Quest);
+                _wpEscort.StartFollowing();
+                GD.Print($"[wild] (b) escort {_wpEscort.NpcName} at {escortCell} follows the party's lead ({party.Lead.State.Name}; the hero is {hero!.State.Name})");
                 StandOn(_wpFirst.Mouth);
                 Next();
                 break;
@@ -126,7 +137,11 @@ public partial class DebugTools
                 var d = _wpFirst!.Mouth.ManhattanDistance(at);
                 var safe = WildPortalRules.Safe(layout, at, builder.IsCellBlocked, Reach());
                 GD.Print($"[wild] (b) thrown: landed at {at} (recorded {_wpFirst.Dest}), {d} cells from the mouth, safe={safe}, cooldown {wild.CooldownLeft(hero!.Index):0.00} s, jump log {_wpThrownLog}");
-                if (at != _wpFirst.Dest) { Done($"(b) landed at {at}, not the recorded {_wpFirst.Dest}"); return; }
+                // on the recorded destination, or, when a body stood there as the hero was thrown (a creature or a companion wanders onto it), on
+                // the free safe cell beside it the throw chose (d2 checks that case on purpose)
+                var beside = at != _wpFirst.Dest && at == wild.LastLanding && wild.LastDestTaken && at.ManhattanDistance(_wpFirst.Dest) <= WildPortalRules.FollowerReach;
+                if (beside) GD.Print($"[wild] (b) {_wpFirst.Dest} was taken as the hero was thrown: landed beside it at {at}, {at.ManhattanDistance(_wpFirst.Dest)} cell(s) off");
+                if (at != _wpFirst.Dest && !beside) { Done($"(b) landed at {at}, not the recorded {_wpFirst.Dest} (nor beside it with the destination taken: last landing {wild.LastLanding}, taken {wild.LastDestTaken})"); return; }
                 if (!safe || d < WildPortalRules.MinFarSmall) { Done($"(b) the landing is unsafe or only {d} cells off"); return; }
                 if (!_wpThrownLog) { Done("(b) no jump line in the log"); return; }
                 Next();
@@ -139,8 +154,14 @@ public partial class DebugTools
                 if (companions.Count == 0) { Done("(b) no companion to follow"); return; }
                 if (companions.Any(a => Cell(a).ManhattanDistance(_wpFirst!.Dest) > 5)) { Done("(b) a companion is more than 5 cells from the landing 2 s on"); return; }
                 if (!_wpJumpEvent) { Done("(b) PortalJump was never raised"); return; }
+                if (_wpEscort is not { } escort || !IsInstanceValid(escort)) { Done("(b) the escort is gone"); return; }
+                var escortSteps = Cell(escort).ManhattanDistance(_wpFirst!.Dest);
+                GD.Print($"[wild] (b) escort {escort.NpcName} at {Cell(escort)}: {escortSteps} cells from the landing, still following {escort.Escorting}");
+                if (escortSteps > 5 || !escort.Escorting) { Done("(b) the escort was not set down beside the landing"); return; }
+                escort.QueueFree(); // its part is done: it must not stand on a later check's destination
+                _wpEscort = null;
                 foreach (var (a, stance) in _wpStances) if (IsInstanceValid(a)) a.Stance = stance;
-                GD.Print($"[wild] check (b) ok: thrown {_wpFirst!.Mouth} -> {_wpFirst.Dest} ({_wpFirst.Mouth.ManhattanDistance(_wpFirst.Dest)} cells), {companions.Count} companions within 5 cells 2 s on");
+                GD.Print($"[wild] check (b) ok: thrown {_wpFirst!.Mouth} -> {_wpFirst.Dest} ({_wpFirst.Mouth.ManhattanDistance(_wpFirst.Dest)} cells), {companions.Count} companions and the escort within 5 cells 2 s on");
                 // (c) a second mouth while the cooldown runs
                 _wpSecond = wild!.Open.Where(p => p.Id != _wpFirst.Id && p.Left > 3f).OrderBy(p => p.Mouth.ManhattanDistance(_wpFirst.Dest)).FirstOrDefault();
                 if (_wpSecond == null) { Done("(c) no second portal open"); return; }
