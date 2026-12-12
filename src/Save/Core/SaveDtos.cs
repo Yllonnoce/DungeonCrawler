@@ -43,9 +43,16 @@ public enum AdventureMode { Legacy, Offline, Claude, Builtin }
 /// <summary>Which title-screen mode started the run (v11, run-structure): the shipped Story, a New Descent on a fresh seed, or the Daily on the UTC date's seed.</summary>
 public enum RunKind { Story, Descent, Daily }
 
-/// <summary>Who authored this run and what they decided so far. Floor plans are kept so reloads rebuild the same floor.</summary>
+/// <summary>
+/// Who authored this run and what they decided so far. Floor plans are kept so reloads rebuild the same floor. A run begun now comes
+/// from <see cref="NewRun"/>: a bare <c>new AdventureDto()</c> has no <see cref="ObjectiveDeal"/>, which is how an OLD save reads, and is
+/// dealt the four kinds (<c>tests/Dungeon/ObjectiveDealVersionTests.EveryBareAdventureDto_IsALoadedOrCopiedRun</c> pins every bare one).
+/// </summary>
 public sealed class AdventureDto
 {
+    /// <summary>A run begun now: stamped with today's objective deal (<see cref="ObjectiveDeal"/>), which it keeps for good.</summary>
+    public static AdventureDto NewRun() => new() { ObjectiveDeal = Dungeon.Generation.FloorObjectives.CurrentDeal };
+
     public AdventureMode Mode { get; set; } = AdventureMode.Legacy;
     public CampaignPlan? Campaign { get; set; }
     public Dictionary<int, FloorPlan> FloorPlans { get; set; } = new();
@@ -66,9 +73,9 @@ public sealed class AdventureDto
     /// <summary>Floors below this were built before the lethal hazards existed (an old save): they stay as they were. New runs start at 1.</summary>
     public int HazardsFromFloor { get; set; } = 1;
     /// <summary>
-    /// The objective deal this run began with (<c>FloorObjectives.CurrentDeal</c>, stamped by <c>Game.PrepareNewGame</c>). Null in a save
-    /// made before the stamp existed: that run keeps the four-kind deal it was dealt (<c>FloorObjectives.DealOf</c>), so its floors do not move.
-    /// No save version bump: a missing field reads as null.
+    /// The objective deal this run began with (<c>FloorObjectives.CurrentDeal</c>, stamped by <see cref="NewRun"/>, which every new run
+    /// starts from). Null in a save made before the stamp existed: that run keeps the four-kind deal it was dealt (<c>FloorObjectives.DealOf</c>),
+    /// so its floors do not move. No save version bump: a missing field reads as null. So null means OLD: never start a run without NewRun.
     /// </summary>
     public Dungeon.Generation.ObjectiveDealVersion? ObjectiveDeal { get; set; }
     /// <summary>Boon ids the party holds (v11+, fortune): run-long, applied through <c>FortuneRules</c>.</summary>

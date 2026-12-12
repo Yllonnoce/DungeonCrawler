@@ -35,7 +35,7 @@ public partial class Game : Node
     public AdventureDto Adventure { get; set; } = NoRun();
 
     /// <summary>The adventure outside a run (the title screen's tools): today's objective deal, as a run begun now would have.</summary>
-    private static AdventureDto NoRun() => new() { ObjectiveDeal = Dungeon.Generation.FloorObjectives.CurrentDeal };
+    private static AdventureDto NoRun() => AdventureDto.NewRun();
 
     /// <summary>Fog-of-war state for a floor, kept for the whole game so revisited floors stay mapped.</summary>
     public ExplorationMap ExplorationFor(int floorIndex)
@@ -67,8 +67,11 @@ public partial class Game : Node
         Floors.Clear();
         PlaySeconds = 0;
         Victory = false;
-        Adventure = new AdventureDto { Mode = AdventureMode.Offline, Run = run, RunId = Guid.NewGuid().ToString("N"), UnlockedMerchantLines = Save.Profile.ProfileStore.UnlockedMerchantLines(), // the stall's lines are fixed at the start so every peer rolls the same stall
-            ObjectiveDeal = Dungeon.Generation.FloorObjectives.CurrentDeal }; // the run keeps this deal for good (a save without it is an old run's)
+        Adventure = AdventureDto.NewRun(); // stamped with today's objective deal, which the run keeps for good (a save without it is an old run's)
+        Adventure.Mode = AdventureMode.Offline;
+        Adventure.Run = run;
+        Adventure.RunId = Guid.NewGuid().ToString("N");
+        Adventure.UnlockedMerchantLines = Save.Profile.ProfileStore.UnlockedMerchantLines(); // the stall's lines are fixed at the start so every peer rolls the same stall
         if (Net.NetSession.Instance?.Clauses is { } clauses) Adventure.Clauses = ClauseRules.Normalize(clauses); // a server's --clauses= binds every new game in the process
         ApplyClauses();
         GD.Print($"[Game] new game seed={GameSeed} run={run} clauses=[{string.Join(",", Adventure.Clauses)}]");
