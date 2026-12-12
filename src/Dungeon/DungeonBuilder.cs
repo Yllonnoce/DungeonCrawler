@@ -161,17 +161,15 @@ public partial class DungeonBuilder : Node3D
     /// <summary>
     /// The floor's objective: what the server dealt (a client), else an --objective override, else the campaign's
     /// choice, else the seed's deal (the run's own deal: an old save's is the four kinds it began with, see
-    /// <see cref="FloorObjectives.DealOf"/>); never on a boss floor, never one the shape cannot hold, never one not yet built.
+    /// <see cref="FloorObjectives.DealOf"/>; no Game, today's); never on a boss floor, never one the shape cannot hold, never one not
+    /// yet built. The decision is engine-free in <see cref="FloorObjectives.Choose"/> and <see cref="FloorObjectives.RunDeal"/>.
     /// </summary>
     public FloorObjectiveKind ObjectiveFor(int floor, ulong gameSeed, LayoutKind layout)
     {
-        FloorObjectiveKind kind;
-        if (Net.NetSession.IsClient && Game.Instance?.ServerObjectives.TryGetValue(floor, out var served) == true) kind = served;
-        else if (FloorObjectives.TryParse(DebugTools.Instance?.ForcedObjective, out var forced)) kind = forced;
-        else if (FloorObjectives.TryParse(Game.Instance?.Adventure?.Campaign?.OutlineFor(floor)?.Objective, out var wanted) && floor >= 2) kind = wanted;
-        else kind = FloorObjectives.Pick(gameSeed, floor, layout, Game.Instance?.Adventure is { } adventure ? FloorObjectives.DealOf(adventure.ObjectiveDeal) : FloorObjectives.CurrentDeal);
-        if (floor < 2 || TierRules.IsBossFloor(floor) || !FloorObjectives.Compatible(kind, layout) || !FloorObjectives.Implemented.Contains(kind)) return FloorObjectiveKind.None; // floor 1 teaches
-        return kind;
+        FloorObjectiveKind? served = Net.NetSession.IsClient && Game.Instance?.ServerObjectives.TryGetValue(floor, out var s) == true ? s : null;
+        var adventure = Game.Instance?.Adventure;
+        return FloorObjectives.Choose(floor, gameSeed, layout, FloorObjectives.RunDeal(adventure != null, adventure?.ObjectiveDeal),
+            adventure?.Campaign?.OutlineFor(floor)?.Objective, DebugTools.Instance?.ForcedObjective, served);
     }
 
     /// <summary>The floor's shape: the tavern on floor 0, else a --layout override, else the campaign's choice when it names one (never the tavern), else the seed's deal.</summary>

@@ -47,6 +47,28 @@ public static class FloorObjectives
     public static ObjectiveDealVersion DealOf(ObjectiveDealVersion? stamped) => stamped ?? ObjectiveDealVersion.FourKinds;
     /// <summary>The kinds a deal of this version draws from, in its draw order.</summary>
     public static IReadOnlyList<FloorObjectiveKind> KindsOf(ObjectiveDealVersion deal) => deal == ObjectiveDealVersion.FourKinds ? FourKinds : All;
+    /// <summary>
+    /// The deal a floor is dealt from: the run's own (<see cref="DealOf"/> its stamp, so an unstamped old run keeps the four kinds), or
+    /// today's when there is no run at all (the engine-free tools; <c>DungeonBuilder.ObjectiveFor</c> with no Game).
+    /// </summary>
+    public static ObjectiveDealVersion RunDeal(bool hasRun, ObjectiveDealVersion? stamped) => hasRun ? DealOf(stamped) : CurrentDeal;
+
+    /// <summary>
+    /// A floor's objective, as <c>DungeonBuilder.ObjectiveFor</c> decides it: what the server dealt (a client's <paramref name="served"/>),
+    /// else an --objective override (<paramref name="forced"/>), else the kind the campaign's outline names ("none" included) from floor 2,
+    /// else the seed's pick from <paramref name="deal"/> (<see cref="RunDeal"/>); never on floor 1 or a boss floor, never one the shape
+    /// cannot hold, never one not yet built.
+    /// </summary>
+    public static FloorObjectiveKind Choose(int floor, ulong gameSeed, LayoutKind layout, ObjectiveDealVersion deal, string? outlineObjective, string? forced = null, FloorObjectiveKind? served = null)
+    {
+        FloorObjectiveKind kind;
+        if (served is { } s) kind = s;
+        else if (TryParse(forced, out var f)) kind = f;
+        else if (TryParse(outlineObjective, out var wanted) && floor >= 2) kind = wanted;
+        else kind = Pick(gameSeed, floor, layout, deal);
+        if (floor < 2 || TierRules.IsBossFloor(floor) || !Compatible(kind, layout) || !Implemented.Contains(kind)) return FloorObjectiveKind.None; // floor 1 teaches
+        return kind;
+    }
     /// <summary>Objective floors per tier: the two quiet-shaped slots between the tier's first floor and its boss.</summary>
     public const int PerTier = 2;
     public const int PerRun = PerTier * TierRules.TierCount;
