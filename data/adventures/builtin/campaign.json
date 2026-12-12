@@ -2705,6 +2705,510 @@
             "VoiceId": "35330bd67a2484f5",
             "Delivery": "cheerful"
           }
+        },
+        {
+          "Trigger": "CartComing",
+          "Line": {
+            "Text": "Cart! Off the rails!",
+            "VoiceId": "e490e1cb10d9f837",
+            "Delivery": "shout"
+          }
+        },
+        {
+          "Trigger": "CartComing",
+          "Line": {
+            "Text": "Into the wall, now!",
+            "VoiceId": "7443140f4fb4f45d",
+            "Delivery": "shout"
+          }
+        },
+        {
+          "Trigger": "CartComing",
+          "Line": {
+            "Text": "Cart coming. Move your feet.",
+            "VoiceId": "c71b8792da669868",
+            "Delivery": "shout"
+          }
+        },
+        {
+          "Trigger": "AllAboard",
+          "Line": {
+            "Text": "All aboard! Five seconds, then we roll.",
+            "VoiceId": "088e31f0d04d6a5f",
+            "Delivery": "cheerful"
+          }
+        },
+        {
+          "Trigger": "AllAboard",
+          "Line": {
+            "Text": "Get in or get walking.",
+            "VoiceId": "87ebf09dc54a60d9",
+            "Delivery": "cheerful"
+          }
+        },
+        {
+          "Trigger": "AllAboard",
+          "Line": {
+            "Text": "Seats, everyone. We\u0027re leaving.",
+            "VoiceId": "58b804c696c0ab88",
+            "Delivery": "cheerful"
+          }
+        },
+        {
+          "Trigger": "Heads",
+          "Line": {
+            "Text": "Heads!",
+            "VoiceId": "d378cfdcba3df3dd",
+            "Delivery": "shout"
+          }
+        },
+        {
+          "Trigger": "Heads",
+          "Line": {
+            "Text": "Duck!",
+            "VoiceId": "317e154f270c9e32",
+            "Delivery": "shout"
+          }
+        },
+        {
+          "Trigger": "Heads",
+          "Line": {
+            "Text": "Beam! Heads down!",
+            "VoiceId": "17af22389e1dea09",
+            "Delivery": "shout"
+          }
+        },
+        {
+          "Trigger": "HoundLeap",
+          "Line": {
+            "Text": "Hound! It\u0027s jumping!",
+            "VoiceId": "0083510673a951d6",
+            "Delivery": "frantic"
+          }
+        },
+        {
+          "Trigger": "HoundLeap",
+          "Line": {
+            "Text": "Dog on the cart!",
+            "VoiceId": "8f83cf6733c7890f",
+            "Delivery": "frantic"
+          }
+        },
+        {
+          "Trigger": "HoundLeap",
+          "Line": {
+            "Text": "Hound coming over!",
+            "VoiceId": "48f9aaa52f85bd66",
+            "Delivery": "frantic"
+          }
+        },
+        {
+          "Trigger": "LineBlocked",
+          "Line": {
+            "Text": "Line\u0027s blocked! Take the switch!",
+            "VoiceId": "f5550813f7513f61",
+            "Delivery": "shout"
+          }
+        },
+        {
+          "Trigger": "LineBlocked",
+          "Line": {
+            "Text": "Pull the lever! Pull it!",
+            "VoiceId": "80739d62ccfb9b72",
+            "Delivery": "shout"
+          }
+        },
+        {
+          "Trigger": "LineBlocked",
+          "Line": {
+            "Text": "Heap ahead! Switch!",
+            "VoiceId": "a41f4b53ec8a818a",
+            "Delivery": "shout"
+          }
+        },
+        {
+          "Trigger": "JumpCall",
+          "Line": {
+            "Text": "Pump it! We have to jump!",
+            "VoiceId": "f44e352de501f525",
+            "Delivery": "frantic"
+          }
+        },
+        {
+          "Trigger": "JumpCall",
+          "Line": {
+            "Text": "Gap ahead! Push!",
+            "VoiceId": "57bfe5fa1fce9728",
+            "Delivery": "frantic"
+          }
+        },
+        {
+          "Trigger": "JumpCall",
+          "Line": {
+            "Text": "Everyone pump! Now!",
+            "VoiceId": "dc06149ffc995493",
+            "Delivery": "frantic"
+          }
+        },
+        {
+          "Trigger": "Crevasse",
+          "Line": {
+            "Text": "Mind the edge. That drop has no bottom.",
+            "VoiceId": "ea6c1321750d67e0",
+            "Delivery": "shout"
+          }
+        },
+        {
+          "Trigger": "Crevasse",
+          "Line": {
+            "Text": "Stay off the lip. Nobody climbs out of that.",
+            "VoiceId": "f6080eb012a60ed3",
+            "Delivery": "shout"
+          }
+        },
+        {
+          "Trigger": "Crevasse",
+          "Line": {
+            "Text": "Easy here. One wrong step and you\u0027re gone.",
+            "VoiceId": "c12a3796879c774d",
+            "Delivery": "shout"
+          }
+        },
+        {
+          "Trigger": "Barricade",
+          "Line": {
+            "Text": "Timber on the line! Cut it down!",
+            "VoiceId": "00b5e48ded6e7ceb",
+            "Delivery": "shout"
+          }
+        },
+        {
+          "Trigger": "Barricade",
+          "Line": {
+            "Text": "Barricade ahead! Hack it or brace!",
+            "VoiceId": "d03b260e33a662b8",
+            "Delivery": "shout"
+          }
+        },
+        {
+          "Trigger": "Barricade",
+          "Line": {
+            "Text": "Planks across the track! Chop them!",
+            "VoiceId": "ffefd98a696fb34e",
+            "Delivery": "shout"
+          }
+        },
+        {
+          "Trigger": "SwitchBack",
+          "Line": {
+            "Text": "The bridge is out ahead! Throw the switch back!",
+            "VoiceId": "9d943d756a929438",
+            "Delivery": "shout"
+          }
+        },
+        {
+          "Trigger": "SwitchBack",
+          "Line": {
+            "Text": "This line ends in the drop! Switch us back!",
+            "VoiceId": "806809f1c4b2ea1f",
+            "Delivery": "shout"
+          }
+        },
+        {
+          "Trigger": "SwitchBack",
+          "Line": {
+            "Text": "Lever coming up! Back to our track!",
+            "VoiceId": "9e413e01ebf9ae37",
+            "Delivery": "shout"
+          }
+        },
+        {
+          "Trigger": "SwitchBackNow",
+          "Line": {
+            "Text": "Now! Pull it now!",
+            "VoiceId": "dee8fcf7764b5d53",
+            "Delivery": "shout"
+          }
+        },
+        {
+          "Trigger": "SwitchBackNow",
+          "Line": {
+            "Text": "The lever! Now!",
+            "VoiceId": "746b82a7ed9d1823",
+            "Delivery": "shout"
+          }
+        },
+        {
+          "Trigger": "SwitchBackNow",
+          "Line": {
+            "Text": "Switch back, now!",
+            "VoiceId": "da1f67b0452077bd",
+            "Delivery": "shout"
+          }
+        },
+        {
+          "Trigger": "Runaway",
+          "Line": {
+            "Text": "Wagon loose behind us! Pump!",
+            "VoiceId": "de88d4ad784db5da",
+            "Delivery": "shout"
+          }
+        },
+        {
+          "Trigger": "Runaway",
+          "Line": {
+            "Text": "Runaway on our tail! Put your backs in!",
+            "VoiceId": "2aa6011cbfa00ddd",
+            "Delivery": "shout"
+          }
+        },
+        {
+          "Trigger": "Runaway",
+          "Line": {
+            "Text": "Something\u0027s coming down the line! Pump!",
+            "VoiceId": "d915de80e7c4c3a5",
+            "Delivery": "shout"
+          }
+        },
+        {
+          "Trigger": "SplitWait",
+          "Line": {
+            "Text": "Let us pass the split first! Then throw it!",
+            "VoiceId": "8341e2d1afdcd306",
+            "Delivery": "shout"
+          }
+        },
+        {
+          "Trigger": "SplitWait",
+          "Line": {
+            "Text": "Past the points, then throw it behind us!",
+            "VoiceId": "9a9891a025456f1a",
+            "Delivery": "shout"
+          }
+        },
+        {
+          "Trigger": "SplitWait",
+          "Line": {
+            "Text": "Wait till we\u0027re by the split, then pull!",
+            "VoiceId": "7e98057dc7af4bf0",
+            "Delivery": "shout"
+          }
+        },
+        {
+          "Trigger": "SplitNotYet",
+          "Line": {
+            "Text": "Not yet! Set it back, that\u0027s the spur!",
+            "VoiceId": "ed6e434be38ca8ef",
+            "Delivery": "shout"
+          }
+        },
+        {
+          "Trigger": "SplitNotYet",
+          "Line": {
+            "Text": "Back! You\u0027ll put us in the drop!",
+            "VoiceId": "d74e8367486bc515",
+            "Delivery": "shout"
+          }
+        },
+        {
+          "Trigger": "SplitNotYet",
+          "Line": {
+            "Text": "Set it back! That\u0027s our death!",
+            "VoiceId": "402f00fb833d42ba",
+            "Delivery": "shout"
+          }
+        },
+        {
+          "Trigger": "SplitNow",
+          "Line": {
+            "Text": "Now! Throw the split behind us!",
+            "VoiceId": "ee0d363d9d682988",
+            "Delivery": "shout"
+          }
+        },
+        {
+          "Trigger": "SplitNow",
+          "Line": {
+            "Text": "We\u0027re past! Pull it now!",
+            "VoiceId": "4517b1488e4cf7d1",
+            "Delivery": "shout"
+          }
+        },
+        {
+          "Trigger": "SplitNow",
+          "Line": {
+            "Text": "Now! Send it down the spur!",
+            "VoiceId": "48bcacba5f8590a3",
+            "Delivery": "shout"
+          }
+        },
+        {
+          "Trigger": "BridgeGoing",
+          "Line": {
+            "Text": "The bridge is going behind us! Keep rolling!",
+            "VoiceId": "6b75460239b7fa4c",
+            "Delivery": "shout"
+          }
+        },
+        {
+          "Trigger": "BridgeGoing",
+          "Line": {
+            "Text": "It\u0027s falling in behind! Don\u0027t you stop!",
+            "VoiceId": "37e040f1e42d135a",
+            "Delivery": "shout"
+          }
+        },
+        {
+          "Trigger": "BridgeGoing",
+          "Line": {
+            "Text": "Bridge is coming down! Keep her moving!",
+            "VoiceId": "c856bdffd080b733",
+            "Delivery": "shout"
+          }
+        },
+        {
+          "Trigger": "BridgeBrake",
+          "Line": {
+            "Text": "Off the brake! It\u0027s going under us!",
+            "VoiceId": "1274d14ab6825454",
+            "Delivery": "shout"
+          }
+        },
+        {
+          "Trigger": "BridgeBrake",
+          "Line": {
+            "Text": "Don\u0027t stop here! Let her run!",
+            "VoiceId": "ecf66443753656cb",
+            "Delivery": "shout"
+          }
+        },
+        {
+          "Trigger": "BridgeBrake",
+          "Line": {
+            "Text": "No brakes! The bridge is going!",
+            "VoiceId": "bceecd7568fc090f",
+            "Delivery": "shout"
+          }
+        },
+        {
+          "Trigger": "SlagDrop",
+          "Line": {
+            "Text": "The slag line\u0027s going! Leap back!",
+            "VoiceId": "8ef583e997db1398",
+            "Delivery": "shout"
+          }
+        },
+        {
+          "Trigger": "SlagDrop",
+          "Line": {
+            "Text": "Get off that cart! Jump back to us!",
+            "VoiceId": "823782f7d2443106",
+            "Delivery": "shout"
+          }
+        },
+        {
+          "Trigger": "SlagDrop",
+          "Line": {
+            "Text": "Their deck\u0027s falling! Back here, now!",
+            "VoiceId": "85b3704753c3c026",
+            "Delivery": "shout"
+          }
+        },
+        {
+          "Trigger": "BoarderThrow",
+          "Line": {
+            "Text": "It\u0027s at the prisoners! Get back there!",
+            "VoiceId": "6daf753a6804f551",
+            "Delivery": "shout"
+          }
+        },
+        {
+          "Trigger": "BoarderThrow",
+          "Line": {
+            "Text": "Hound in with the crew! Move!",
+            "VoiceId": "946f49e97018d83f",
+            "Delivery": "shout"
+          }
+        },
+        {
+          "Trigger": "BoarderThrow",
+          "Line": {
+            "Text": "It\u0027ll throw them off! Get to them!",
+            "VoiceId": "09326247bc6c0926",
+            "Delivery": "shout"
+          }
+        },
+        {
+          "Trigger": "PitSwitch",
+          "Line": {
+            "Text": "Lava on our line! Throw the switch!",
+            "VoiceId": "34b5f7dbd7b69ea5",
+            "Delivery": "shout"
+          }
+        },
+        {
+          "Trigger": "PitSwitch",
+          "Line": {
+            "Text": "The track ends in fire! Switch us over!",
+            "VoiceId": "e203b4407b6da2fb",
+            "Delivery": "shout"
+          }
+        },
+        {
+          "Trigger": "PitSwitch",
+          "Line": {
+            "Text": "Pit of lava! Pull that lever!",
+            "VoiceId": "04a980662fa12cfc",
+            "Delivery": "shout"
+          }
+        },
+        {
+          "Trigger": "PitSwitchNow",
+          "Line": {
+            "Text": "Throw it! Now!",
+            "VoiceId": "69839ba8db3637a8",
+            "Delivery": "shout"
+          }
+        },
+        {
+          "Trigger": "PitSwitchNow",
+          "Line": {
+            "Text": "The lever, now!",
+            "VoiceId": "16636069652c7755",
+            "Delivery": "shout"
+          }
+        },
+        {
+          "Trigger": "PitSwitchNow",
+          "Line": {
+            "Text": "Pull it now, or we burn!",
+            "VoiceId": "def3dd6f7b0bfd68",
+            "Delivery": "shout"
+          }
+        },
+        {
+          "Trigger": "ParkedCart",
+          "Line": {
+            "Text": "A whole train on our line! Brace!",
+            "VoiceId": "d26cab4889f7fe32",
+            "Delivery": "shout"
+          }
+        },
+        {
+          "Trigger": "ParkedCart",
+          "Line": {
+            "Text": "Carts dead ahead! Hold on!",
+            "VoiceId": "6198ff717b837bc2",
+            "Delivery": "shout"
+          }
+        },
+        {
+          "Trigger": "ParkedCart",
+          "Line": {
+            "Text": "We\u0027re hitting that train! Brace yourselves!",
+            "VoiceId": "84be470b09d786de",
+            "Delivery": "shout"
+          }
         }
       ]
     },
@@ -4782,6 +5286,510 @@
             "VoiceId": "05ba06aaa8966911",
             "Delivery": "cheerful"
           }
+        },
+        {
+          "Trigger": "CartComing",
+          "Line": {
+            "Text": "Cart! Get in a hole, darling!",
+            "VoiceId": "efae12bc9a06d85d",
+            "Delivery": "shout"
+          }
+        },
+        {
+          "Trigger": "CartComing",
+          "Line": {
+            "Text": "Off the line, off the line!",
+            "VoiceId": "3a0951fb3661e2e4",
+            "Delivery": "shout"
+          }
+        },
+        {
+          "Trigger": "CartComing",
+          "Line": {
+            "Text": "Something heavy\u0027s coming. Move!",
+            "VoiceId": "471fbde452c4df39",
+            "Delivery": "shout"
+          }
+        },
+        {
+          "Trigger": "AllAboard",
+          "Line": {
+            "Text": "All aboard! Mind the splinters.",
+            "VoiceId": "08631213f06077d8",
+            "Delivery": "cheerful"
+          }
+        },
+        {
+          "Trigger": "AllAboard",
+          "Line": {
+            "Text": "In you get. I\u0027m not waiting.",
+            "VoiceId": "661553a6fabf2dc0",
+            "Delivery": "cheerful"
+          }
+        },
+        {
+          "Trigger": "AllAboard",
+          "Line": {
+            "Text": "Last call for the cart, loves.",
+            "VoiceId": "3eb18f6cfa9b7546",
+            "Delivery": "cheerful"
+          }
+        },
+        {
+          "Trigger": "Heads",
+          "Line": {
+            "Text": "Heads, darlings!",
+            "VoiceId": "6453b1b2a57fd278",
+            "Delivery": "shout"
+          }
+        },
+        {
+          "Trigger": "Heads",
+          "Line": {
+            "Text": "Duck! Mind the hair!",
+            "VoiceId": "32d6067487d05cd3",
+            "Delivery": "shout"
+          }
+        },
+        {
+          "Trigger": "Heads",
+          "Line": {
+            "Text": "Low beam! Down!",
+            "VoiceId": "280c85c2b782b7f5",
+            "Delivery": "shout"
+          }
+        },
+        {
+          "Trigger": "HoundLeap",
+          "Line": {
+            "Text": "Hound! Not on my lap!",
+            "VoiceId": "5ec406a35ad908ef",
+            "Delivery": "frantic"
+          }
+        },
+        {
+          "Trigger": "HoundLeap",
+          "Line": {
+            "Text": "Dog! Jumping!",
+            "VoiceId": "c603919ddbe3c898",
+            "Delivery": "frantic"
+          }
+        },
+        {
+          "Trigger": "HoundLeap",
+          "Line": {
+            "Text": "It\u0027s leaping! Swat it!",
+            "VoiceId": "3f74abc2da0816c3",
+            "Delivery": "frantic"
+          }
+        },
+        {
+          "Trigger": "LineBlocked",
+          "Line": {
+            "Text": "Line\u0027s blocked! Lever, quick!",
+            "VoiceId": "a60f536f8dd9a9a9",
+            "Delivery": "shout"
+          }
+        },
+        {
+          "Trigger": "LineBlocked",
+          "Line": {
+            "Text": "Switch it or we eat that heap!",
+            "VoiceId": "cc1c8864467a8770",
+            "Delivery": "shout"
+          }
+        },
+        {
+          "Trigger": "LineBlocked",
+          "Line": {
+            "Text": "Pull something, anything!",
+            "VoiceId": "904f06c0da7d1487",
+            "Delivery": "shout"
+          }
+        },
+        {
+          "Trigger": "JumpCall",
+          "Line": {
+            "Text": "Pump! We\u0027re jumping, apparently!",
+            "VoiceId": "24a79e3efa518529",
+            "Delivery": "frantic"
+          }
+        },
+        {
+          "Trigger": "JumpCall",
+          "Line": {
+            "Text": "Faster, or we swim in that!",
+            "VoiceId": "efa84f8ff8702396",
+            "Delivery": "frantic"
+          }
+        },
+        {
+          "Trigger": "JumpCall",
+          "Line": {
+            "Text": "Push, push, push!",
+            "VoiceId": "5bcc46a9ef169858",
+            "Delivery": "frantic"
+          }
+        },
+        {
+          "Trigger": "Crevasse",
+          "Line": {
+            "Text": "Careful, darling. That hole goes all the way down.",
+            "VoiceId": "455312fc6a8f8ef4",
+            "Delivery": "shout"
+          }
+        },
+        {
+          "Trigger": "Crevasse",
+          "Line": {
+            "Text": "Mind your feet. I\u0027m not fishing you out.",
+            "VoiceId": "072286511ff1ef54",
+            "Delivery": "shout"
+          }
+        },
+        {
+          "Trigger": "Crevasse",
+          "Line": {
+            "Text": "Back from the edge, loves. It\u0027s hungry.",
+            "VoiceId": "e4acb5b40e0296a1",
+            "Delivery": "shout"
+          }
+        },
+        {
+          "Trigger": "Barricade",
+          "Line": {
+            "Text": "Barricade, darling! Cut it or kiss it!",
+            "VoiceId": "f8741a88323ffc4b",
+            "Delivery": "shout"
+          }
+        },
+        {
+          "Trigger": "Barricade",
+          "Line": {
+            "Text": "Planks on the line! Somebody chop!",
+            "VoiceId": "e0081a60331b3b78",
+            "Delivery": "shout"
+          }
+        },
+        {
+          "Trigger": "Barricade",
+          "Line": {
+            "Text": "Timber ahead, loves. Hack it down!",
+            "VoiceId": "2a03d9ed5702cc38",
+            "Delivery": "shout"
+          }
+        },
+        {
+          "Trigger": "SwitchBack",
+          "Line": {
+            "Text": "That bridge is broken, darling! Switch us back!",
+            "VoiceId": "5bbfc223ceb78f68",
+            "Delivery": "shout"
+          }
+        },
+        {
+          "Trigger": "SwitchBack",
+          "Line": {
+            "Text": "Lever, loves! Unless we fancy flying!",
+            "VoiceId": "62d01ffa1b0f0972",
+            "Delivery": "shout"
+          }
+        },
+        {
+          "Trigger": "SwitchBack",
+          "Line": {
+            "Text": "Back onto our line! The bridge is gone!",
+            "VoiceId": "c6137e5fdbab8805",
+            "Delivery": "shout"
+          }
+        },
+        {
+          "Trigger": "SwitchBackNow",
+          "Line": {
+            "Text": "Now, darling, NOW!",
+            "VoiceId": "8d3d76ca49aa2704",
+            "Delivery": "shout"
+          }
+        },
+        {
+          "Trigger": "SwitchBackNow",
+          "Line": {
+            "Text": "Pull it! Pull it now!",
+            "VoiceId": "c3ac7255505531be",
+            "Delivery": "shout"
+          }
+        },
+        {
+          "Trigger": "SwitchBackNow",
+          "Line": {
+            "Text": "The lever, love! Now!",
+            "VoiceId": "54f78f84d52bd44b",
+            "Delivery": "shout"
+          }
+        },
+        {
+          "Trigger": "Runaway",
+          "Line": {
+            "Text": "Runaway behind us, darling! Pump!",
+            "VoiceId": "caddf69350608b96",
+            "Delivery": "shout"
+          }
+        },
+        {
+          "Trigger": "Runaway",
+          "Line": {
+            "Text": "That wagon wants a kiss, loves. Pump!",
+            "VoiceId": "17cfa220a5eb2262",
+            "Delivery": "shout"
+          }
+        },
+        {
+          "Trigger": "Runaway",
+          "Line": {
+            "Text": "Loose wagon on our tail! Faster!",
+            "VoiceId": "7c7c8efca7f08e9f",
+            "Delivery": "shout"
+          }
+        },
+        {
+          "Trigger": "SplitWait",
+          "Line": {
+            "Text": "Patience, darling! Pass the split, then throw it!",
+            "VoiceId": "2fed01df50e76f20",
+            "Delivery": "shout"
+          }
+        },
+        {
+          "Trigger": "SplitWait",
+          "Line": {
+            "Text": "Let us by first, loves, then pull!",
+            "VoiceId": "19e665e3384ddf6b",
+            "Delivery": "shout"
+          }
+        },
+        {
+          "Trigger": "SplitWait",
+          "Line": {
+            "Text": "Let us pass the points, then pull!",
+            "VoiceId": "7025d2c5a6da33ad",
+            "Delivery": "shout"
+          }
+        },
+        {
+          "Trigger": "SplitNotYet",
+          "Line": {
+            "Text": "Not yet, darling! Set it back, that\u0027s the spur!",
+            "VoiceId": "628c43a98df09040",
+            "Delivery": "shout"
+          }
+        },
+        {
+          "Trigger": "SplitNotYet",
+          "Line": {
+            "Text": "Back, love! That way\u0027s the drop!",
+            "VoiceId": "0b51fb7203e8d91e",
+            "Delivery": "shout"
+          }
+        },
+        {
+          "Trigger": "SplitNotYet",
+          "Line": {
+            "Text": "Set it back! We\u0027re not flying today!",
+            "VoiceId": "b6eb1ada6bb95f35",
+            "Delivery": "shout"
+          }
+        },
+        {
+          "Trigger": "SplitNow",
+          "Line": {
+            "Text": "Now, darling! Throw the split!",
+            "VoiceId": "96464f705cf24801",
+            "Delivery": "shout"
+          }
+        },
+        {
+          "Trigger": "SplitNow",
+          "Line": {
+            "Text": "We\u0027re by, love! Pull it now!",
+            "VoiceId": "bd92d5ef28d649a9",
+            "Delivery": "shout"
+          }
+        },
+        {
+          "Trigger": "SplitNow",
+          "Line": {
+            "Text": "Now! Let it have the drop!",
+            "VoiceId": "612250a79e69817a",
+            "Delivery": "shout"
+          }
+        },
+        {
+          "Trigger": "BridgeGoing",
+          "Line": {
+            "Text": "The bridge is going, darling! Keep rolling!",
+            "VoiceId": "e6b3639e856ad081",
+            "Delivery": "shout"
+          }
+        },
+        {
+          "Trigger": "BridgeGoing",
+          "Line": {
+            "Text": "It\u0027s falling in behind us, love! Don\u0027t stop!",
+            "VoiceId": "59eb4c09db45bfd2",
+            "Delivery": "shout"
+          }
+        },
+        {
+          "Trigger": "BridgeGoing",
+          "Line": {
+            "Text": "Keep her moving, loves, the bridge is going!",
+            "VoiceId": "e85a252434aec480",
+            "Delivery": "shout"
+          }
+        },
+        {
+          "Trigger": "BridgeBrake",
+          "Line": {
+            "Text": "Off the brake, darling, it\u0027s under us!",
+            "VoiceId": "a37c6d085e519d69",
+            "Delivery": "shout"
+          }
+        },
+        {
+          "Trigger": "BridgeBrake",
+          "Line": {
+            "Text": "Don\u0027t stop now, love! Let her run!",
+            "VoiceId": "e564c572856e65c3",
+            "Delivery": "shout"
+          }
+        },
+        {
+          "Trigger": "BridgeBrake",
+          "Line": {
+            "Text": "No brakes, loves! The bridge is going!",
+            "VoiceId": "0cc0ebbd25e9b7f2",
+            "Delivery": "shout"
+          }
+        },
+        {
+          "Trigger": "SlagDrop",
+          "Line": {
+            "Text": "Their line\u0027s going, darling! Leap back!",
+            "VoiceId": "017d8b6564570842",
+            "Delivery": "shout"
+          }
+        },
+        {
+          "Trigger": "SlagDrop",
+          "Line": {
+            "Text": "Off that cart, love! Jump back to us!",
+            "VoiceId": "2a600cb60de1180e",
+            "Delivery": "shout"
+          }
+        },
+        {
+          "Trigger": "SlagDrop",
+          "Line": {
+            "Text": "Back here, loves, their deck is falling!",
+            "VoiceId": "f71d7f1d0d82e27f",
+            "Delivery": "shout"
+          }
+        },
+        {
+          "Trigger": "BoarderThrow",
+          "Line": {
+            "Text": "It\u0027s at the prisoners, darling! Go!",
+            "VoiceId": "3b2fa29fa88c7dae",
+            "Delivery": "shout"
+          }
+        },
+        {
+          "Trigger": "BoarderThrow",
+          "Line": {
+            "Text": "Hound in with the crew, loves! Get back there!",
+            "VoiceId": "04df50680c37ad2f",
+            "Delivery": "shout"
+          }
+        },
+        {
+          "Trigger": "BoarderThrow",
+          "Line": {
+            "Text": "It\u0027ll toss them off, love! Somebody move!",
+            "VoiceId": "1b010c623c5919b8",
+            "Delivery": "shout"
+          }
+        },
+        {
+          "Trigger": "PitSwitch",
+          "Line": {
+            "Text": "Lava on the line, darling! The switch!",
+            "VoiceId": "2cfa4e6ce5cb7bb8",
+            "Delivery": "shout"
+          }
+        },
+        {
+          "Trigger": "PitSwitch",
+          "Line": {
+            "Text": "That\u0027s a pit of fire, loves! Throw it!",
+            "VoiceId": "d40c556e7c0101a8",
+            "Delivery": "shout"
+          }
+        },
+        {
+          "Trigger": "PitSwitch",
+          "Line": {
+            "Text": "Switch us over, love, unless you like it hot!",
+            "VoiceId": "a22e78438d20e350",
+            "Delivery": "shout"
+          }
+        },
+        {
+          "Trigger": "PitSwitchNow",
+          "Line": {
+            "Text": "Now, darling! Throw it!",
+            "VoiceId": "f6beb6bbe3b68b98",
+            "Delivery": "shout"
+          }
+        },
+        {
+          "Trigger": "PitSwitchNow",
+          "Line": {
+            "Text": "The lever, love, NOW!",
+            "VoiceId": "040bf5488edb7c7a",
+            "Delivery": "shout"
+          }
+        },
+        {
+          "Trigger": "PitSwitchNow",
+          "Line": {
+            "Text": "Pull it now, loves!",
+            "VoiceId": "61a4b01d59804c00",
+            "Delivery": "shout"
+          }
+        },
+        {
+          "Trigger": "ParkedCart",
+          "Line": {
+            "Text": "Carts on the line, darling! Brace!",
+            "VoiceId": "d57b0e6b969ecc88",
+            "Delivery": "shout"
+          }
+        },
+        {
+          "Trigger": "ParkedCart",
+          "Line": {
+            "Text": "Hold on, loves, we\u0027re going through!",
+            "VoiceId": "ac828672239b3ab7",
+            "Delivery": "shout"
+          }
+        },
+        {
+          "Trigger": "ParkedCart",
+          "Line": {
+            "Text": "That train\u0027s in our way, love! Brace!",
+            "VoiceId": "334be3ab8df4c084",
+            "Delivery": "shout"
+          }
         }
       ]
     },
@@ -6730,6 +7738,510 @@
             "Text": "Walk on.",
             "VoiceId": "5caf8f657c00d98e",
             "Delivery": "cheerful"
+          }
+        },
+        {
+          "Trigger": "CartComing",
+          "Line": {
+            "Text": "Cart. Pocket. Now.",
+            "VoiceId": "c0c6bbc8246af52c",
+            "Delivery": "shout"
+          }
+        },
+        {
+          "Trigger": "CartComing",
+          "Line": {
+            "Text": "Off the rails.",
+            "VoiceId": "41c3b93d4d02c995",
+            "Delivery": "shout"
+          }
+        },
+        {
+          "Trigger": "CartComing",
+          "Line": {
+            "Text": "Wheels coming. Move.",
+            "VoiceId": "2d2d034cbf9c6a11",
+            "Delivery": "shout"
+          }
+        },
+        {
+          "Trigger": "AllAboard",
+          "Line": {
+            "Text": "All aboard.",
+            "VoiceId": "d520c23fcc19e999",
+            "Delivery": "cheerful"
+          }
+        },
+        {
+          "Trigger": "AllAboard",
+          "Line": {
+            "Text": "In. We go.",
+            "VoiceId": "16933490fd54e0ae",
+            "Delivery": "cheerful"
+          }
+        },
+        {
+          "Trigger": "AllAboard",
+          "Line": {
+            "Text": "Seats. Now.",
+            "VoiceId": "2b98c833a86f02ab",
+            "Delivery": "cheerful"
+          }
+        },
+        {
+          "Trigger": "Heads",
+          "Line": {
+            "Text": "Heads.",
+            "VoiceId": "39a54acd88b31ba9",
+            "Delivery": "shout"
+          }
+        },
+        {
+          "Trigger": "Heads",
+          "Line": {
+            "Text": "Down.",
+            "VoiceId": "d31582301b29ada3",
+            "Delivery": "shout"
+          }
+        },
+        {
+          "Trigger": "Heads",
+          "Line": {
+            "Text": "Beam.",
+            "VoiceId": "5ed672464014909a",
+            "Delivery": "shout"
+          }
+        },
+        {
+          "Trigger": "HoundLeap",
+          "Line": {
+            "Text": "Hound.",
+            "VoiceId": "2b5116eb25396377",
+            "Delivery": "frantic"
+          }
+        },
+        {
+          "Trigger": "HoundLeap",
+          "Line": {
+            "Text": "It\u0027ll jump.",
+            "VoiceId": "717ef24f009ff6b5",
+            "Delivery": "frantic"
+          }
+        },
+        {
+          "Trigger": "HoundLeap",
+          "Line": {
+            "Text": "Hound. Watch it.",
+            "VoiceId": "7d91b1f6461bf5ea",
+            "Delivery": "frantic"
+          }
+        },
+        {
+          "Trigger": "LineBlocked",
+          "Line": {
+            "Text": "Blocked. Switch.",
+            "VoiceId": "bc8abc1a7d0ebd07",
+            "Delivery": "shout"
+          }
+        },
+        {
+          "Trigger": "LineBlocked",
+          "Line": {
+            "Text": "Lever. Now.",
+            "VoiceId": "1107b2e12c132a40",
+            "Delivery": "shout"
+          }
+        },
+        {
+          "Trigger": "LineBlocked",
+          "Line": {
+            "Text": "Heap ahead. Switch.",
+            "VoiceId": "fd16fec0c93f8e3b",
+            "Delivery": "shout"
+          }
+        },
+        {
+          "Trigger": "JumpCall",
+          "Line": {
+            "Text": "Gap. Pump.",
+            "VoiceId": "cd6dc1b25b606f69",
+            "Delivery": "frantic"
+          }
+        },
+        {
+          "Trigger": "JumpCall",
+          "Line": {
+            "Text": "Faster.",
+            "VoiceId": "9ce63b0a3cad2b5c",
+            "Delivery": "frantic"
+          }
+        },
+        {
+          "Trigger": "JumpCall",
+          "Line": {
+            "Text": "Push. Now.",
+            "VoiceId": "ce27f19ef7367373",
+            "Delivery": "frantic"
+          }
+        },
+        {
+          "Trigger": "Crevasse",
+          "Line": {
+            "Text": "Edge. Careful.",
+            "VoiceId": "cde8c2a40531367f",
+            "Delivery": "shout"
+          }
+        },
+        {
+          "Trigger": "Crevasse",
+          "Line": {
+            "Text": "Long drop. Don\u0027t.",
+            "VoiceId": "ad5362adbdf911b8",
+            "Delivery": "shout"
+          }
+        },
+        {
+          "Trigger": "Crevasse",
+          "Line": {
+            "Text": "Stay back from that.",
+            "VoiceId": "8a30c4296ca4ca87",
+            "Delivery": "shout"
+          }
+        },
+        {
+          "Trigger": "Barricade",
+          "Line": {
+            "Text": "Barricade. Cut it.",
+            "VoiceId": "fd5441248335d6bb",
+            "Delivery": "shout"
+          }
+        },
+        {
+          "Trigger": "Barricade",
+          "Line": {
+            "Text": "Timber ahead. Chop.",
+            "VoiceId": "b9d6da892cee122d",
+            "Delivery": "shout"
+          }
+        },
+        {
+          "Trigger": "Barricade",
+          "Line": {
+            "Text": "Planks. Hit them.",
+            "VoiceId": "957236ca2e55616b",
+            "Delivery": "shout"
+          }
+        },
+        {
+          "Trigger": "SwitchBack",
+          "Line": {
+            "Text": "Bridge out. Switch back.",
+            "VoiceId": "d047d3a56a1fb689",
+            "Delivery": "shout"
+          }
+        },
+        {
+          "Trigger": "SwitchBack",
+          "Line": {
+            "Text": "Lever ahead. Pull it.",
+            "VoiceId": "29a6ac6f640047c0",
+            "Delivery": "shout"
+          }
+        },
+        {
+          "Trigger": "SwitchBack",
+          "Line": {
+            "Text": "Back to our track.",
+            "VoiceId": "98ed10c2c39326e9",
+            "Delivery": "shout"
+          }
+        },
+        {
+          "Trigger": "SwitchBackNow",
+          "Line": {
+            "Text": "Now.",
+            "VoiceId": "c18dcd520b6151a1",
+            "Delivery": "shout"
+          }
+        },
+        {
+          "Trigger": "SwitchBackNow",
+          "Line": {
+            "Text": "Pull. Now.",
+            "VoiceId": "f0d8b9e416c4bf5f",
+            "Delivery": "shout"
+          }
+        },
+        {
+          "Trigger": "SwitchBackNow",
+          "Line": {
+            "Text": "Lever. Now.",
+            "VoiceId": "1107b2e12c132a40",
+            "Delivery": "shout"
+          }
+        },
+        {
+          "Trigger": "Runaway",
+          "Line": {
+            "Text": "Wagon behind. Pump.",
+            "VoiceId": "2e1e839862bd95dc",
+            "Delivery": "shout"
+          }
+        },
+        {
+          "Trigger": "Runaway",
+          "Line": {
+            "Text": "Runaway. Faster.",
+            "VoiceId": "b6cf0a4173d21086",
+            "Delivery": "shout"
+          }
+        },
+        {
+          "Trigger": "Runaway",
+          "Line": {
+            "Text": "Behind us. Pump.",
+            "VoiceId": "076b429523a666ed",
+            "Delivery": "shout"
+          }
+        },
+        {
+          "Trigger": "SplitWait",
+          "Line": {
+            "Text": "Pass it first.",
+            "VoiceId": "907b3ffe9544505f",
+            "Delivery": "shout"
+          }
+        },
+        {
+          "Trigger": "SplitWait",
+          "Line": {
+            "Text": "Wait. Then throw.",
+            "VoiceId": "ccd6503c138b7c40",
+            "Delivery": "shout"
+          }
+        },
+        {
+          "Trigger": "SplitWait",
+          "Line": {
+            "Text": "After the points.",
+            "VoiceId": "e4b67ec40ab58701",
+            "Delivery": "shout"
+          }
+        },
+        {
+          "Trigger": "SplitNotYet",
+          "Line": {
+            "Text": "Not yet. Set it back.",
+            "VoiceId": "f05022c29c3153a7",
+            "Delivery": "shout"
+          }
+        },
+        {
+          "Trigger": "SplitNotYet",
+          "Line": {
+            "Text": "Back. That\u0027s the spur.",
+            "VoiceId": "060fbc490b7709f6",
+            "Delivery": "shout"
+          }
+        },
+        {
+          "Trigger": "SplitNotYet",
+          "Line": {
+            "Text": "Set it back.",
+            "VoiceId": "f59d00759c3e565e",
+            "Delivery": "shout"
+          }
+        },
+        {
+          "Trigger": "SplitNow",
+          "Line": {
+            "Text": "Now. Throw it.",
+            "VoiceId": "6f982a3843e65672",
+            "Delivery": "shout"
+          }
+        },
+        {
+          "Trigger": "SplitNow",
+          "Line": {
+            "Text": "Past. Pull.",
+            "VoiceId": "a1d7195f72af3cee",
+            "Delivery": "shout"
+          }
+        },
+        {
+          "Trigger": "SplitNow",
+          "Line": {
+            "Text": "Now.",
+            "VoiceId": "c18dcd520b6151a1",
+            "Delivery": "shout"
+          }
+        },
+        {
+          "Trigger": "BridgeGoing",
+          "Line": {
+            "Text": "Bridge going. Keep rolling.",
+            "VoiceId": "9d855b1871ed61e6",
+            "Delivery": "shout"
+          }
+        },
+        {
+          "Trigger": "BridgeGoing",
+          "Line": {
+            "Text": "Behind us. Don\u0027t stop.",
+            "VoiceId": "16dedf4323db5bbd",
+            "Delivery": "shout"
+          }
+        },
+        {
+          "Trigger": "BridgeGoing",
+          "Line": {
+            "Text": "It\u0027s falling. Keep moving.",
+            "VoiceId": "0bdfbde2334ce996",
+            "Delivery": "shout"
+          }
+        },
+        {
+          "Trigger": "BridgeBrake",
+          "Line": {
+            "Text": "Off the brake.",
+            "VoiceId": "9056950345a84f78",
+            "Delivery": "shout"
+          }
+        },
+        {
+          "Trigger": "BridgeBrake",
+          "Line": {
+            "Text": "Don\u0027t stop. Run.",
+            "VoiceId": "aab712e922aff37d",
+            "Delivery": "shout"
+          }
+        },
+        {
+          "Trigger": "BridgeBrake",
+          "Line": {
+            "Text": "No brakes. Go.",
+            "VoiceId": "dfcbb4f0a4960913",
+            "Delivery": "shout"
+          }
+        },
+        {
+          "Trigger": "SlagDrop",
+          "Line": {
+            "Text": "Slag line\u0027s going. Leap back.",
+            "VoiceId": "c1d408b8104fb6ac",
+            "Delivery": "shout"
+          }
+        },
+        {
+          "Trigger": "SlagDrop",
+          "Line": {
+            "Text": "Jump back. Now.",
+            "VoiceId": "8f30f3a9a0904073",
+            "Delivery": "shout"
+          }
+        },
+        {
+          "Trigger": "SlagDrop",
+          "Line": {
+            "Text": "Their deck\u0027s falling. Back.",
+            "VoiceId": "f6e32bb72f2bfdf7",
+            "Delivery": "shout"
+          }
+        },
+        {
+          "Trigger": "BoarderThrow",
+          "Line": {
+            "Text": "Hound. With the crew.",
+            "VoiceId": "3f230ce015c347d4",
+            "Delivery": "shout"
+          }
+        },
+        {
+          "Trigger": "BoarderThrow",
+          "Line": {
+            "Text": "Prisoners. Get back there.",
+            "VoiceId": "8208069f1b9a650c",
+            "Delivery": "shout"
+          }
+        },
+        {
+          "Trigger": "BoarderThrow",
+          "Line": {
+            "Text": "It\u0027ll throw them. Go.",
+            "VoiceId": "7dd5a1aa472032d2",
+            "Delivery": "shout"
+          }
+        },
+        {
+          "Trigger": "PitSwitch",
+          "Line": {
+            "Text": "Lava. Throw the switch.",
+            "VoiceId": "63aca7f802522403",
+            "Delivery": "shout"
+          }
+        },
+        {
+          "Trigger": "PitSwitch",
+          "Line": {
+            "Text": "Pit on our line. Lever.",
+            "VoiceId": "e389bbc3baff9b77",
+            "Delivery": "shout"
+          }
+        },
+        {
+          "Trigger": "PitSwitch",
+          "Line": {
+            "Text": "Fire ahead. Switch over.",
+            "VoiceId": "91e371a1e164ac77",
+            "Delivery": "shout"
+          }
+        },
+        {
+          "Trigger": "PitSwitchNow",
+          "Line": {
+            "Text": "Throw it. Now.",
+            "VoiceId": "73d085c691625542",
+            "Delivery": "shout"
+          }
+        },
+        {
+          "Trigger": "PitSwitchNow",
+          "Line": {
+            "Text": "Lever. Now.",
+            "VoiceId": "1107b2e12c132a40",
+            "Delivery": "shout"
+          }
+        },
+        {
+          "Trigger": "PitSwitchNow",
+          "Line": {
+            "Text": "Now.",
+            "VoiceId": "c18dcd520b6151a1",
+            "Delivery": "shout"
+          }
+        },
+        {
+          "Trigger": "ParkedCart",
+          "Line": {
+            "Text": "Train ahead. Brace.",
+            "VoiceId": "6733081eb9f870b0",
+            "Delivery": "shout"
+          }
+        },
+        {
+          "Trigger": "ParkedCart",
+          "Line": {
+            "Text": "Carts on the line. Hold on.",
+            "VoiceId": "15590c1116ce46d0",
+            "Delivery": "shout"
+          }
+        },
+        {
+          "Trigger": "ParkedCart",
+          "Line": {
+            "Text": "We hit it. Brace.",
+            "VoiceId": "6c156b812020a0d5",
+            "Delivery": "shout"
           }
         }
       ]
@@ -8687,6 +10199,510 @@
             "Text": "Noted. Enthusiastically noted.",
             "VoiceId": "06235fefd6269b46",
             "Delivery": "cheerful"
+          }
+        },
+        {
+          "Trigger": "CartComing",
+          "Line": {
+            "Text": "A cart! Kindly vacate the rails!",
+            "VoiceId": "2347016a6b6c0a3a",
+            "Delivery": "shout"
+          }
+        },
+        {
+          "Trigger": "CartComing",
+          "Line": {
+            "Text": "Into the niche! Momentum is not negotiable!",
+            "VoiceId": "4cff1408bd506548",
+            "Delivery": "shout"
+          }
+        },
+        {
+          "Trigger": "CartComing",
+          "Line": {
+            "Text": "Mass approaching at speed! Move!",
+            "VoiceId": "b704e94e7975bb77",
+            "Delivery": "shout"
+          }
+        },
+        {
+          "Trigger": "AllAboard",
+          "Line": {
+            "Text": "All aboard! I have claimed the dignified seat.",
+            "VoiceId": "9fd8b569c7ca59c4",
+            "Delivery": "cheerful"
+          }
+        },
+        {
+          "Trigger": "AllAboard",
+          "Line": {
+            "Text": "Do hurry. The cart keeps a timetable.",
+            "VoiceId": "69e8787cffc51eee",
+            "Delivery": "cheerful"
+          }
+        },
+        {
+          "Trigger": "AllAboard",
+          "Line": {
+            "Text": "Boarding, everyone. Punctuality, please.",
+            "VoiceId": "fd948078fa49396b",
+            "Delivery": "cheerful"
+          }
+        },
+        {
+          "Trigger": "Heads",
+          "Line": {
+            "Text": "Heads! Beam ahead!",
+            "VoiceId": "ba6e266f268555cc",
+            "Delivery": "shout"
+          }
+        },
+        {
+          "Trigger": "Heads",
+          "Line": {
+            "Text": "Duck! Mind the timber!",
+            "VoiceId": "abf8d6b6f8b888e1",
+            "Delivery": "shout"
+          }
+        },
+        {
+          "Trigger": "Heads",
+          "Line": {
+            "Text": "Lower your heads, all of you!",
+            "VoiceId": "ac0bfe221c8c47f6",
+            "Delivery": "shout"
+          }
+        },
+        {
+          "Trigger": "HoundLeap",
+          "Line": {
+            "Text": "A hound, airborne! Repel it!",
+            "VoiceId": "84be35b02f24858b",
+            "Delivery": "frantic"
+          }
+        },
+        {
+          "Trigger": "HoundLeap",
+          "Line": {
+            "Text": "It\u0027s leaping! Somebody hit it!",
+            "VoiceId": "04e37864245dffed",
+            "Delivery": "frantic"
+          }
+        },
+        {
+          "Trigger": "HoundLeap",
+          "Line": {
+            "Text": "Hound! I object to this!",
+            "VoiceId": "d6326a75d4d2ff82",
+            "Delivery": "frantic"
+          }
+        },
+        {
+          "Trigger": "LineBlocked",
+          "Line": {
+            "Text": "The line is blocked! The switch!",
+            "VoiceId": "3b413746aab7384a",
+            "Delivery": "shout"
+          }
+        },
+        {
+          "Trigger": "LineBlocked",
+          "Line": {
+            "Text": "Throw the lever, unless we enjoy collisions!",
+            "VoiceId": "43ad0507952a290a",
+            "Delivery": "shout"
+          }
+        },
+        {
+          "Trigger": "LineBlocked",
+          "Line": {
+            "Text": "Obstruction ahead! Change tracks!",
+            "VoiceId": "26e3352c3ce022e0",
+            "Delivery": "shout"
+          }
+        },
+        {
+          "Trigger": "JumpCall",
+          "Line": {
+            "Text": "Pump! We need the velocity!",
+            "VoiceId": "722aef22aecbc497",
+            "Delivery": "frantic"
+          }
+        },
+        {
+          "Trigger": "JumpCall",
+          "Line": {
+            "Text": "A gap! Speed is our only argument!",
+            "VoiceId": "a0ece7bdaa8f1a6c",
+            "Delivery": "frantic"
+          }
+        },
+        {
+          "Trigger": "JumpCall",
+          "Line": {
+            "Text": "Push harder! I have done the sums!",
+            "VoiceId": "1b14a889fcbdfbd1",
+            "Delivery": "frantic"
+          }
+        },
+        {
+          "Trigger": "Crevasse",
+          "Line": {
+            "Text": "Mind the edge! I estimate it has no bottom.",
+            "VoiceId": "1359a74b55d9006b",
+            "Delivery": "shout"
+          }
+        },
+        {
+          "Trigger": "Crevasse",
+          "Line": {
+            "Text": "Do not lean over that. Gravity is unforgiving.",
+            "VoiceId": "1102b897551c7de6",
+            "Delivery": "shout"
+          }
+        },
+        {
+          "Trigger": "Crevasse",
+          "Line": {
+            "Text": "A chasm! Single file, and look where you step!",
+            "VoiceId": "7c0af6f5d03f2124",
+            "Delivery": "shout"
+          }
+        },
+        {
+          "Trigger": "Barricade",
+          "Line": {
+            "Text": "A barricade! Hew it before we meet it!",
+            "VoiceId": "7a37f815f2ede466",
+            "Delivery": "shout"
+          }
+        },
+        {
+          "Trigger": "Barricade",
+          "Line": {
+            "Text": "Timber across the rails! Cut it, or brace!",
+            "VoiceId": "8c09d31c0226b0d4",
+            "Delivery": "shout"
+          }
+        },
+        {
+          "Trigger": "Barricade",
+          "Line": {
+            "Text": "Obstruction ahead! A spell would do nicely!",
+            "VoiceId": "e64f6883c7e30ba6",
+            "Delivery": "shout"
+          }
+        },
+        {
+          "Trigger": "SwitchBack",
+          "Line": {
+            "Text": "The bridge ahead is broken! Throw the lever back!",
+            "VoiceId": "d99fb8f63f3ccd15",
+            "Delivery": "shout"
+          }
+        },
+        {
+          "Trigger": "SwitchBack",
+          "Line": {
+            "Text": "This line ends in a chasm! The switch, please!",
+            "VoiceId": "9de1787feb5e1583",
+            "Delivery": "shout"
+          }
+        },
+        {
+          "Trigger": "SwitchBack",
+          "Line": {
+            "Text": "Return us to our track! Physics will not!",
+            "VoiceId": "daa0086c6d2f0624",
+            "Delivery": "shout"
+          }
+        },
+        {
+          "Trigger": "SwitchBackNow",
+          "Line": {
+            "Text": "Now! The lever, now!",
+            "VoiceId": "1ea1548aafcc02e8",
+            "Delivery": "shout"
+          }
+        },
+        {
+          "Trigger": "SwitchBackNow",
+          "Line": {
+            "Text": "Pull it this instant!",
+            "VoiceId": "8faa362128090808",
+            "Delivery": "shout"
+          }
+        },
+        {
+          "Trigger": "SwitchBackNow",
+          "Line": {
+            "Text": "Now, or never at all!",
+            "VoiceId": "4933f0570131f520",
+            "Delivery": "shout"
+          }
+        },
+        {
+          "Trigger": "Runaway",
+          "Line": {
+            "Text": "A runaway wagon behind us! Pump, all of you!",
+            "VoiceId": "3246d47c86decc40",
+            "Delivery": "shout"
+          }
+        },
+        {
+          "Trigger": "Runaway",
+          "Line": {
+            "Text": "It gains on us! More speed!",
+            "VoiceId": "187fa20ef9a69183",
+            "Delivery": "shout"
+          }
+        },
+        {
+          "Trigger": "Runaway",
+          "Line": {
+            "Text": "Loose ore wagon astern! Pump or be rammed!",
+            "VoiceId": "1022c19f48802ab2",
+            "Delivery": "shout"
+          }
+        },
+        {
+          "Trigger": "SplitWait",
+          "Line": {
+            "Text": "We pass the split first, then throw it behind us!",
+            "VoiceId": "7087f3762c9e6b81",
+            "Delivery": "shout"
+          }
+        },
+        {
+          "Trigger": "SplitWait",
+          "Line": {
+            "Text": "Let us clear the points, then pull it for the wagon!",
+            "VoiceId": "67da8c64bb5f70a5",
+            "Delivery": "shout"
+          }
+        },
+        {
+          "Trigger": "SplitWait",
+          "Line": {
+            "Text": "Let the points go by, then pull the lever!",
+            "VoiceId": "0931aec86ede6f5b",
+            "Delivery": "shout"
+          }
+        },
+        {
+          "Trigger": "SplitNotYet",
+          "Line": {
+            "Text": "Not yet! Set it back, that\u0027s the spur!",
+            "VoiceId": "7bb6f2439819735b",
+            "Delivery": "shout"
+          }
+        },
+        {
+          "Trigger": "SplitNotYet",
+          "Line": {
+            "Text": "Reverse it! That track ends in the chasm!",
+            "VoiceId": "59a666246b5db9e5",
+            "Delivery": "shout"
+          }
+        },
+        {
+          "Trigger": "SplitNotYet",
+          "Line": {
+            "Text": "Back, back! You\u0027ll send us into the drop!",
+            "VoiceId": "429936640c5e8494",
+            "Delivery": "shout"
+          }
+        },
+        {
+          "Trigger": "SplitNow",
+          "Line": {
+            "Text": "Now! Throw the split behind us!",
+            "VoiceId": "17f3c458d5d98dd5",
+            "Delivery": "shout"
+          }
+        },
+        {
+          "Trigger": "SplitNow",
+          "Line": {
+            "Text": "We are past the points! Pull it now!",
+            "VoiceId": "e0df7a582a04e257",
+            "Delivery": "shout"
+          }
+        },
+        {
+          "Trigger": "SplitNow",
+          "Line": {
+            "Text": "Now, and the wagon takes the spur!",
+            "VoiceId": "a2ae0dc16cb7ea0c",
+            "Delivery": "shout"
+          }
+        },
+        {
+          "Trigger": "BridgeGoing",
+          "Line": {
+            "Text": "The bridge collapses behind us! Keep rolling!",
+            "VoiceId": "30677132c9935599",
+            "Delivery": "shout"
+          }
+        },
+        {
+          "Trigger": "BridgeGoing",
+          "Line": {
+            "Text": "It falls in at our backs! Do not stop!",
+            "VoiceId": "5a578c1c75e8d3c8",
+            "Delivery": "shout"
+          }
+        },
+        {
+          "Trigger": "BridgeGoing",
+          "Line": {
+            "Text": "The timbers give way! Keep the cart moving!",
+            "VoiceId": "11a3f49748369e7d",
+            "Delivery": "shout"
+          }
+        },
+        {
+          "Trigger": "BridgeBrake",
+          "Line": {
+            "Text": "Release the brake! It falls beneath us!",
+            "VoiceId": "20e00343821e300d",
+            "Delivery": "shout"
+          }
+        },
+        {
+          "Trigger": "BridgeBrake",
+          "Line": {
+            "Text": "Do not stop on this bridge!",
+            "VoiceId": "e60da855750af094",
+            "Delivery": "shout"
+          }
+        },
+        {
+          "Trigger": "BridgeBrake",
+          "Line": {
+            "Text": "Off the brake, or we go down with it!",
+            "VoiceId": "d0ea7ae45cbac6f3",
+            "Delivery": "shout"
+          }
+        },
+        {
+          "Trigger": "SlagDrop",
+          "Line": {
+            "Text": "The slag line gives way! Leap back to us!",
+            "VoiceId": "8ff42ae1eee84a11",
+            "Delivery": "shout"
+          }
+        },
+        {
+          "Trigger": "SlagDrop",
+          "Line": {
+            "Text": "Abandon that cart! Leap back across!",
+            "VoiceId": "8ca6dc6f043c29c6",
+            "Delivery": "shout"
+          }
+        },
+        {
+          "Trigger": "SlagDrop",
+          "Line": {
+            "Text": "Their deck falls! Back to our cart!",
+            "VoiceId": "b190e9109ab560d9",
+            "Delivery": "shout"
+          }
+        },
+        {
+          "Trigger": "BoarderThrow",
+          "Line": {
+            "Text": "The hound is among the prisoners! Make haste!",
+            "VoiceId": "3fa9064a86f0a09b",
+            "Delivery": "shout"
+          }
+        },
+        {
+          "Trigger": "BoarderThrow",
+          "Line": {
+            "Text": "It means to hurl them off! Get back there!",
+            "VoiceId": "1402b36c10f2fdca",
+            "Delivery": "shout"
+          }
+        },
+        {
+          "Trigger": "BoarderThrow",
+          "Line": {
+            "Text": "The prisoners are unguarded! Attend to them!",
+            "VoiceId": "26ab07f5a39c0791",
+            "Delivery": "shout"
+          }
+        },
+        {
+          "Trigger": "PitSwitch",
+          "Line": {
+            "Text": "Molten rock on our line! Throw the switch!",
+            "VoiceId": "64bb1d3aaed7e2b9",
+            "Delivery": "shout"
+          }
+        },
+        {
+          "Trigger": "PitSwitch",
+          "Line": {
+            "Text": "The rails end in lava! The lever, please!",
+            "VoiceId": "6dd5526e0004e8a2",
+            "Delivery": "shout"
+          }
+        },
+        {
+          "Trigger": "PitSwitch",
+          "Line": {
+            "Text": "A pit of fire! Switch us round it!",
+            "VoiceId": "75a6fb2596562752",
+            "Delivery": "shout"
+          }
+        },
+        {
+          "Trigger": "PitSwitchNow",
+          "Line": {
+            "Text": "Throw it this instant!",
+            "VoiceId": "c41ecdd3c624b2a3",
+            "Delivery": "shout"
+          }
+        },
+        {
+          "Trigger": "PitSwitchNow",
+          "Line": {
+            "Text": "The lever! Now, now!",
+            "VoiceId": "8818337d21ed584f",
+            "Delivery": "shout"
+          }
+        },
+        {
+          "Trigger": "PitSwitchNow",
+          "Line": {
+            "Text": "Now, or we are cinders!",
+            "VoiceId": "9874caaab1ad6f57",
+            "Delivery": "shout"
+          }
+        },
+        {
+          "Trigger": "ParkedCart",
+          "Line": {
+            "Text": "A train blocks our line! Brace yourselves!",
+            "VoiceId": "9a2182efe276046e",
+            "Delivery": "shout"
+          }
+        },
+        {
+          "Trigger": "ParkedCart",
+          "Line": {
+            "Text": "Carts dead ahead! Hold fast!",
+            "VoiceId": "e0229d8af1ad2964",
+            "Delivery": "shout"
+          }
+        },
+        {
+          "Trigger": "ParkedCart",
+          "Line": {
+            "Text": "We shall strike it! Brace!",
+            "VoiceId": "16403c912e19529e",
+            "Delivery": "shout"
           }
         }
       ]
@@ -12433,7 +14449,7 @@
       "Objective": "portalgenerator",
       "Line": {
         "Text": "One regulator off, hirelings. Pull them all if you like. My door-engine has run wild since the Casting Hall was wrecked, and it answers to nobody now.",
-        "VoiceId": null,
+        "VoiceId": "24a9fc3ce5de4758",
         "Delivery": null
       },
       "CleanLine": {
@@ -12450,7 +14466,7 @@
       "Objective": "portalgenerator",
       "Line": {
         "Text": "Careful with my regulators. That engine brought every one of my packs up through the drains, and it bloody well bites back.",
-        "VoiceId": null,
+        "VoiceId": "94df44eccd5a3cb0",
         "Delivery": null
       },
       "CleanLine": {
@@ -12467,7 +14483,7 @@
       "Objective": "portalgenerator",
       "Line": {
         "Text": "My door-engine! Cast in Ulf\u0027s own moulds, and you broke it like a pot. Take the stairs, hirelings. That was one door of mine; there are more below.",
-        "VoiceId": null,
+        "VoiceId": "f224625f949b7395",
         "Delivery": null
       },
       "CleanLine": {
@@ -12484,7 +14500,7 @@
       "Objective": "portalgenerator",
       "Line": {
         "Text": "Broken. Bloody broken. Go on down, then. This engine was one door of mine, and the rest are waiting further down.",
-        "VoiceId": null,
+        "VoiceId": "1e35a4237a5ced92",
         "Delivery": null
       },
       "CleanLine": {
@@ -12501,7 +14517,7 @@
       "Objective": "portalgenerator",
       "Line": {
         "Text": "Lost your footing, hirelings? My engine throws what it likes wherever it likes. Today it threw you.",
-        "VoiceId": null,
+        "VoiceId": "34d86ad3d6f7b747",
         "Delivery": null
       },
       "CleanLine": {
@@ -12518,7 +14534,7 @@
       "Objective": "portalgenerator",
       "Line": {
         "Text": "Through the wild door and out somewhere worse. Even my own packs won\u0027t stand near that thing.",
-        "VoiceId": null,
+        "VoiceId": "9d98ef1b9bf60e64",
         "Delivery": null
       },
       "CleanLine": {
@@ -13062,7 +15078,7 @@
       "Objective": null,
       "Line": {
         "Text": "My ore line, hirelings. That cart hauled slag at a penny a ton. You\u0027re worth less, and you\u0027ll go out the same way.",
-        "VoiceId": null,
+        "VoiceId": "940ab0f0e4c5c5ba",
         "Delivery": null
       },
       "CleanLine": {
@@ -13079,7 +15095,7 @@
       "Objective": null,
       "Line": {
         "Text": "Ride, then. My cinder crews push carts down that line all day, and not one of them looks where it\u0027s going.",
-        "VoiceId": null,
+        "VoiceId": "f1e34ddea810ba58",
         "Delivery": null
       },
       "CleanLine": {
@@ -13096,7 +15112,7 @@
       "Objective": null,
       "Line": {
         "Text": "Hold on tight, hirelings. I lose a cart a week down there, and I\u0027ve never once sent anyone to look for it.",
-        "VoiceId": null,
+        "VoiceId": "ef7aaa32254038de",
         "Delivery": null
       },
       "CleanLine": {
@@ -13113,7 +15129,7 @@
       "Objective": null,
       "Line": {
         "Text": "Grisel\u0027s lying by my first cage, hirelings, with my keys still on her belt. Mind you don\u0027t run her over twice.",
-        "VoiceId": null,
+        "VoiceId": "fd8196e654271c7e",
         "Delivery": null
       },
       "CleanLine": {
@@ -13130,7 +15146,7 @@
       "Objective": null,
       "Line": {
         "Text": "Under the wheels. Should have stayed in the cart, hireling. The cart was the one thing down here I gave you for free.",
-        "VoiceId": null,
+        "VoiceId": "34b2b84ca65a79d2",
         "Delivery": null
       },
       "CleanLine": {
@@ -13147,7 +15163,7 @@
       "Objective": null,
       "Line": {
         "Text": "Flat on my rails. My crews will scrape you off at the end of the shift, and dock themselves the time.",
-        "VoiceId": null,
+        "VoiceId": "f87e753865027ec7",
         "Delivery": null
       },
       "CleanLine": {
@@ -13164,7 +15180,7 @@
       "Objective": null,
       "Line": {
         "Text": "That\u0027s what the bell was for, you stupid bugger. My carts don\u0027t stop. They never bloody stop.",
-        "VoiceId": null,
+        "VoiceId": "1f5b3df7ef49c7a2",
         "Delivery": null
       },
       "CleanLine": {
@@ -13181,7 +15197,7 @@
       "Objective": null,
       "Line": {
         "Text": "There goes the warden cart. Good iron, that was. I\u0027ll take it out of your wages, if you live to draw any.",
-        "VoiceId": null,
+        "VoiceId": "f6bb4fe26d89ed6b",
         "Delivery": null
       },
       "CleanLine": {
@@ -13198,7 +15214,7 @@
       "Objective": null,
       "Line": {
         "Text": "Wrecked. Walk the rest, hirelings, and listen for the bell. It rings for you now.",
-        "VoiceId": null,
+        "VoiceId": "18a89bce14cb81f1",
         "Delivery": null
       },
       "CleanLine": {
@@ -13215,7 +15231,7 @@
       "Objective": null,
       "Line": {
         "Text": "That was my cart and my crew, and neither cost me a penny. Throw all you like. I\u0027ve a yard full of both.",
-        "VoiceId": null,
+        "VoiceId": "948f16d303551c09",
         "Delivery": null
       },
       "CleanLine": {
@@ -13232,7 +15248,7 @@
       "Objective": null,
       "Line": {
         "Text": "Off the rails and into the slag. Bloody vandals. The next cart is heavier.",
-        "VoiceId": null,
+        "VoiceId": "72a3c01ff0372731",
         "Delivery": null
       },
       "CleanLine": {
@@ -13249,7 +15265,7 @@
       "Objective": null,
       "Line": {
         "Text": "Break my brake shoes, then. I buy them by the cartload, hirelings, and I pay the smith in cinders.",
-        "VoiceId": null,
+        "VoiceId": "23a1ff967219ec13",
         "Delivery": null
       },
       "CleanLine": {
@@ -13266,7 +15282,7 @@
       "Objective": null,
       "Line": {
         "Text": "Thought the last cage was the end of it? I keep something in my kiln wall for hirelings who get this far.",
-        "VoiceId": null,
+        "VoiceId": "446aa23ae9ac29ce",
         "Delivery": null
       },
       "CleanLine": {
@@ -13283,7 +15299,7 @@
       "Objective": null,
       "Line": {
         "Text": "One stop from my stair, hirelings. Very good. Now outrun what I built to haul the heavy loads.",
-        "VoiceId": null,
+        "VoiceId": "56f9b1fd9c7c2e11",
         "Delivery": null
       },
       "CleanLine": {
@@ -13300,7 +15316,7 @@
       "Objective": null,
       "Line": {
         "Text": "Through my buffer and off my line. Fine. Take your grey little crew home. I\u0027ll send the town the bill for the buffer.",
-        "VoiceId": null,
+        "VoiceId": "81bc0efd43171209",
         "Delivery": null
       },
       "CleanLine": {
@@ -13317,7 +15333,7 @@
       "Objective": null,
       "Line": {
         "Text": "You broke my line from one end to the other, hirelings. Bloody expensive. I\u0027ll be waiting where the rails don\u0027t reach.",
-        "VoiceId": null,
+        "VoiceId": "9d752b0fc06c6aff",
         "Delivery": null
       },
       "CleanLine": {

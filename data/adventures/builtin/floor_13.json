@@ -502,7 +502,7 @@
       "Room": 1,
       "Line": {
         "Text": "An iron frame stands in the middle of the floor, ringed in sickly green fire that spits and gutters. Its plates carry Old Ulf\u0027s casting marks. This is the Herald\u0027s door-engine, and it is running wild.",
-        "VoiceId": null,
+        "VoiceId": "a7d164b137bc1753",
         "Delivery": null
       },
       "RequiresFlag": null,
@@ -515,7 +515,7 @@
       "Objective": "portalgenerator",
       "Line": {
         "Text": "Mind the green lights, hirelings. My door-engine has spat and bucked since you tore through my Casting Hall, and it drops whoever walks in wherever it bloody likes. My old founder won\u0027t look up; he never does.",
-        "VoiceId": null,
+        "VoiceId": "dc674598edbfc7a0",
         "Delivery": null
       },
       "CleanLine": {
@@ -532,7 +532,7 @@
       "Objective": "portalgenerator",
       "Line": {
         "Text": "Pull away, then, you bloody tinkers. My founder cast every one of those regulators, and he never once asked what they held back.",
-        "VoiceId": null,
+        "VoiceId": "e378a7fb7f6ab17a",
         "Delivery": null
       },
       "CleanLine": {
@@ -549,7 +549,7 @@
       "Objective": "portalgenerator",
       "Line": {
         "Text": "Spat out the far side of my floor! That engine has thrown my packs up the drains since spring, hirelings. It\u0027ll throw you about for nothing.",
-        "VoiceId": null,
+        "VoiceId": "54fc7d68f819d61d",
         "Delivery": null
       },
       "CleanLine": {
@@ -566,7 +566,7 @@
       "Objective": "portalgenerator",
       "Line": {
         "Text": "Smashed my bloody door-engine, hirelings? Then ask my founder\u0027s lad why he kept his mouth shut while the old man poured it. I said I\u0027d break the old man\u0027s neck if he talked. Down you go.",
-        "VoiceId": null,
+        "VoiceId": "58817e60fe8658c8",
         "Delivery": null
       },
       "CleanLine": {

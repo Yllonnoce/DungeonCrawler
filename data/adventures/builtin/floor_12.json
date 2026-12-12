@@ -459,7 +459,7 @@
           "Key": "ride1",
           "Line": {
             "Text": "Hob Tallow and Merrin Ash, first cage. I ran and left them there. I\u0027ll be the one who lets them out.",
-            "VoiceId": null,
+            "VoiceId": "6c5be2222dea5053",
             "Delivery": null
           }
         },
@@ -467,7 +467,7 @@
           "Key": "ride2",
           "Line": {
             "Text": "Next cage: Dace Wicker and Old Pell. Pell taught me these drains. I left him to the orc all the same.",
-            "VoiceId": null,
+            "VoiceId": "73e84539919be964",
             "Delivery": null
           }
         },
@@ -475,7 +475,7 @@
           "Key": "ride3",
           "Line": {
             "Text": "Juno Brack and Selby Crane next. Selby said we shouldn\u0027t go down unpaid. She was right.",
-            "VoiceId": null,
+            "VoiceId": "e132ead64cccc307",
             "Delivery": null
           }
         },
@@ -483,7 +483,7 @@
           "Key": "ride4",
           "Line": {
             "Text": "Last cage. Hal Sumpter and Bet Wynn. Hal carried my lamp the day I ran. I let him think I\u0027d come back.",
-            "VoiceId": null,
+            "VoiceId": "9b45cd5929524b7c",
             "Delivery": null
           }
         },
@@ -491,7 +491,7 @@
           "Key": "ride5",
           "Line": {
             "Text": "That\u0027s the last cage behind us. Get us to the stair before he thinks of something worse.",
-            "VoiceId": null,
+            "VoiceId": "d750d3f3243e61fd",
             "Delivery": null
           }
         },
@@ -499,7 +499,7 @@
           "Key": "cage",
           "Line": {
             "Text": "They\u0027ll know my voice before they know my face.",
-            "VoiceId": null,
+            "VoiceId": "b810659b7c8b0815",
             "Delivery": null
           }
         }
@@ -522,7 +522,7 @@
       "Offset": 0,
       "Line": {
         "Text": "A cinder stands square on the rails ahead, waiting for the cart.",
-        "VoiceId": null,
+        "VoiceId": "e21bebc20b522fca",
         "Delivery": null
       }
     },
@@ -556,7 +556,7 @@
       "Offset": -6,
       "Line": {
         "Text": "Lamps on the slag line: the orc\u0027s carts are coming up alongside.",
-        "VoiceId": null,
+        "VoiceId": "a0feab20abb7d586",
         "Delivery": null
       }
     },
@@ -665,7 +665,7 @@
       "Offset": 0,
       "Line": {
         "Text": "The kiln wall bursts outward, and something huge drops onto the slag line.",
-        "VoiceId": null,
+        "VoiceId": "9c5f90d22611b222",
         "Delivery": null
       }
     },
