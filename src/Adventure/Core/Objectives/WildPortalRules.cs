@@ -31,6 +31,17 @@ public static class WildPortalRules
     /// <summary>Cells (Manhattan) kept clear of either staircase: "not within 2".</summary>
     public const int StairsClear = 3;
 
+    /// <summary>
+    /// What a wild portal treats as blocked: a prop or a closed door (<paramref name="props"/>), and every trap the floor's plan laid
+    /// (<c>FloorContents.ExtraTraps</c>; the generator's own trap spawns are refused by <see cref="Safe"/> already), so neither a mouth nor a
+    /// landing sits on a hidden trap. Pass the result as <c>blocked</c> to every rule here.
+    /// </summary>
+    public static Func<GridPos, bool> Blocked(Func<GridPos, bool> props, IEnumerable<GridPos> planTraps)
+    {
+        var traps = planTraps.ToHashSet();
+        return c => props(c) || traps.Contains(c);
+    }
+
     /// <summary>Two, and one more for each regulator still holding.</summary>
     public static int OpenCount(int holding) => 2 + Math.Max(0, holding);
 
@@ -113,8 +124,9 @@ public static class WildPortalRules
 
     /// <summary>
     /// Up to <paramref name="count"/> distinct <see cref="Safe"/> cells within 4 steps of <paramref name="dest"/> (a walk, not through a
-    /// wall), nearest first, never <paramref name="dest"/> itself: where the jumper's companions and escorts are set down. Fewer when the
-    /// ground there is tight; the rest walk.
+    /// wall), nearest first, never <paramref name="dest"/> itself: where the jumper's companions and escorts are set down, and where a
+    /// jumper lands when a body stands on the destination (both pass <c>int.MaxValue</c> and take the first free ones, so no free cell
+    /// within reach is missed). Fewer when the ground there is tight; the rest walk.
     /// </summary>
     public static List<GridPos> FollowerCells(FloorLayout layout, GridPos dest, int count, Func<GridPos, bool> blocked, IReadOnlySet<GridPos> reachable)
     {

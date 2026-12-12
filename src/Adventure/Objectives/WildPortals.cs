@@ -59,6 +59,8 @@ public partial class WildPortals : Node
     private int _served;
     private HashSet<GridPos>? _reach;
     private float _reachAge;
+    /// <summary>A prop, a closed door or a trap the plan laid: no mouth opens and nobody lands there (<see cref="WildPortalRules.Blocked"/>).</summary>
+    private Func<GridPos, bool> _blocked = _ => false;
 
     private FloorLayout Layout => _gen.Layout;
     /// <summary>The open, throw and follow lines: only while the debug flow runs (normal play prints nothing).</summary>
@@ -70,6 +72,7 @@ public partial class WildPortals : Node
         _gen = generator;
         _builder = builder;
         _rng = new Random(generator.Layout.Seed ^ 0x3D17A1);
+        _blocked = WildPortalRules.Blocked(builder.IsCellBlocked, builder.Contents?.ExtraTraps.Select(t => t.Cell) ?? Enumerable.Empty<GridPos>());
     }
 
     public override void _Ready()
@@ -172,9 +175,9 @@ public partial class WildPortals : Node
         var reach = Reach();
         var taken = Taken();
         var heroes = main.Party.Active.Select(a => DungeonBuilder.WorldToCell(a.GlobalPosition)).ToList();
-        var mouth = mouthAt ?? WildPortalRules.ChooseMouth(layout, DungeonBuilder.WorldToCell(served.GlobalPosition), heroes, taken, _builder.IsCellBlocked, reach, _rng);
+        var mouth = mouthAt ?? WildPortalRules.ChooseMouth(layout, DungeonBuilder.WorldToCell(served.GlobalPosition), heroes, taken, _blocked, reach, _rng);
         if (mouth is not { } m) return null;
-        if (WildPortalRules.ChooseDestination(layout, m, taken, _gen.Count - _gen.Holding, _builder.IsCellBlocked, reach, _rng) is not { } dest) return null;
+        if (WildPortalRules.ChooseDestination(layout, m, taken, _gen.Count - _gen.Holding, _blocked, reach, _rng) is not { } dest) return null;
         var portal = new Portal { Id = ++_nextId, Mouth = m, Dest = dest, Left = WildPortalRules.Life };
         var at = MouthAt(m);
         portal.Shown = Visual(at, WildPortalRules.Life, portal.Id);
@@ -212,9 +215,9 @@ public partial class WildPortals : Node
         var reach = Reach(fresh: true);
         var occupied = Occupied(main, except: hero);
         GridPos? landing = null;
-        if (WildPortalRules.Safe(Layout, p.Dest, _builder.IsCellBlocked, reach))
+        if (WildPortalRules.Safe(Layout, p.Dest, _blocked, reach))
             landing = !occupied.Contains(p.Dest) ? p.Dest
-                : WildPortalRules.FollowerCells(Layout, p.Dest, 12, _builder.IsCellBlocked, reach).Where(c => !occupied.Contains(c)).Cast<GridPos?>().FirstOrDefault();
+                : WildPortalRules.FollowerCells(Layout, p.Dest, int.MaxValue, _blocked, reach).Where(c => !occupied.Contains(c)).Cast<GridPos?>().FirstOrDefault(); // every safe cell within reach, nearest first
         if (landing is not { } land)
         {
             _open.Remove(p);
@@ -295,7 +298,7 @@ public partial class WildPortals : Node
         if (bodies.Count + escorts.Count == 0) { if (Trace) GD.Print($"[wild] everyone following {jumper.State.Name} is already beside {dest}"); return; }
         var occupied = Occupied(main, except: null); // the jumper's own cell and whoever stands near: nobody is set down inside a body
         var need = bodies.Count + escorts.Count;
-        var cells = WildPortalRules.FollowerCells(Layout, dest, need + 8, _builder.IsCellBlocked, Reach(fresh: true)).Where(c => !occupied.Contains(c)).Take(need).ToList();
+        var cells = WildPortalRules.FollowerCells(Layout, dest, int.MaxValue, _blocked, Reach(fresh: true)).Where(c => !occupied.Contains(c)).Take(need).ToList(); // every safe cell within reach, nearest first
         var k = 0;
         foreach (var a in bodies)
         {
@@ -317,7 +320,7 @@ public partial class WildPortals : Node
         if (Walkers(main).FirstOrDefault() is not { } hero) return;
         var at = DungeonBuilder.WorldToCell(hero.GlobalPosition);
         var taken = Taken();
-        var beside = WildPortalRules.FollowerCells(Layout, at, 12, _builder.IsCellBlocked, Reach(fresh: true))
+        var beside = WildPortalRules.FollowerCells(Layout, at, 12, _blocked, Reach(fresh: true))
             .Where(c => c.ManhattanDistance(at) >= 2 && taken.All(t => t.ManhattanDistance(c) >= WildPortalRules.MouthClear)).Cast<GridPos?>().FirstOrDefault();
         if (beside != null && TryOpen(main, hero, beside) != null) return;
         TryOpen(main, hero);
