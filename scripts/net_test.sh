@@ -891,6 +891,10 @@ if [ "${GENERATOR:-}" = 1 ]; then
   # after the join and the server's tick throws it (its ForcePose, 3 s at the landing, the joiner sees it there within 1 s, the line its
   # own), Sable is set down beside it, the joiner is never moved; the rest of the regulators and the first client's own swings break it
   # (both clients: "struck", "broken", no mouth, the stairs open, the objective off the HUD); the joiner leaves and rejoins and sees it broken.
+  # (A1) While the joiner is welcomed and building, the server opens two portals, closes one early and throws the first client: nothing of
+  # that may reach the joiner, which then shows exactly the catch-up's portals, by id and place. (A2) The first client asks for floor 2
+  # again with portals open and, rebuilt, shows them again from OnFloorReady's catch-up. (6) Sable is put beside the landing-to-be, so the
+  # throw must move it away first and the follower step bring it back.
   # Both clients are given --layout=standard as the server is: the shape is not on the wire (the objective is)
   XDG_DATA_HOME="$TMP/server" run_server --test-net-server --net-test-generator --port=$PORT --bind=127.0.0.1 --campaign=offline --seed=4242 --lethality=1 --objective=portalgenerator --layout=standard --quit-when-empty --quit-after=300 > "$TMP/server.log" 2>&1 &
   SERVER=$!
@@ -914,7 +918,7 @@ if [ "${GENERATOR:-}" = 1 ]; then
   [ -n "$JOINER" ] && wait $JOINER 2>/dev/null
   for i in $(seq 1 60); do kill -0 $SERVER 2>/dev/null || break; sleep 0.5; done
   kill $SERVER 2>/dev/null; wait $SERVER 2>/dev/null
-  echo "--- server"; grep -E "\[net-server\] (generator:|RESULT)|\[wild\]|Unhandled|ERROR" "$TMP/server.log" | head -80
+  echo "--- server"; grep -E "\[net-server\] (generator:|RESULT)|\[wild\]|Unhandled|ERROR" "$TMP/server.log" | head -100
   echo "--- client"; grep -E "\[net\] (generator:|RESULT)|Unhandled|ERROR" "$TMP/client.log" | head -60
   echo "--- joiner"; grep -E "\[net\] (generator:|RESULT)|Unhandled|ERROR" "$TMP/joiner.log" 2>/dev/null | head -60
   for f in server client joiner; do
@@ -934,6 +938,9 @@ if [ "${GENERATOR:-}" = 1 ]; then
   if ! grep -q "\[net\] generator: (5) Tester's body shows .* from the landing here" "$TMP/joiner.log" || grep -q "spits you out" "$TMP/joiner.log"; then echo "NET TEST: FAIL (generator pass: (5) the joiner's view of the throw, or the jump line reached it)"; exit 1; fi
   if ! grep -q "\[net\] generator: (8) broken by our blows" "$TMP/client.log" || ! grep -q "\[net\] generator: (8) .* reached us; the generator shows broken" "$TMP/joiner.log"; then echo "NET TEST: FAIL (generator pass: (8) the break on both clients)"; exit 1; fi
   if ! grep -q "\[net\] generator: (9) rejoined after the break: " "$TMP/joiner.log"; then echo "NET TEST: FAIL (generator pass: (9) the late rejoin)"; exit 1; fi
+  if ! grep -q "\[net-server\] generator: (A1) wild portal #[0-9]* opened, #[0-9]* opened and closed early, and Tester thrown .* not ready: yes" "$TMP/server.log" || ! grep -q "\[net\] generator: (A1) in our join window the server opened" "$TMP/joiner.log"; then echo "NET TEST: FAIL (generator pass: (A1) the moments of the joiner's join window)"; exit 1; fi
+  if ! grep -q "\[net-server\] generator: (A2) Tester rebuilt floor 2 and is ready again .*: [1-9][0-9]* open now" "$TMP/server.log" || ! grep -q "\[net\] generator: (A2) .* came back from OnFloorReady's catch-up" "$TMP/client.log"; then echo "NET TEST: FAIL (generator pass: (A2) the catch-up after the first client's rebuild)"; exit 1; fi
+  if ! grep -q "\[net-server\] generator: Sable stood [0-9]* cell(s) from the landing at the throw, where the follower step leaves it; put at" "$TMP/server.log"; then echo "NET TEST: FAIL (generator pass: (6) Sable was never moved away from the landing before the set-down)"; exit 1; fi
   echo "NET TEST: ok"; exit 0
 fi
 

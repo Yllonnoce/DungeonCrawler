@@ -220,9 +220,7 @@ public partial class WildPortals : Node
                 : WildPortalRules.FollowerCells(Layout, p.Dest, int.MaxValue, _blocked, reach).Where(c => !occupied.Contains(c)).Cast<GridPos?>().FirstOrDefault(); // every safe cell within reach, nearest first
         if (landing is not { } land)
         {
-            _open.Remove(p);
-            Close(p.Shown, flash: true);
-            EventBus.Instance.RaiseWildPortalOpened(p.Id, MouthAt(p.Mouth), 0f);
+            CloseEarly(p);
             EventBus.Instance.Log(FizzleLog);
             if (Trace) GD.Print($"[wild] portal {p.Id} at {p.Mouth} fizzles under {hero.State.Name}: {p.Dest} is no longer safe, or nowhere beside it is free");
             return;
@@ -254,12 +252,30 @@ public partial class WildPortals : Node
         if (Trace) GD.Print($"[wild] {hero.State.Name} steps into portal {p.Id} at {p.Mouth} and lands at {land}{(land != p.Dest ? $" beside {p.Dest} (a body stood on it)" : "")}");
     }
 
+    /// <summary>Close <paramref name="p"/> before its time (a fizzle), telling every client: its close form, no seconds left.</summary>
+    private void CloseEarly(Portal p)
+    {
+        _open.Remove(p);
+        Close(p.Shown, flash: true);
+        EventBus.Instance.RaiseWildPortalOpened(p.Id, MouthAt(p.Mouth), 0f);
+    }
+
+    /// <summary>Close open portal <paramref name="id"/> now, as a fizzle closes one, with no line (tests: the co-op pass closes one inside a joiner's join window). False when it is not open here.</summary>
+    public bool CloseNow(int id)
+    {
+        if (Net.NetSession.IsClient || _open.FirstOrDefault(p => p.Id == id) is not { } portal) return false;
+        CloseEarly(portal);
+        return true;
+    }
+
     /// <summary>Where the last throw set its hero down: the portal's destination, or the free cell beside it when a body stood there (tests).</summary>
     public GridPos? LastLanding { get; private set; }
     /// <summary>A body stood on the last throw's destination as it was thrown, so it landed beside it (tests).</summary>
     public bool LastDestTaken { get; private set; }
     /// <summary>A client's wild portals still showing, by the server's id (tests).</summary>
     public IReadOnlyCollection<int> ShownIds => _shown.Where(kv => IsInstanceValid(kv.Value) && !kv.Value.IsQueuedForDeletion()).Select(kv => kv.Key).ToList();
+    /// <summary>Where a client's wild portal <paramref name="id"/> stands: its ring, 1.1 m over the mouth (tests); null when it does not show.</summary>
+    public Vector3? ShownAt(int id) => _shown.TryGetValue(id, out var n) && IsInstanceValid(n) && !n.IsQueuedForDeletion() ? n.GlobalPosition : null;
 
     /// <summary>The main-layer cells a body stands on: every hero in the world but <paramref name="except"/>, every living creature, every NPC.</summary>
     private HashSet<GridPos> Occupied(Main main, Adventurer? except)
