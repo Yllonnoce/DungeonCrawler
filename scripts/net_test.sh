@@ -883,7 +883,7 @@ if [ "${RIDE:-}" = 1 ]; then
 fi
 
 if [ "${GENERATOR:-}" = 1 ]; then
-  # the GENERATOR pass (the broken portal generator in co-op; NetTestFlow.Generator.cs, about 2 minutes): a server forced to the portal
+  # the GENERATOR pass (the broken portal generator in co-op; NetTestFlow.Generator.cs, about a minute): a server forced to the portal
   # generator on a standard floor 2 (offline campaign, seed 4242, lethality 1; it keeps every hero topped up), a first client ("Tester") that
   # calls its bot Sable in, takes the stairs and pulls a regulator through its own E press, then a joiner the script starts once the server
   # has that pull. The joiner must see the lever down, the HUD's count and exactly the wild portals the server had open at its Ready; every

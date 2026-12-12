@@ -75,6 +75,9 @@ public partial class DebugTools : Node
     private string? _screenshotPath;
     private double _after = 2.0;
     private double _quitAfter = -1;
+    /// <summary>The --quit-after limit (-1: none) and the seconds run so far on the same clock: a flow that must print its RESULT line before the process quits reads them.</summary>
+    public double QuitAfter => _quitAfter;
+    public double Elapsed => _elapsed;
     private bool _faceEnemy;
     private bool _autoAttack;
     private bool _smoke;

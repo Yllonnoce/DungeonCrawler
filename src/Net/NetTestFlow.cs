@@ -3088,6 +3088,7 @@ public partial class NetTestFlow : Node
             if (_elapsed > 30) Finish("[net]", false, $"no client ({net.Status})");
             return;
         }
+        if (net.TestGenerator) GenWire(client); // before the Ready: what the server sends right behind it (the joiner's catch-up) must be heard
         if (client.Trace.Contains("failed") || client.Trace.Contains("rejected") || client.Trace.Contains("dropped")) { Finish("[net]", false, $"connection: {net.Status}"); return; }
         var main = Main.Instance;
         _clock += delta;

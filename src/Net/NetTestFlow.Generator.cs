@@ -59,6 +59,9 @@ public partial class NetTestFlow
     private int _genSrvJumper = -1;
     private float _genSrvStray;
     private bool _genBotOk;
+    /// <summary>Sable's cells from the landing as the throw happened (-1: not recorded): the set-down is proven only from beyond the follower reach.</summary>
+    private int _genBotStepsBefore = -1;
+    private Vector3 _genBotBefore;
     private Adventurer? _genBotBody;
     private Stance _genBotStance;
     private string _genBotWhy = "not checked";
@@ -147,6 +150,7 @@ public partial class NetTestFlow
             _genSrvLanding = to;
             _genSrvStray = 0f;
             GD.Print(FormattableString.Invariant($"[net-server] generator: {name} (member {member}) thrown from ({from.X:0.00}, {from.Y:0.00}, {from.Z:0.00}) to ({to.X:0.00}, {to.Y:0.00}, {to.Z:0.00}) by the server's tick, {from.DistanceTo(to):0.0} m"));
+            GenRecordBotBefore(to);
         };
         bus.ObjectiveEvent += (_, trigger, arg) =>
         {
@@ -182,7 +186,35 @@ public partial class NetTestFlow
         };
     }
 
-    /// <summary>2 s after the throw: the jumper's bot, held in place until now, stands beside the landing (the follower step); it may move again.</summary>
+    /// <summary>
+    /// At the throw (the follower step comes <see cref="WildPortalRules.FollowerDelay"/> later): where Sable stands from the landing. Already
+    /// within the follower reach it would be left where it is ("those already near stay") and the check would prove nothing, so it is put
+    /// on a safe cell well away first (logged), and that distance is the one recorded.
+    /// </summary>
+    private void GenRecordBotBefore(Vector3 to)
+    {
+        if (_genBotBody is not { } bot || !IsInstanceValid(bot) || _genBotStepsBefore >= 0 || Main.Instance is not { Builder.Layout: { } layout } main) return;
+        var landing = DungeonBuilder.WorldToCell(to);
+        var steps = DungeonBuilder.WorldToCell(bot.GlobalPosition).ManhattanDistance(landing);
+        if (steps <= WildPortalRules.FollowerReach + 1)
+        {
+            var builder = main.Builder;
+            var reach = layout.Reachable(layout.UpStairs, builder.IsCellBlocked, builder.IsSecretOpen);
+            var far = reach.Where(c => c.ManhattanDistance(landing) >= 3 * WildPortalRules.FollowerReach && WildPortalRules.Safe(layout, c, builder.IsCellBlocked, reach))
+                .OrderBy(c => c.ManhattanDistance(landing)).Cast<Dungeon.Generation.GridPos?>().FirstOrDefault();
+            if (far is { } cell)
+            {
+                bot.Teleport(builder.Surface(cell) + Vector3.Up * 0.3f, to);
+                GD.Print($"[net-server] generator: {GenBotName} stood {steps} cell(s) from the landing at the throw, where the follower step leaves it; put at {cell}, {cell.ManhattanDistance(landing)} cells off, before that step");
+                steps = cell.ManhattanDistance(landing);
+            }
+        }
+        _genBotStepsBefore = steps;
+        _genBotBefore = bot.GlobalPosition;
+        GD.Print($"[net-server] generator: {GenBotName} {steps} cell(s) from the landing {landing} as the throw lands");
+    }
+
+    /// <summary>2 s after the throw: the jumper's bot, held in place until now and beyond the follower reach at the throw, stands beside the landing (the follower step set it down); it may move again.</summary>
     private void GenCheckBot(Main main, Adventurer jumper)
     {
         _genBotChecked = true;
@@ -190,8 +222,9 @@ public partial class NetTestFlow
         var landing = DungeonBuilder.WorldToCell(_genSrvLanding);
         var at = DungeonBuilder.WorldToCell(bot.GlobalPosition);
         var steps = at.ManhattanDistance(landing);
-        _genBotOk = bot.Leader == jumper && !bot.Parked && steps <= WildPortalRules.FollowerReach + 1;
-        _genBotWhy = $"{(_genBotOk ? "beside the landing" : "NOT beside the landing")} at {at}, {steps} cell(s) from {landing}, its leader {bot.Leader?.State.Name ?? "none"}";
+        var carried = bot.GlobalPosition.DistanceTo(_genBotBefore);
+        _genBotOk = bot.Leader == jumper && !bot.Parked && steps <= WildPortalRules.FollowerReach + 1 && _genBotStepsBefore > WildPortalRules.FollowerReach + 1;
+        _genBotWhy = FormattableString.Invariant($"{(_genBotOk ? "set down beside the landing" : "NOT set down beside the landing")}: {_genBotStepsBefore} cell(s) from it at the throw, {steps} now at {at} ({carried:0.0} m carried), its leader {bot.Leader?.State.Name ?? "none"}");
         GD.Print($"[net-server] generator: {GenBotName} 2 s after the throw: {_genBotWhy} ({(_genBotOk ? "ok" : "FAIL")})");
         bot.Stance = _genBotStance;
     }
@@ -217,6 +250,10 @@ public partial class NetTestFlow
     private WildJumpEvt? _genJump;
     private double _genJumpAt = -1;
 
+    /// <summary>
+    /// The GENERATOR pass's message hook, from the first tick a client exists (<c>ClientTick</c>, before its Ready): the joiner's catch-up
+    /// comes right behind its Ready, so the hook must be in place before the handshake ends, not a frame or two after.
+    /// </summary>
     private void GenWire(ClientWorld client)
     {
         if (_genWired == client) return;
@@ -315,6 +352,20 @@ public partial class NetTestFlow
 
     private void GenNext(int step) { _step = step; _clock = 0; _genAt = 0; }
 
+    /// <summary>Seconds before --quit-after a client half gives up (the step budgets add up to more than the process is given).</summary>
+    private const double GenDeadlineMargin = 8;
+
+    /// <summary>
+    /// The client halves' overall deadline: a run still going this close to --quit-after prints RESULT FAIL with the step it was in, so no
+    /// exit path is silent. True when it fired.
+    /// </summary>
+    private bool GenPastDeadline(NetSession net)
+    {
+        if (DebugTools.Instance is not { QuitAfter: > 0 } debug || debug.Elapsed < debug.QuitAfter - GenDeadlineMargin) return false;
+        GenFail(net, FormattableString.Invariant($"overall deadline: {debug.Elapsed:0} s of --quit-after={debug.QuitAfter:0}, still at step {_step} ({(net.TestGeneratorJoin ? "the joiner" : "the first client")}, {_genAt:0.0} s into it)"));
+        return true;
+    }
+
     private bool GenFail(NetSession net, string why)
     {
         Finish("[net]", false, $"generator: {why}");
@@ -374,8 +425,9 @@ public partial class NetTestFlow
     private void GeneratorClientTick(NetSession net, ClientWorld client, Main main, double delta)
     {
         GenWire(client);
-        if (net.TestGeneratorJoin) { GeneratorJoinerTick(net, client, main); return; }
         _genAt += delta;
+        if (GenPastDeadline(net)) return;
+        if (net.TestGeneratorJoin) { GeneratorJoinerTick(net, client, main); return; }
         var me = main.Party.Local;
         if (me == null) return;
         var gen = Generator;
@@ -524,6 +576,7 @@ public partial class NetTestFlow
             case 110:
             {
                 if (GenBreakProblem(main, gen) is { } problem) { if (_genAt > 4) GenFail(net, $"(8) {problem}"); return; }
+                if (_genStruck < PortalGeneratorRules.Blows || _genUnshielded == 0) { GenFail(net, $"(8) {_genStruck} \"struck\" and {_genUnshielded} \"unshielded\" reached us ({PortalGeneratorRules.Blows} struck wanted)"); return; }
                 _genBreakLine = $"{_genSwings} swing(s) of ours, {_genStruck} \"struck\" and \"broken\" reached us; the generator shows broken, no mouth shows, the stairs are open, HUD \"{Hud(main)}\"";
                 GD.Print($"[net] generator: (8) broken by our blows: {_genBreakLine}");
                 GenNext(111);
@@ -568,10 +621,11 @@ public partial class NetTestFlow
             var since = (float)(now - _genJumpAt);
             if (_genSeenAfter < 0 && d <= GenNear) { _genSeenAfter = since; GD.Print(FormattableString.Invariant($"[net] generator: (5) Tester's body shows {d:0.00} m from the landing here {since:0.00} s after the throw")); }
             if (_genSeenAfter >= 0 && since <= _genSeenAfter + 3f) _genStayMax = Math.Max(_genStayMax, d);
-            if (!_genHereFired && since > 3.5f)
+            // the 3 s stay is watched from the first sight of the body here; unseen, the verdict comes at 3.5 s
+            if (!_genHereFired && (_genSeenAfter >= 0 ? since > _genSeenAfter + 3f : since > 3.5f))
             {
                 _genHereFired = true;
-                _genJumpLine = FormattableString.Invariant($"Tester shown at the landing {_genSeenAfter:0.00} s after the throw, then at most {_genStayMax:0.00} m from it for 3 s");
+                _genJumpLine = FormattableString.Invariant($"Tester shown at the landing {_genSeenAfter:0.00} s after the throw, then at most {_genStayMax:0.00} m from it for the 3 s after that");
                 GD.Print($"[net] generator: (5) {_genJumpLine}");
                 if (_genSeenAfter < 0 || _genSeenAfter > 1f) { GenFail(net, $"(5) Tester's body reached the landing here {(_genSeenAfter < 0 ? "never" : $"{_genSeenAfter:0.00} s")} after the throw (1 s allowed)"); return; }
                 if (_genStayMax > GenNear) { GenFail(net, $"(5) Tester's body went {_genStayMax:0.00} m from the landing here within 3 s of reaching it (a snap back)"); return; }
@@ -658,6 +712,7 @@ public partial class NetTestFlow
     {
         if (!net.TestGenerator || _step != 133) return false;
         _clock += delta;
+        if (GenPastDeadline(net)) return true;
         if (_clock < 1.5) return true;
         _genWired = null;
         net.Connect(net.JoinUrl!, net.JoinName == "" ? "Player" : net.JoinName, net.JoinClass);
