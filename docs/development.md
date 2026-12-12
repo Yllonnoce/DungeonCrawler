@@ -65,13 +65,22 @@ check from the tavern (the client joins, strikes the deal and leaves).
 
 Eight of the twenty floors carry a trial beyond "find the stairs" (`Dungeon/Generation/FloorObjectives.cs`, dealt
 from the run seed like the shapes: two per tier, never floor 1 or a boss floor, never two in a row, every kind at
-least once, only where the shape allows; `Floors[].Objective` lets the campaign name one, `--objective=KIND` forces
-one). Five kinds are dealt (`FloorObjectives.All`: jailbreak, toxic, ritual, shiftingvault, portalgenerator); an endless
-floor rolls one of them 40% of the time. Growing `All` changes the deal for every seed, so the shipped story names every
-floor's objective in `campaign.json` (`none` included) and only a New Descent or Daily run takes the deal; a campaign that
-leaves `Objective` null takes it too. The portal generator joined the deal on 2026-12-11 (protocol 19 carries the change:
-both ends build each floor from its seed, so a client of 18 would deal another floor). All but the gas seal the down-stairs until they are met (`Stairs.LockReason` says so in the villain's name), and
-the HUD's objective line (`ObjectiveLine.Compose`: the trial first, then a loose horde, the open quest, the
+least once (all but one seed in 5,000, where no slot can give way: `Deal_GivesEveryKind_OnAlmostEverySeed`), only where
+the shape allows; `Floors[].Objective` lets the campaign name one, `--objective=KIND` forces
+one). Five kinds are dealt (`FloorObjectives.All`: jailbreak, toxic, ritual, shiftingvault, portalgenerator). Past floor
+20 (endless) a floor carries one 40% of the time (`EndlessChance`), never right after another, the kind drawn evenly from
+`All` and dropped to none when the floor's shape cannot hold it. Growing `All` changes the deal for every seed, so the
+shipped story names every floor's objective in `campaign.json` (`none` included) and only a New Descent or Daily run, or
+a campaign that leaves `Objective` null, takes the deal. The portal generator joined the deal on 2026-12-11 (protocol 19
+carries the change: both ends build each floor from its seed, so a client of 18 would deal another floor).
+**Saved runs across that change:** a New Descent or Daily save keeps floors 1-20 as they were. Its offline outline
+(`OfflineDesigner`, saved in `AdventureDto.Campaign`) names each dealt floor's objective, and the deal picks the same
+eight floors whatever `All` holds (the slot draws come before the kind draws), so a floor the outline leaves null still
+has none. What moves: an endless floor's kind (the draw is from five kinds now), so a saved run can meet a different objective,
+or none, on a floor past 20 (one it has already been to included); and an AI-planned campaign whose outline left a dealt floor
+null now takes the new deal there. A changed floor that already has a saved plan loads with the "written for an older
+layout; adapted" repair. All but the gas seal the down-stairs until they are met (`Stairs.LockReason` says so in the
+villain's name), and the HUD's objective line (`ObjectiveLine.Compose`: the trial first, then a loose horde, the open quest, the
 reinforcement count) tracks them. Each runs in a server-only `ObjectiveController` under the floor root, saves through
 `FloorStateDto.Objective` (save v8), and reaches clients by `ObjectiveStateMsg` every couple of seconds and
 `ObjectiveDoneEvt` when it opens the stairs; the dealt kind rides `FloorChange`/`Welcome` so peers build the same floor.
@@ -122,17 +131,22 @@ reinforcement count) tracks them. Each runs in a server-only `ObjectiveControlle
   A machine in a room of its own throws wild portals about the floor (see "Wild portals" below) and quickens the villain's
   reinforcements; pull its regulators, then break it, and the stairs open. There is no reward chest: the way down is the reward.
   - *Shape* (`FloorGenerator.Objectives.cs`, `PlaceGenerator` early, `PlaceRegulators` late). Any layout but the labyrinth (and
-    never the tavern). `Tune` raises `MinRooms` to at least 6 and `MaxRooms` to at least that. The generator room is at least
-    5x5 and not the start, the exit, the arena, a vault, the safe room, a cellar or a ledge room, its centre plain floor on the
-    main layer (not a cellar's under-layer), not a ramp; it prefers two or more entrances, then two or more room-hops from the start, then the largest.
-    The generator stands on its centre (reserved). The passes after keep the room clear as they keep the ritual's shrine: no
-    structure, water, pit, nest, fire, press or spike bed, drift, fortune shrine or safe room in it. Regulators: one lever in
-    each of up to three other rooms, spread by room-hops (the farthest from the generator first, then the farthest from the
-    nearest chosen); never the start room, a vault, the arena, the safe room, a secret room or a cellar; on a cell the puzzle
-    levers could take, one in from the wall and more than two cells off a doorway where it can, reachable from the up stairs
-    with every lock shut. Two will do; with fewer, or no room for the generator, `layout.Objective` goes null and the floor is
-    an ordinary one, nothing of the generator's left reserved. Measured over 40 seeds a floor: standard, ring and burning
-    keep it 40 of 40; flooded 35-40; a mine 29-34 (its narrow galleries often have no 5x5 room).
+    never the tavern). `Tune` raises `MinRooms` to at least 6 and `MaxRooms` to at least that. The generator room is at least 5x5
+    and not the start, the exit, the arena, a vault, the safe room, a cellar or a ledge room, its centre plain floor on the main
+    layer (not a cellar's under-layer), not a ramp; it prefers two or more entrances, then two or more room-hops from the start,
+    then the largest. The generator stands on its centre (reserved). The passes after keep the room clear as they keep the ritual's
+    shrine: no structure, water, pit, nest, fire, press or spike bed, drift, fortune shrine or safe room in it. Regulators: one
+    lever in each of up to three other rooms, spread by room-hops (the farthest from the generator first, then the farthest from the
+    nearest chosen); never the start room, a vault, the arena, the safe room, a secret room or a cellar; on a cell the puzzle levers
+    could take, one in from the wall and more than two cells off a doorway where it can, reachable from the up stairs with every
+    lock shut. Two will do; with fewer, or no room for the generator, `layout.Objective` goes null and the floor is an ordinary one,
+    nothing of the generator's left reserved. Measured over 40 seeds a floor: standard, ring and burning keep it 40 of 40; flooded
+    35-40; a mine 29-34 (its narrow galleries often have no 5x5 room).
+  - *Plans* (`FloorMenu`, `PromptBuilder`, `PlanValidator`, `OfflineDesigner`). The menu marks the generator's room
+    `RoomInfo.IsGenerator` (from `ObjectiveLayout.GeneratorRoom`) and the planner sees it as `GENERATOR (the objective's; no
+    NPCs or hordes here; creatures may guard it)`. `PlanValidator` drops an NPC there ("dropped NPC ID in room N") and a horde
+    there ("horde ID: room N is the portal generator's, which belongs to the objective; dropped"); a Guard or Defend collective
+    and a patrol route through it stay. The offline designer never seats an NPC or a horde there.
   - *Play.* HUD: "Shut down the portal generator: regulators N of M", then "Break the portal generator", then "The
     generator is broken. Take the stairs." Each regulator is an objective lever (`FloorContents.ExtraIndexBase + i`, not a
     toggle; label "regulator"); a pull logs "A regulator shuts down. N still hold the generator." (the last: "The last
@@ -180,18 +194,22 @@ show what they are told.
   passages open), not blocked by a prop or a closed door; never water, a reserved cell, a ledge, a ramp's foot or head, a bridge, a
   chasm or a rail; never in a vault, the safe room or the boss arena; never a chest, trap, key or breakable spawn; never within 2
   cells of either staircase.
-- **Who is thrown.** Only a human-driven hero (`ControlKind.LocalHuman` or `Remote`) steps into one: standing, on foot, not
-  downed, seated, fallen, mangled, bound or parked, within 0.9 m (flat) of the mouth on the same level. They are moved at once,
-  face the destination room's centre, get a short shake, a sound and a green flash at both ends, and the line "The portal spits
-  you out somewhere else." (on the jumper's own screen in co-op, `ServerWorld.TellMember`; the log in solo). The villain may taunt
-  it (`PortalJump`). That hero then ignores wild portals for 3 s (`Cooldown`; a wipe clears every cooldown). 0.4 s later
-  (`FollowDelay`) whoever follows that player is set down beside them: the companions and bots whose leader they are, and, when
-  they lead the party, any NPC escorting it, on free safe cells within 4 steps of the landing (`FollowerCells`); those already near stay, and any the ground cannot seat walk.
-  Other human players are never pulled (the portal keeps its destination, so they may follow it by choice); companions and bots
-  never trigger one; creatures never use one.
-- **A blocked landing.** A hero, creature or NPC standing on the destination: the jumper lands on the nearest free safe cell beside
-  it. A destination no longer safe (a prop moved onto it, a door shut it off) with nothing free beside it: the portal collapses
-  under the jumper ("The portal collapses on itself."), who stays where they stood.
+- **Who is thrown.** Only a human-driven hero (`ControlKind.LocalHuman` or `Remote`) steps into one: standing, on foot, not downed,
+  seated, fallen, mangled, bound or parked, within 0.9 m (flat) of the mouth on the same level. They are moved at once, face the
+  destination room's centre, get a short shake, a sound and a green flash at both ends, and the line "The portal spits you out
+  somewhere else." In solo it goes to the log. In co-op the server is dedicated (`--server`; nobody plays on it:
+  `Main.StartServerSession` builds the party with no local player and `ServerWorld` unparks each joiner as `Remote`), so the jumper
+  is always remote and the server sends the line to that player alone (`ServerWorld.TellMember`). The villain may taunt it
+  (`PortalJump`). That hero then ignores wild portals for 3 s (`Cooldown`; a wipe clears every cooldown). 0.4 s later
+  (`FollowDelay`) whoever follows that player is set down beside them: the companions and bots whose leader they are, and, when they
+  lead the party, any NPC escorting it, on free safe cells within 4 steps of the landing (`FollowerCells`); those already near stay,
+  and any the ground cannot seat walk. Other human players are never pulled (the portal keeps its destination, so they may follow it
+  by choice); companions and bots never trigger one; creatures never use one.
+- **A blocked landing** (`WildPortals.Jump`). The destination is checked again as the hero steps in. No longer safe (a prop set on
+  it, a door shut between it and the up stairs): the portal collapses at once ("The portal collapses on itself."), nobody is
+  thrown and the hero stays where they stood; there is no landing beside an unsafe destination. Still safe but a hero, creature
+  or NPC stands on it: the jumper lands on the nearest free safe cell within 4 steps of it (`FollowerCells`); with none free the
+  portal collapses the same way.
 - **Look:** the reinforcement portal's ring (`PortalSpawner.ShowPortal(at, colour, hold)`), sickly green with a sputtering light,
   never the villain's steady violet. Wild portals do **not** raise `PortalOpened` (the floor-12 siege test counts those) and are not
   saved. The generator breaking, a wipe or a floor change closes them all.
@@ -205,12 +223,12 @@ show what they are told.
 - **Debug:** `--test-wild-portals` (floor 2 forced to the portal generator, standard layout, lethality 1; prints `[wild]` lines and
   `[wild] RESULT ok|FAIL`): (a) the count opens within 10 s, every mouth and destination safe; (b) a hero set on a mouth is thrown
   to its recorded destination (or the free safe cell beside it when a body stood there at that moment), at least 8 cells off, its
-  companions and an escort NPC (spawned for the check, set down by `Npc.GetOut`) within 5 cells 2 s later; (c) no throw during the cooldown; (d) a
-  destination a prop now blocks fizzles and the hero stays; (d2) a body on the destination: the hero lands beside it; (e) a
-  regulator pulled settles the count one lower; (f) a wipe closes every portal and clears every cooldown, and after the reload
-  the regulators are kept and the count comes back; (g) every regulator, then eight blows through the prop's `ReceiveAttack` and
-  a ninth in the same frame (refused); a frame later it is broken, `GeneratorBroken` raised once, the stairs open, nothing open for
-  10 s and no reinforcement portal. The `[wild]` trace prints only while the flow runs.
+  companions and an escort NPC (spawned for the check, set down by `Npc.GetOut`) within 5 cells 2 s later; (c) no throw during the
+  cooldown; (d) a destination a prop now blocks fizzles and the hero stays; (d2) a body on the destination: the hero lands beside
+  it; (e) a regulator pulled settles the count one lower; (f) a wipe closes every portal and clears every cooldown, and after the
+  reload the regulators are kept and the count comes back; (g) every regulator, then eight blows through the prop's `ReceiveAttack`
+  and a ninth in the same frame (refused); a frame later it is broken, `GeneratorBroken` raised once, the stairs open, nothing open
+  for 10 s and no reinforcement portal. The `[wild]` trace prints only while the flow runs.
 - **Other debug flows:** `--test-objective=portalgenerator` (`src/Core/DebugTools.PortalGenerator.cs`; floor 2: the prop and its
   two or three regulator levers built, the stairs sealed, a blow under the shield refused, every regulator but the last pulled by
   its lever, the floor saved mid-way and reloaded with them still pulled; the last pulled and three blows through `ReceiveAttack`,
