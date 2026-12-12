@@ -1040,12 +1040,10 @@ public partial class ServerWorld : Node
     /// <summary>Well under the socket's queued-packet limit, so the flush and the catch-up behind it always fit in one frame.</summary>
     private const int JoinQueueCap = 600;
 
-    /// <summary>Moments a joiner has no use for once they are past: the next Vitals, snapshot or swing replaces them.</summary>
-    private static bool Transient(byte kindByte) => (MsgKind)(kindByte & 0x7F) is MsgKind.Vitals or MsgKind.Sfx or MsgKind.EnemyHurt
-        or MsgKind.HitFxEvt or MsgKind.SwingEvt or MsgKind.Emote or MsgKind.ProjectileSpawned or MsgKind.ProjectileEnded or MsgKind.Bark
-        or MsgKind.FloorClock or MsgKind.CartCorrection or MsgKind.Leap; // a stale leap must not fly twice: the rail catch-up resends the ones in the air
+    /// <summary>Moments a joiner has no use for once they are past (<see cref="JoinQueueRules.Transient"/>): the next Vitals, snapshot or swing replaces them, or the catch-up on Ready says them again.</summary>
+    private static bool Transient(byte kindByte) => JoinQueueRules.Transient(JoinQueueRules.KindOf(kindByte));
 
-    private static bool FloorKind(byte kindByte) => (MsgKind)(kindByte & 0x7F) is MsgKind.FloorChangeBegin or MsgKind.FloorChange;
+    private static bool FloorKind(byte kindByte) => JoinQueueRules.FloorKind(JoinQueueRules.KindOf(kindByte));
 
     private void HoldForJoiner(int peer, byte[] bytes)
     {
